@@ -58,7 +58,12 @@ public class SaveSlot : MonoBehaviour
     {
         // User DataN 파일에서 데이터 로드해서 currentData에 넣어줘야함
         // 로드하는 코드를 SaveDataManager에 작성하고 호출
-        GameManager.Instance.saveDataManager.StartLoad(num);
+        var game = GameManager.Instance;
+        if (!game.saveDataManager.StartLoad(num))
+        {
+            previewText[num].text = "저장 데이터를 불러올 수 없습니다";
+            return;
+        }
 
         // isUsed가 false면 true로 바꾸고 첫 처리
         // class 기본값 때문에 빈 세이브면 isUsed가 false임
@@ -68,12 +73,22 @@ public class SaveSlot : MonoBehaviour
             // 기본 무기 지급
             GameManager.Instance.currentData.myWeapons = new();
             Weapon woodSword = GameManager.Instance.allOfWeaponDictionary[1];
-            GameManager.Instance.gold = new(0);
+            GameManager.Instance.gold.Value = 0;
             GameManager.Instance.currentData.myWeapons.Add(woodSword); // 목검
             GameManager.Instance.shippingSlot.Value = 1;
-            GameManager.Instance.saveDataManager.StartSave(num);
+            if (!game.traitService.SaveCurrentGame())
+            {
+                previewText[num].text = "저장에 실패했습니다. 다시 눌러 주세요";
+                return;
+            }
             GameManager.Instance.currentWeapon.Value = GameManager.Instance.currentData.myWeapons[0];
             SceneManager.LoadScene(2); // OpeningScene
+            return;
+        }
+
+        if (!game.traitService.BackfillAchievements(game.allOfAchivementDictionary))
+        {
+            previewText[num].text = "특성 포인트 저장에 실패했습니다. 다시 눌러 주세요";
             return;
         }
 

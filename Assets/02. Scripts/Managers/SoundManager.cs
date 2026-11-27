@@ -45,16 +45,20 @@ public class SoundManager : MonoBehaviour
         return audio;
     }
 
-    public void PlaySFX(string name)
+    public void PlaySFX(string name) => PlaySFX(name, randomizePitch: true);
+
+    public void PlayFixedPitchSFX(string name) => PlaySFX(name, randomizePitch: false);
+
+    private void PlaySFX(string name, bool randomizePitch)
     {
         if (TryGetClip(name, SoundType.SFX, out SoundData data))
         {
             // 1. 기본 피치(1.0)에서 설정된 변동폭만큼 랜덤하게 더하거나 뺌
             // 예: variance가 0.1이면 -> 0.9 ~ 1.1 사이의 값 생성
-            float randomPitch = 1f + Random.Range(-data.pitchVariance, data.pitchVariance);
+            float pitch = randomizePitch ? 1f + Random.Range(-data.pitchVariance, data.pitchVariance) : 1f;
 
             // 2. 오디오 소스의 피치를 일시적으로 변경
-            sfxPlayer.pitch = randomPitch;
+            sfxPlayer.pitch = pitch;
 
             // 3. 재생 (변경된 피치로 발사됨)
             sfxPlayer.PlayOneShot(data.clip, data.volume);

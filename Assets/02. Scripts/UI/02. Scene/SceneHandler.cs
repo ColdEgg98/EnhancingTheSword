@@ -19,6 +19,9 @@ public class SceneHandler : MonoBehaviour
     [SerializeField] private GameObject TesterButton; // 테스트 헬퍼
     private Weapon weapon;
     private bool isFocus;
+    private EnhanceSword enhanceSword;
+    private TraitService traitService;
+    private bool shownWithProtection;
 
     private void Awake()
     {
@@ -29,12 +32,52 @@ public class SceneHandler : MonoBehaviour
 
     private void Start()
     {
+        enhanceSword = FindAnyObjectByType<EnhanceSword>();
+        if (enhanceSword != null)
+            enhanceSword.OddsReady += ShowAttemptOdds;
+        traitService = GameManager.Instance.traitService;
+        traitService.Changed += RefreshWeaponInfo;
+        RefreshWeaponInfo();
         GameManager.Instance.uiManager.TipTextAppend("강화 하기 (Space)");
         GameManager.Instance.uiManager.TipTextAppend("가방 열기 (E)");
         GameManager.Instance.uiManager.TipTextAppend("판매 (S)");
 #if UNITY_EDITOR
         TesterButton.SetActive(true);
 #endif
+    }
+
+    private void OnDestroy()
+    {
+        if (enhanceSword != null)
+            enhanceSword.OddsReady -= ShowAttemptOdds;
+        if (traitService != null)
+            traitService.Changed -= RefreshWeaponInfo;
+    }
+
+    private void RefreshWeaponInfo()
+    {
+        if (weapon != null)
+            UpdateWeaponInfo(weapon);
+    }
+
+    private void LateUpdate()
+    {
+        if (weapon != null && shownWithProtection != weapon.IsAntiDestruction)
+            UpdateWeaponInfo(weapon);
+    }
+
+    private void ShowAttemptOdds(Weapon target, EnhancementOdds odds)
+    {
+        if (ReferenceEquals(weapon, target))
+            ShowOdds(target, odds, false);
+    }
+
+    private void ShowOdds(Weapon target, EnhancementOdds odds, bool provisional)
+    {
+        string change = provisional ? "\n타격 결과에 따라 변동" : "";
+        string guaranteed = odds.IsGuaranteed ? " (성공 보장)" : "";
+        string destruction = target.IsAntiDestruction ? "0% (파괴 방지)" : $"{odds.Destruction:0.##}%";
+        probabilityText.text = $"성공 {odds.Success:0.##}%{guaranteed}  ·  파괴 {destruction}{change}";
     }
 
     private void SetSubscribe()
@@ -122,18 +165,20 @@ public class SceneHandler : MonoBehaviour
         }
 
         // 판매
-        if (GameManager.Instance.selectWeaponIndex.Value == -2)
+        if (GameManager.Instance.selectWeaponIndex.Value == -2 || weapon == null)
             return;
 
+        shownWithProtection = weapon.IsAntiDestruction;
         // 강화 가격 계산
         long price = GameManager.Instance.GetEnhancingPrice();
+        long salePrice = GameManager.Instance.GetSalePrice(weapon);
 
         if (weapon.Index == 20)
         {
             probabilityText.text = "마지막 단계에 도달했습니다.";
             InfoText.text = $"무기 강화 금액\n\t-\n" +
                             $"필요 아이템\n\t-\n" +
-                            $"무기 판매 가격\n\t{StrUtiity.ToWonFormat(price)}";
+                            $"무기 판매 가격\n\t{StrUtiity.ToWonFormat(salePrice)}";
             return;
         }
         else if (weapon.Index >= GameManager.Instance.currentData.shopData.anvilLevel * 4)
@@ -141,25 +186,17 @@ public class SceneHandler : MonoBehaviour
             probabilityText.text = "모루 레벨이 부족합니다! 상점에서 모루를 강화하세요.";
             InfoText.text = $"무기 강화 금액\n\t-\n" +
                             $"필요 아이템\n\t-\n" +
-                            $"무기 판매 가격\n\t{StrUtiity.ToWonFormat(price)}";
+                            $"무기 판매 가격\n\t{StrUtiity.ToWonFormat(salePrice)}";
             return;
         }
 
-        // 집중 강화로 인한 표기 변경
-        float Bonus = GameManager.Instance.currentData.chanceBonus;
-        Bonus = (isFocus) ? Bonus + weapon.Probability * 0.1f : Bonus;
-
-        long FocusPrice = weapon.EnhancingPrice / 5;
-
         string colorCode = (isFocus) ? "<color=#FF0000>" : "<color=#FFD700>";
-
-        probabilityText.text = $"강화 확률 : <color=#FF0000>{weapon.Probability}%</color>";
-        if (Bonus != 0f)
-            probabilityText.text += $" + {colorCode}({Bonus}%)</color>";
+        var preview = GameManager.Instance.GetEnhancementOdds(weapon, EnhanceSword.BonusWithoutMiniGame);
+        ShowOdds(weapon, preview, !preview.IsGuaranteed && enhanceSword != null && enhanceSword.CanTriggerMiniGame);
 
         string tempFormat = $"무기 강화 금액\n\t{StrUtiity.ToWonFormat(price, colorCode)}\n" +
                             $"필요 아이템\n\t{ListToString(weapon.NeedItems)}\n" +
-                            $"무기 판매 가격\n\t{StrUtiity.ToWonFormat(weapon.WeaponPrice)}";
+                            $"무기 판매 가격\n\t{StrUtiity.ToWonFormat(salePrice)}";
         InfoText.text = tempFormat;
     }
 

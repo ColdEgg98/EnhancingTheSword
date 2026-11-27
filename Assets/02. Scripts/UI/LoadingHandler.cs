@@ -9,6 +9,8 @@ using System;
 using Newtonsoft.Json;
 using Cysharp.Threading.Tasks;
 using System.Collections.Specialized;
+using System.Linq;
+using Traits;
 
 public class LoadingHandler : MonoBehaviour
 {
@@ -26,6 +28,13 @@ public class LoadingHandler : MonoBehaviour
 
     private int totalTasks;
     private int completedTasks;
+    private TraitCatalog traitCatalog;
+
+    private sealed class TraitCatalogData
+    {
+        public List<TraitDefinition> items;
+        public long? resetCostPerPoint;
+    }
 
     void Awake()
     {
@@ -52,14 +61,15 @@ public class LoadingHandler : MonoBehaviour
         Stopwatch sw = Stopwatch.StartNew();
 
         // 추가시 변경 해줄것
-        totalTasks = 3;
+        totalTasks = 4;
 
         // 1. 데이터들 로드
         List<UniTask> tasks = new List<UniTask>
         {
             ProcessTasks($"Data/{weaponXlsxFileName}", LoadWeapons),
             ProcessTasks($"Data/{achivementXlsxFileName}", LoadAchievements),
-            ProcessTasks($"Data/{itemXlsxFileName}", Loaditems)
+            ProcessTasks($"Data/{itemXlsxFileName}", Loaditems),
+            ProcessTasks("Data/TraitCatalog", LoadTraits)
         };
 
         await UniTask.WhenAll(tasks.ToArray());
@@ -121,8 +131,17 @@ public class LoadingHandler : MonoBehaviour
     private void LoadAchievements(string json)
     {
         var wrapper = JsonConvert.DeserializeObject<DataWrapper<Achievement>>(json);
-        foreach (var a in wrapper.items)
+        for (int i = 0; i < wrapper.items.Count; i++)
         {
+            var a = wrapper.items[i];
+            if (string.IsNullOrWhiteSpace(a?.AchivementID))
+            {
+                Debug.LogWarning($"업적 데이터 {i + 1}번째 항목을 건너뜁니다. AchivementID가 비어 있습니다.");
+                continue;
+            }
+
+            if (a.TraitPoints < 0)
+                Debug.LogError($"음수 특성 포인트 지급량: {a.AchivementID}");
             if (!allOfAchivementDictionary.ContainsKey(a.AchivementID))
                 allOfAchivementDictionary.Add(a.AchivementID, a);
 
@@ -131,7 +150,25 @@ public class LoadingHandler : MonoBehaviour
 
             AchieveByCondition[a.ConditionType].Add(a);
         }
-        Debug.Log($"🏆 업적 로드 완료: {wrapper.items.Count}개");
+        Debug.Log($"🏆 업적 로드 완료: {allOfAchivementDictionary.Count}개");
+    }
+
+    private void LoadTraits(string json)
+    {
+        try
+        {
+            var data = JsonConvert.DeserializeObject<TraitCatalogData>(json);
+            traitCatalog = new TraitCatalog(data.items, data.resetCostPerPoint);
+            if (traitCatalog.Definitions.SelectMany(trait => trait.Effects).Any(effect =>
+                effect.Kind == TraitEffectKind.GuaranteeThroughRarity &&
+                !Enum.IsDefined(typeof(ERarity), (int)effect.Amount)))
+                throw new ArgumentException("성공 보장 특성에 정의되지 않은 레어리티가 있습니다.");
+        }
+        catch (Exception error) when (error is JsonException or ArgumentException or NullReferenceException)
+        {
+            traitCatalog = null;
+            Debug.LogError($"특성 정의 로드 실패: {error.Message}");
+        }
     }
     private void Loaditems(string json)
     {
@@ -149,5 +186,6 @@ public class LoadingHandler : MonoBehaviour
         GameManager.Instance.allOfWeaponDictionary = allOfWeaponDictionary;
         GameManager.Instance.AchieveByCondition = AchieveByCondition;
         GameManager.Instance.allOfItemsDictionary = allOfItemsDictionary;
+        GameManager.Instance.traitService.SetCatalog(traitCatalog);
     }
 }

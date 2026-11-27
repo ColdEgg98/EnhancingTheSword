@@ -4,10 +4,12 @@ using UnityEngine.UI;
 using DG.Tweening;
 using Cysharp.Threading.Tasks;
 using System.Collections.Generic;
+using TMPro;
 
 public class AchievementUI : UIBase
 {
     [SerializeField] private Image icon;
+    [SerializeField] private TextMeshProUGUI traitPointsText;
     private RectTransform rect;
     private float rectHeight;
 
@@ -20,9 +22,14 @@ public class AchievementUI : UIBase
         rectHeight = rect.rect.height;
     }
 
-    public async UniTask ShowSequence(Dictionary<EUIRole, string> data, string addKey)
+    public async UniTask ShowSequence(Dictionary<EUIRole, string> data, string addKey, int traitPoints)
     {
         base.Init(data);
+        if (traitPointsText != null)
+        {
+            traitPointsText.text = $"특성 포인트 +{traitPoints} PT";
+            traitPointsText.gameObject.SetActive(traitPoints > 0);
+        }
 
         await SetImageAsync(EUIRole.MainImage, addKey);
 

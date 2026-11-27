@@ -1,25 +1,39 @@
+using System;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 [InitializeOnLoad]
 public class SetStartScene
 {
     static SetStartScene()
     {
-        // 플레이 버튼을 눌렀을 때 시작할 씬의 경로를 지정합니다.
-        // Assets 폴더부터의 경로를 적어주세요.
-        string scenePath = "Assets/01. Scenes/LoadScene.unity"; 
-        
-        SceneAsset sceneObject = AssetDatabase.LoadAssetAtPath<SceneAsset>(scenePath);
+        EditorSceneManager.activeSceneChangedInEditMode += (_, scene) => SetForScene(scene);
+        EditorSceneManager.sceneSaved += scene =>
+        {
+            if (scene == SceneManager.GetActiveScene())
+                SetForScene(scene);
+        };
+        SetForScene(SceneManager.GetActiveScene());
+    }
 
-        if (sceneObject != null)
+    private static void SetForScene(Scene scene)
+    {
+        // Unity Test Runner creates and saves its own Play Mode bootstrap scene.
+        if (scene.path.StartsWith("Assets/InitTestScene", StringComparison.Ordinal) ||
+            Array.IndexOf(Environment.GetCommandLineArgs(), "-runTests") >= 0)
         {
-            EditorSceneManager.playModeStartScene = sceneObject;
+            EditorSceneManager.playModeStartScene = null;
+            return;
         }
-        else
-        {
+
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+            return;
+
+        const string scenePath = "Assets/01. Scenes/LoadScene.unity";
+        EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(scenePath);
+        if (EditorSceneManager.playModeStartScene == null)
             Debug.LogWarning($"{scenePath} 경로에서 씬을 찾을 수 없습니다.");
-        }
     }
 }

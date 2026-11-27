@@ -1,7 +1,6 @@
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using System.Threading.Tasks;
-using UniRx;
 using UnityEngine;
 using UnityEngine.UI;
 using Random = UnityEngine.Random;
@@ -16,28 +15,25 @@ public class EnhanceSword : MonoBehaviour
     [SerializeField] private StrikePoint strikePoint;
     [Range(0f, 100f)]
     [SerializeField] private float miniGameChance;
-
-    private int currentWeaponIndex;
+    public bool CanTriggerMiniGame => miniGameChance > 0 && strikePoint != null;
+    public static float BonusWithoutMiniGame => new MiniGameResult { isPlayed = false }.GetBonusChance();
+    public event System.Action<Weapon, EnhancementOdds> OddsReady;
 
     // Shader
     private Material _materialInstance;
     private int _flashID;
 
     // flag
-    public bool isEnhancing;
+    public bool isEnhancing { get; private set; }
 
     private EnhancingEffect EffectHandler;
 
     private void Awake()
     {
-        currentWeaponIndex = GameManager.Instance.selectWeaponIndex.Value;
-
         // 프로퍼티 아이디 캐싱
         _flashID = Shader.PropertyToID("_FlashAmount");
 
         _materialInstance = targetImage.material;
-
-        isEnhancing = false;
 
         EffectHandler = GetComponent<EnhancingEffect>();
     }
@@ -46,62 +42,65 @@ public class EnhanceSword : MonoBehaviour
     {
         // 버튼 이벤트 설정
         if (enhanceButton == null) enhanceButton = GetComponentInChildren<Button>();
-        enhanceButton.onClick.AddListener(() =>
-        {
-            if (!isEnhancing)
-                RunEnhancing().Forget();
-            else
-                Debug.Log("❌ 현재 강화중입니다.");
-        });
-
-        // 무기 정보 구독
-        GameManager.Instance.selectWeaponIndex
-            .Subscribe(index => currentWeaponIndex = index)
-            .AddTo(this);
+        enhanceButton.onClick.AddListener(() => RunEnhancing().Forget());
     }
 
     public async UniTask RunEnhancing()
     {
-        // Flag On
-        isEnhancing = true;
-
-        // Sound
-        GameManager.Instance.soundManager.PlaySFX("AnvilHit");
-
-        Weapon currentWeapon = GameManager.Instance.currentWeapon.Value;
-
-        // 강화 유효 판단
-        if (IsValid(currentWeapon, out long price) == false)
-        {
-            isEnhancing = false;
+        if (isEnhancing)
             return;
+
+        isEnhancing = true;
+        var game = GameManager.Instance;
+        try
+        {
+            game.soundManager.PlaySFX("AnvilHit");
+            var data = game.currentData;
+            int slot = game.selectWeaponIndex.Value;
+            Weapon weapon = game.currentWeapon.Value;
+            if (!IsValid(weapon, slot, out long price, out Weapon nextWeapon, out Weapon previousWeapon))
+                return;
+
+            game.traitService.DeferAutomaticSaves = true;
+            game.gold.Value -= price;
+            Debug.Log($"{StrUtiity.ToWonFormat(price)} 만큼 재화 소모");
+
+            var preview = game.GetEnhancementOdds(weapon);
+            var odds = preview;
+            if (!preview.IsGuaranteed)
+            {
+                MiniGameResult miniGameResult = await TryTriggerMiniGame();
+                odds = game.GetEnhancementOdds(weapon, miniGameResult.GetBonusChance());
+            }
+            OddsReady?.Invoke(weapon, odds);
+            EnhancementFailureOutcome? failure = ResolveAttempt(weapon, odds);
+            await EnhanceAnimation();
+
+            if (game.currentData != data || game.selectWeaponIndex.Value != slot ||
+                slot >= data.myWeapons.Count || !ReferenceEquals(data.myWeapons[slot], weapon))
+            {
+                Debug.LogError("강화 도중 대상 무기 슬롯이 변경되었습니다.");
+                ResetAttemptEffect();
+                return;
+            }
+
+            bool wasProtected = weapon.IsAntiDestruction;
+            weapon.IsAntiDestruction = false;
+            data.enhanceCount++;
+            game.achievementManager.CheckAchievement(ConditionType.ShotEnhance, data.enhanceCount);
+            if (failure.HasValue)
+                ApplyFailure(slot, weapon, previousWeapon, failure.Value, wasProtected);
+            else
+                ApplySuccess(slot, nextWeapon);
+
+            game.traitService.DeferAutomaticSaves = false;
+            game.saveDataManager.StartSave();
         }
-
-        // 재화 소모
-        GameManager.Instance.gold.Value -= price;
-        Debug.Log($"{StrUtiity.ToWonFormat(price)} 만큼 재화 소모");
-
-        // 미니게임 발생 및 결과 저장
-        MiniGameResult miniGameResult = await TryTriggerMiniGame();
-
-        // 강화 시도
-        bool result = CheckSuccess(currentWeapon.Probability, miniGameResult);
-
-        // 업적 체크
-        GameManager.Instance.currentData.enhanceCount++;
-        GameManager.Instance.achievementManager.CheckAchievement(ConditionType.ShotEnhance, GameManager.Instance.currentData.enhanceCount);
-
-        // 애니메이션
-        await EnhanceAnimation();
-
-        // 강화 결과 처리
-        if (result)
-            EnhancingSuccessed(currentWeapon).Forget();
-        else
-            EnhancingFailed(currentWeapon);
-
-        // 저장
-        GameManager.Instance.saveDataManager.StartSave();
+        finally
+        {
+            game.traitService.DeferAutomaticSaves = false;
+            isEnhancing = false;
+        }
     }
 
     private async Task<MiniGameResult> TryTriggerMiniGame()
@@ -114,13 +113,16 @@ public class EnhanceSword : MonoBehaviour
         return new MiniGameResult { isPlayed = false };
     }
 
-    private bool IsValid(Weapon weapon, out long price)
+    private bool IsValid(Weapon weapon, int slot, out long price, out Weapon nextWeapon, out Weapon previousWeapon)
     {
-        // 소모 재화 계산
-        price = GameManager.Instance.GetEnhancingPrice();
+        var game = GameManager.Instance;
+        var weapons = game.currentData.myWeapons;
+        price = 0;
+        nextWeapon = null;
+        previousWeapon = null;
 
         // 무기 유무 체크
-        if (GameManager.Instance.currentWeapon.Value == null)
+        if (weapon == null || slot < 0 || slot >= weapons.Count || !ReferenceEquals(weapons[slot], weapon))
         {
             GameManager.Instance.uiManager.UIFactory.ShowNotice("선택된 무기가 없습니다", Color.white);
             return false;
@@ -133,7 +135,8 @@ public class EnhanceSword : MonoBehaviour
             return false;
         }
 
-        // 재화 및 요구 아이템 체크
+        // 재화 체크
+        price = game.GetEnhancingPrice();
         if (GameManager.Instance.gold.Value < price)
         {
             GameManager.Instance.ShowNotice("골드가 부족합니다");
@@ -147,25 +150,27 @@ public class EnhanceSword : MonoBehaviour
             return false;
         }
 
+        if (!EnhancementFailureRules.Supports(weapon.Rarity) || weapon.Index < 1 ||
+            !game.allOfWeaponDictionary.TryGetValue(weapon.Index + 1, out nextWeapon) ||
+            (weapon.Index > 1 && !game.allOfWeaponDictionary.TryGetValue(weapon.Index - 1, out previousWeapon)))
+        {
+            Debug.LogError($"강화 규칙 또는 인접 무기 데이터가 없습니다. Index={weapon.Index}, Rarity={weapon.Rarity}");
+            game.ShowNotice("무기 데이터를 확인할 수 없어 강화할 수 없습니다.");
+            return false;
+        }
+
         return true;
     }
 
-    private bool CheckSuccess(float p, MiniGameResult result)
+    private static EnhancementFailureOutcome? ResolveAttempt(Weapon weapon, EnhancementOdds odds)
     {
-        float bonus = GameManager.Instance.currentData.chanceBonus;
-
-        // 집중 강화 확률 적용 (10% 상승)
-        if (GameManager.Instance.isFocusOn.Value)
-            bonus = GameManager.Instance.currentData.chanceBonus + p * 0.1f;
-
-        // 미니게임 결과 확률 (최대 15%, miss시 -5%)
-        float miniGameBonus = result.GetBonusChance();
-        Debug.Log($"미니게임 확률 적용 : {miniGameBonus}");
-        p += p * miniGameBonus;
-
-        Debug.Log($"[EnhanceSword] chanceBonus : {p + bonus}로 적용됨.");
-        float percent = p + bonus;
-        return Random.value * 100 <= percent;
+        if (odds.IsGuaranteed)
+            return null;
+        if (!odds.UseLegacyRoll)
+            return odds.Resolve(Random.Range(0, 16777216) * (100d / 16777216), weapon.Index > 1);
+        if (odds.LegacySuccess(Random.value * 100f))
+            return null;
+        return EnhancementFailureRules.Resolve(weapon.Rarity, Random.Range(0, 100));
     }
 
     private async UniTask EnhanceAnimation()
@@ -180,82 +185,77 @@ public class EnhanceSword : MonoBehaviour
         await _materialInstance.DOFloat(1f, _flashID, 1f).AsyncWaitForCompletion();
     }
 
-    private async UniTask EnhancingSuccessed(Weapon currentWeapon)
+    private void ReplaceWeapon(int slot, Weapon weapon)
     {
-        // 파괴 방지 효과 만료
-        currentWeapon.IsAntiDestruction = false;
+        var game = GameManager.Instance;
+        game.currentData.myWeapons[slot] = weapon;
+        game.currentWeapon.Value = weapon;
+    }
 
-        // 1. 다음 단계 무기 데이터 가져오기
-        int nextIndex = currentWeapon.Index + 1;
-        if (!GameManager.Instance.allOfWeaponDictionary.ContainsKey(nextIndex)) return;
-
-        Weapon newWeapon = GameManager.Instance.allOfWeaponDictionary[nextIndex];
-
-        // 2. 실제 데이터(GameManager) 갱신
-        GameManager.Instance.currentData.myWeapons[currentWeaponIndex] = newWeapon;
-
-        // 3. 무기 표시 변경
-        GameManager.Instance.currentWeapon.Value = newWeapon;
-
-        // Sound
+    private void ApplySuccess(int slot, Weapon newWeapon)
+    {
+        ReplaceWeapon(slot, newWeapon);
         GameManager.Instance.soundManager.PlaySFX("WellDone");
-
-        // Particle
         EffectHandler.EndEffect();
-
-        // SetFlag
-        isEnhancing = false;
 
         if (newWeapon.Index >= 10)
             GameManager.Instance.achievementManager.CheckAchievement(ConditionType.WeaponLevel, newWeapon.Index);
 
         Debug.Log($"강화 성공: {newWeapon.WeaponName}");
 
-        // 5. 애니메이션
         _materialInstance.DOKill();
-        await _materialInstance.DOFloat(0f, _flashID, 2.5f).AsyncWaitForCompletion();
+        _materialInstance.DOFloat(0f, _flashID, 2.5f);
     }
 
-    private void EnhancingFailed(Weapon currentWeapon)
+    private void ApplyFailure(int slot, Weapon weapon, Weapon previousWeapon,
+        EnhancementFailureOutcome outcome, bool wasProtected)
     {
-        if (currentWeapon.IsAntiDestruction)
+        ResetAttemptEffect();
+        var game = GameManager.Instance;
+
+        switch (outcome)
         {
-            _materialInstance.SetFloat(_flashID, 0);
-            currentWeapon.IsAntiDestruction = false;
-            GameManager.Instance.soundManager.PlaySFX("Success");
-            GameManager.Instance.ShowNotice("파괴 방지 물약으로 인해\n무기가 파괴되지 않았습니다.");
-            isEnhancing = false;
-            return;
+            case EnhancementFailureOutcome.Destroy when wasProtected:
+                game.soundManager.PlaySFX("Success");
+                game.ShowNotice("파괴 방지 물약으로 인해\n무기가 파괴되지 않았습니다.");
+                break;
+            case EnhancementFailureOutcome.Destroy:
+                DestroyWeapon(slot, weapon);
+                break;
+            case EnhancementFailureOutcome.Downgrade when previousWeapon != null:
+                ReplaceWeapon(slot, previousWeapon);
+                EnhancementAudio.PlayDowngrade(game.soundManager);
+                game.ShowNotice($"강화에 실패해 등급이 {weapon.Index}에서 {previousWeapon.Index}(으)로 하락했습니다.");
+                break;
+            default:
+                EnhancementAudio.PlayMaintain(game.soundManager);
+                game.ShowNotice("강화에 실패해 무기 등급이 유지되었습니다.");
+                break;
         }
+    }
 
-        Debug.Log($"{currentWeapon.WeaponName} 파괴됨.");
+    private void ResetAttemptEffect()
+    {
+        _materialInstance.SetFloat(_flashID, 0);
+        EffectHandler.StopStartEffect();
+    }
 
-        // 진동
+    private void DestroyWeapon(int slot, Weapon weapon)
+    {
+        Debug.Log($"{weapon.WeaponName} 파괴됨.");
 #if UNITY_ANDROID || UNITY_IOS || UNITY_EDITOR
         Handheld.Vibrate();
 #endif
 
-        _materialInstance.SetFloat( _flashID, 0);      
+        var game = GameManager.Instance;
+        var weapons = game.currentData.myWeapons;
+        weapons.RemoveAt(slot);
+        game.selectWeaponIndex.Value = -1;
+        if (weapons.Count > 0)
+            game.selectWeaponIndex.Value = Mathf.Min(slot, weapons.Count - 1);
 
-        // 실제 데이터 가져옴
-        var myWeapons = GameManager.Instance.currentData.myWeapons;
-        int tempIndex = GameManager.Instance.selectWeaponIndex.Value;
-
-        // 리스트에서 제거
-        myWeapons.RemoveAt(currentWeaponIndex);
-
-        // UI 갱신 & 0번에서 깨지고, 인벤에서 0번 누르면 반응할 수 있도록
-        GameManager.Instance.selectWeaponIndex.Value = -1;
-        GameManager.Instance.selectWeaponIndex.Value = tempIndex;
-
-        // SetFlag
-        isEnhancing = false;
-
-        // 효과음
-        GameManager.Instance.soundManager.PlaySFX("Break");
-
-        // 업적 체크
-        GameManager.Instance.currentData.failCount++;
-        GameManager.Instance.achievementManager.CheckAchievement(ConditionType.FailEnhance, GameManager.Instance.currentData.failCount);
+        game.soundManager.PlaySFX("Break");
+        game.currentData.failCount++;
+        game.achievementManager.CheckAchievement(ConditionType.FailEnhance, game.currentData.failCount);
     }
 }

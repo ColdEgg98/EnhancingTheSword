@@ -1520,7 +1520,7 @@ GameObject:
   - component: {fileID: 72429102}
   - component: {fileID: 72429103}
   m_Layer: 5
-  m_Name: GoTransfer
+  m_Name: GoTrait
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6865,6 +6865,7 @@ GameObject:
   - component: {fileID: 390541495}
   - component: {fileID: 390541494}
   - component: {fileID: 390541493}
+  - component: {fileID: 2098117501}
   m_Layer: 5
   m_Name: CanvasAlways
   m_TagString: Untagged
@@ -24167,8 +24168,6 @@ GameObject:
   - component: {fileID: 1449602014}
   - component: {fileID: 1449602016}
   - component: {fileID: 1449602015}
-  - component: {fileID: 1449602019}
-  - component: {fileID: 1449602017}
   - component: {fileID: 1449602018}
   m_Layer: 5
   m_Name: Icon
@@ -24209,7 +24208,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.6509804}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -24234,20 +24233,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1449602013}
   m_CullTransparentMesh: 1
---- !u!114 &1449602017
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1449602013}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 211d4bab266574662a93a211b817b008, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  targetCanva: {fileID: 0}
-  playPatternWipe: {fileID: 0}
 --- !u!114 &1449602018
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -24255,7 +24240,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1449602013}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
@@ -24287,25 +24272,23 @@ MonoBehaviour:
     m_PressedTrigger: Pressed
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
-  m_Interactable: 1
+  m_Interactable: 0
   m_TargetGraphic: {fileID: 1449602015}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
---- !u!114 &1449602019
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1449602013}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7dead88335080034fa470e2aaee57fb2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  inventory: {fileID: 0}
-  inventoryGameObject: {fileID: 367315165}
+      m_Calls:
+      - m_Target: {fileID: 2098117501}
+        m_TargetAssemblyTypeName: TraitScreen, Assembly-CSharp
+        m_MethodName: Open
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument:
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &1460878197
 GameObject:
   m_ObjectHideFlags: 0
@@ -27774,7 +27757,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC804\uC1A1(\uBE44\uD65C\uC131)"
+  m_text: "\uD2B9\uC131"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ce79c5e941900403c8305ae485511bfa, type: 2}
   m_sharedMaterial: {fileID: -8539141860492517674, guid: ce79c5e941900403c8305ae485511bfa, type: 2}
@@ -30832,7 +30815,6 @@ MonoBehaviour:
   targetImage: {fileID: 864530987}
   strikePoint: {fileID: 392150703}
   miniGameChance: 30
-  isEnhancing: 0
 --- !u!114 &1856349700
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -35311,6 +35293,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2093982181}
   m_CullTransparentMesh: 1
+--- !u!114 &2098117501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 390541491}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e585b485537f46c1aadb65ed2c3a7a3c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  screenPrefab: {fileID: 224001, guid: 79838f3753b54e4cbab8ccc6c11c2008, type: 3}
+  nodePrefab: {fileID: 114001, guid: e07db16fb9864f5eaf0ef337649841ca, type: 3}
+  font: {fileID: 11400000, guid: 49e186a941c41234f9f5a0b3fbefcb8b, type: 2}
+  entry: {fileID: 1449602018}
+  entryLabel: {fileID: 1696715569}
 --- !u!1 &2103021194
 GameObject:
   m_ObjectHideFlags: 0

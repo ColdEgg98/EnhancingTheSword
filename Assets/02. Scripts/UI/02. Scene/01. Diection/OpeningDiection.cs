@@ -1,7 +1,5 @@
-using Cysharp.Threading.Tasks;
+using System.Collections;
 using DG.Tweening;
-using System;
-using System.Threading;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -25,12 +23,12 @@ public class OpeningDirection : MonoBehaviour
     [SerializeField] private int nextSceneIndex = 3;
 
     private OpeningData openingData;
-    private CancellationTokenSource cts;
+    private Coroutine openingSequence;
+    private Sequence fadeSequence;
+    private bool isLoadingNextScene;
 
     private void Awake()
     {
-        cts = new CancellationTokenSource();
-
         if (openingLine == null)
         {
             Debug.LogError("OpeningLine (TextAsset)이 인스펙터에 할당되지 않았습니다.");
@@ -46,76 +44,74 @@ public class OpeningDirection : MonoBehaviour
         textCanvas.alpha = 0f;
     }
 
-    public void SkipOpening() => cts?.Cancel();
-
     private void Start()
     {
-        if (openingData?.lines != null)
-            RunOpeningSequenceAsync().Forget();
+        if (!isLoadingNextScene && openingData?.lines != null)
+            openingSequence = StartCoroutine(RunOpeningSequence());
     }
-    private async UniTaskVoid RunOpeningSequenceAsync()
-{
-    var token = cts.Token;
-    try
+
+    public void SkipOpening()
     {
-        Debug.Log("[Opening] fade-in 시작");
-        var fadeInSeq = DOTween.Sequence()
+        if (openingSequence != null)
+        {
+            StopCoroutine(openingSequence);
+            openingSequence = null;
+        }
+
+        fadeSequence?.Kill();
+        fadeSequence = null;
+        LoadNextScene();
+    }
+
+    private IEnumerator RunOpeningSequence()
+    {
+        fadeSequence = DOTween.Sequence()
             .Join(coverCanvas.DOFade(0f, fadeInDuration))
             .Join(textCanvas.DOFade(1f, fadeInDuration))
             .SetEase(Ease.InOutSine);
-        await fadeInSeq.ToUniTask(cancellationToken: token);
+        yield return fadeSequence.WaitForCompletion(true);
+        fadeSequence = null;
         coverCanvas.blocksRaycasts = false;
-        Debug.Log("[Opening] fade-in 종료 → 타이핑 시작");
 
-        await PlayOpeningAsync(token);
+        lineText.text = string.Empty;
+        var charDelay = new WaitForSeconds(charInterval);
+        var lineDelay = new WaitForSeconds(lineInterval);
+        foreach (string line in openingData.lines)
+        {
+            foreach (char character in line)
+            {
+                lineText.text += character;
+                yield return charDelay;
+            }
+
+            yield return lineDelay;
+            lineText.text = string.Empty;
+        }
+
         coverCanvas.blocksRaycasts = true;
-        Debug.Log("[Opening] 타이핑 종료 → fade-out 시작");
-
-        var fadeOutSeq = DOTween.Sequence()
+        fadeSequence = DOTween.Sequence()
             .Join(coverCanvas.DOFade(1f, fadeOutDuration))
             .Join(textCanvas.DOFade(0f, fadeOutDuration))
             .SetEase(Ease.InSine);
-        await fadeOutSeq.ToUniTask(cancellationToken: token);
-        Debug.Log("[Opening] fade-out 종료");
-    }
-    catch (OperationCanceledException)
-    {
-        Debug.Log("[Opening] 취소 감지 (스킵)");
-    }
+        yield return fadeSequence.WaitForCompletion(true);
+        fadeSequence = null;
+        openingSequence = null;
 
-    Debug.Log("[Opening] 씬 전환 직전");
-
-        await UniTask.Yield(); // 한 프레임 양보 후 진행
-        await SceneManager.LoadSceneAsync(nextSceneIndex).ToUniTask();
-    Debug.Log("[Opening] 씬 전환 완료"); // 이게 안 찍히면 LoadSceneAsync 자체 또는 다음 씬 초기화가 원인
-}
-    private async UniTask PlayOpeningAsync(CancellationToken token)
-    {
-        lineText.text = string.Empty;
-
-        foreach (string line in openingData.lines)
-        {
-            await TypeLineAsync(line, token);
-            await UniTask.WaitForSeconds(lineInterval, cancellationToken: token);
-            lineText.text = string.Empty;
-        }
+        LoadNextScene();
     }
 
-    private async UniTask TypeLineAsync(string line, CancellationToken token)
+    private void LoadNextScene()
     {
-        lineText.text = string.Empty;
+        if (isLoadingNextScene)
+            return;
 
-        foreach (char c in line)
-        {
-            lineText.text += c;
-            await UniTask.WaitForSeconds(charInterval, cancellationToken: token);
-        }
+        isLoadingNextScene = true;
+        SceneManager.LoadSceneAsync(nextSceneIndex);
     }
 
     private void OnDestroy()
     {
-        cts?.Cancel();
-        cts?.Dispose();
+        fadeSequence?.Kill();
     }
 }
 

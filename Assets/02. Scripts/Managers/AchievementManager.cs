@@ -11,7 +11,26 @@ using UnityEngine;
 
 public class AchievementManager
 {
-    public async void CheckAchievement(ConditionType cType, long value)
+    private int checkingDepth;
+    private readonly HashSet<string> processing = new(StringComparer.Ordinal);
+
+    public void CheckAchievement(ConditionType cType, long value)
+    {
+        var traits = GameManager.Instance.traitService;
+        checkingDepth++;
+        try
+        {
+            CheckConditions(cType, value);
+        }
+        finally
+        {
+            checkingDepth--;
+            if (checkingDepth == 0 && traits.HasPendingAwards && !traits.DeferAutomaticSaves)
+                traits.SaveCurrentGame();
+        }
+    }
+
+    private void CheckConditions(ConditionType cType, long value)
     {
         Debug.Log($"CheckAchievement Run: {cType}, Value: {value}");
 
@@ -21,7 +40,8 @@ public class AchievementManager
             foreach (Achievement a in targetList)
             {
                 // 이미 업적을 달성했으면 넘김
-                if (GameManager.Instance.currentData.myAchievementRefs.Contains(a.AchivementID))
+                if (processing.Contains(a.AchivementID) ||
+                    GameManager.Instance.currentData.myAchievementRefs.Contains(a.AchivementID))
                 {
                     continue;
                 }
@@ -29,19 +49,13 @@ public class AchievementManager
                 // 기능 해금 업적
                 if (a.ConditionValue == value && a.RewardType == RewardType.UnlockFeature)
                 {
-                    // 해금 코드를 변경해서 구독한 이벤트 발동으로 새 기능 해금
-                    GameManager.Instance.SetFeautureCode((int)value);
-                    GameManager.Instance.currentData.myAchievementRefs.Add(a.AchivementID);
-
-                    // 업적 UI 표시
-                    await GameManager.Instance.uiManager.UIFactory
-                        .ShowAchievement(a.GetTextData(), EUIRole.MainImage, a.AchivementID);
+                    Complete(a, unlockFeature: true);
                 }
 
                 // 낮을 업적 조건 확인
                 else if (a.ConditionValue >= value && a.ConditionType == ConditionType.Below)
                 {
-                    ProcessRewardAndShow(a).Forget();
+                    Complete(a);
                 }
 
                 // 아이템 조건
@@ -49,30 +63,55 @@ public class AchievementManager
                 {
                     if (!HasItemCheck(a)) return;
 
-                    ProcessRewardAndShow(a).Forget();
+                    Complete(a);
                 }
 
                 // 업적 코드 조건
                 else if (a.ConditionType == ConditionType.AchieveCode && a.ConditionValue == value)
                 {
-                    ProcessRewardAndShow(a).Forget();
+                    Complete(a);
                 }
 
                 // 일반 업적 조건 확인
                 else if (a.ConditionValue <= value && a.RewardType != RewardType.UnlockFeature)
                 {
-                    ProcessRewardAndShow(a).Forget();
+                    Complete(a);
                 }
             }
         }
     }
 
-    private async UniTaskVoid ProcessRewardAndShow(Achievement a)
+    private void Complete(Achievement achievement, bool unlockFeature = false)
     {
-        ProcessReward(a);
+        var game = GameManager.Instance;
+        if (!processing.Add(achievement.AchivementID))
+            return;
 
-        await GameManager.Instance.uiManager.UIFactory
-            .ShowAchievement(a.GetTextData(), EUIRole.MainImage, a.AchivementID);
+        try
+        {
+            if (unlockFeature)
+            {
+                game.SetFeautureCode((int)achievement.ConditionValue);
+                game.currentData.myAchievementRefs.Add(achievement.AchivementID);
+            }
+            else
+                ProcessReward(achievement);
+
+            int awarded = game.traitService.QueueAward(achievement);
+            void Present()
+            {
+                game.uiManager.UIFactory.ShowAchievement(achievement.GetTextData(), EUIRole.MainImage,
+                    achievement.AchivementID, awarded).Forget();
+            }
+            if (awarded > 0)
+                game.traitService.PresentAfterSave(Present);
+            else
+                Present();
+        }
+        finally
+        {
+            processing.Remove(achievement.AchivementID);
+        }
     }
 
     // 아이템 종류가 갯수만큼 있는지 비교
@@ -103,7 +142,7 @@ public class AchievementManager
         return true;
     }
 
-    public void ProcessReward(Achievement a)
+    private void ProcessReward(Achievement a)
     {
         GameManager.Instance.currentData.myAchievementRefs.Add(a.AchivementID);
         RewardType type = a.RewardType;

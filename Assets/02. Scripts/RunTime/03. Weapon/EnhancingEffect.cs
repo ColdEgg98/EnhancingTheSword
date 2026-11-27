@@ -26,4 +26,9 @@ public class EnhancingEffect : MonoBehaviour
         if (startPaticle.isPlaying) startPaticle.Stop();
         PEndEffect.Play();
     }
+
+    public void StopStartEffect()
+    {
+        startPaticle.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+    }
 }

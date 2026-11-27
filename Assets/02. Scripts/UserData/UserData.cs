@@ -44,6 +44,10 @@ public class UserData
     public float chanceBonus; // %p로 적용
     public float addtionalGold;
     public float enhanceGold; // 강화 금액
+    public bool achievementHistoryIncomplete;
+    public TraitSaveData traitProgress;
+    [NonSerialized] public bool achievementHistoryKnown = true;
+    [NonSerialized] public bool traitDataMalformed;
 
     // Material
     public List<MaterialItem> materials;
@@ -56,6 +60,21 @@ public class UserData
 
     // Shop
     public ShopSaveData shopData;
+}
+
+[Serializable]
+public sealed class TraitSaveData
+{
+    public int earned;
+    public List<TraitRankData> ranks = new();
+    public List<string> paidAchievementIds = new();
+}
+
+[Serializable]
+public sealed class TraitRankData
+{
+    public string id;
+    public int rank;
 }
 
 [Serializable]
@@ -87,7 +106,7 @@ public class Weapon : IViewable
     public float InfluenceDuration { get; set; }
     public float DeliveryTime { get; set; }
     public List<int> NeedItems { get; set; }
-
+    public ERarity Rarity { get; set; }
 
     private bool _isAntiDestruction;
 
@@ -135,4 +154,15 @@ public interface IViewable
     string AddressableKey { get; }
     string IViewableName { get; }
     long IViewablePrice { get; }
+}
+
+public enum ERarity
+{
+    커먼,
+    언커먼,
+    레어,
+    유니크,
+    크로니클,
+    신화,
+    마스터
 }

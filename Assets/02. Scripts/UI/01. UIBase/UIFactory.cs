@@ -97,13 +97,12 @@ public class UIFactory : MonoBehaviour
         SpawnAndRelease<NoticeUI>(itemName, c).Forget();
     }
 
-    public async UniTask ShowAchievement(Dictionary<EUIRole, string> data, EUIRole imageRole , string addKey)
+    public async UniTask ShowAchievement(Dictionary<EUIRole, string> data, EUIRole imageRole, string addKey, int traitPoints = 0)
     {
         var ui = Get<AchievementUI>();
 
-        await ui.ShowSequence(data, addKey);
-
-        Release(ui);
+        try { await ui.ShowSequence(data, addKey, traitPoints); }
+        finally { Release(ui); }
     }
 
     // 생성 -> 애니메이션 -> 반납 과정을 담당하는 로직

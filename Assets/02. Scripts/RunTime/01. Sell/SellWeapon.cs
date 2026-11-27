@@ -19,10 +19,15 @@ public class SellWeapon : MonoBehaviour
     List<MaterialItem> myMaterials;
     private string currentWeaponName;
     private long price;
+    private EnhanceSword enhanceSword;
+    private Weapon offeredWeapon;
+    private int offeredSlot;
+    private bool IsEnhancing => enhanceSword != null && enhanceSword.isEnhancing;
 
     void Awake()
     {
         presenter = FindAnyObjectByType<InventoryPresenter>();
+        enhanceSword = FindAnyObjectByType<EnhanceSword>();
 
         quickSellBtn.onClick.AddListener(() => SetPanel());
         yesBtn.onClick.AddListener(YesBtnBehavior);
@@ -31,6 +36,9 @@ public class SellWeapon : MonoBehaviour
 
     public void SetPanel()
     {
+        if (IsEnhancing)
+            return;
+
         // 변수 세팅
         Setting();
 
@@ -51,16 +59,10 @@ public class SellWeapon : MonoBehaviour
 
     private void Setting()
     {
-        if (GameManager.Instance.currentWeapon.Value != null)
-        {
-            currentWeaponName = GameManager.Instance.currentWeapon.Value.WeaponName;
-            price = GameManager.Instance.currentWeapon.Value.WeaponPrice;
-        }
-        else
-        {
-            currentWeaponName = string.Empty;
-            price = 0;
-        }
+        offeredWeapon = GameManager.Instance.currentWeapon.Value;
+        offeredSlot = GameManager.Instance.selectWeaponIndex.Value;
+        currentWeaponName = offeredWeapon?.WeaponName ?? string.Empty;
+        price = offeredWeapon == null ? 0 : GameManager.Instance.GetSalePrice(offeredWeapon);
 
         myWeapons = GameManager.Instance.currentData.myWeapons;
         myMaterials = GameManager.Instance.currentData.materials;
@@ -68,7 +70,8 @@ public class SellWeapon : MonoBehaviour
 
     private bool IsValid()
     {
-        if (GameManager.Instance.selectWeaponIndex.Value <= -1)
+        if (offeredWeapon == null || offeredSlot < 0 || offeredSlot >= myWeapons.Count ||
+            !ReferenceEquals(myWeapons[offeredSlot], offeredWeapon))
         {
             GameManager.Instance.uiManager.UIFactory.ShowNotice("판매할 무기가 없습니다", Color.white);
             return false;
@@ -79,6 +82,25 @@ public class SellWeapon : MonoBehaviour
 
     private void YesBtnBehavior()
     {
+        if (IsEnhancing)
+            return;
+
+        var game = GameManager.Instance;
+        if (game.selectWeaponIndex.Value != offeredSlot || game.currentWeapon.Value != offeredWeapon ||
+            !ReferenceEquals(game.currentData.myWeapons, myWeapons) || !IsValid())
+        {
+            Panel.SetActive(false);
+            return;
+        }
+
+        long currentPrice = game.GetSalePrice(offeredWeapon);
+        if (currentPrice != price)
+        {
+            price = currentPrice;
+            PriceTxt.text = StrUtiity.ToWonFormat(price);
+            return;
+        }
+
         // 효과음
         GameManager.Instance.soundManager.PlaySFX("Click");
 

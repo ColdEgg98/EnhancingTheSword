@@ -9,6 +9,7 @@ public class InputActions : MonoBehaviour
     private EnhanceSword enhanceSword;
     private SellWeapon sellWeapon;
     private InventoryPresenter invenPresenter;
+    private bool traitScreenOpen;
 
     void Awake()
     {
@@ -43,8 +44,18 @@ public class InputActions : MonoBehaviour
     public void SwitchToForgeMap()
     {
         Actions.MiniGame.Disable(); // 미니게임 조작 비활성화
-        Actions.Forge.Enable();     // 대장간 조작 다시 활성화
+        if (!traitScreenOpen)
+            Actions.Forge.Enable();
         Debug.Log("🔨 조작계 전환: Forge");
+    }
+
+    public void SetTraitScreenOpen(bool open)
+    {
+        traitScreenOpen = open;
+        if (open)
+            Actions.Forge.Disable();
+        else if (isActiveAndEnabled && !Actions.MiniGame.enabled)
+            Actions.Forge.Enable();
     }
     // ==========================================
 

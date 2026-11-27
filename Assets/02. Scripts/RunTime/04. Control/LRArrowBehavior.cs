@@ -7,8 +7,11 @@ public class LRArrowBehavior : MonoBehaviour
     [SerializeField] private Button rightButton;
     [SerializeField] private Button leftButton;
 
+    private EnhanceSword enhanceSword;
+
     private void Awake()
     {
+        enhanceSword = FindAnyObjectByType<EnhanceSword>();
         rightButton.onClick.AddListener(() => ArrowBehavior(1));
         leftButton.onClick.AddListener(() => ArrowBehavior(-1));
         Subscribe();
@@ -16,6 +19,9 @@ public class LRArrowBehavior : MonoBehaviour
 
     private void ArrowBehavior(int value)
     {
+        if (enhanceSword != null && enhanceSword.isEnhancing)
+            return;
+
         GameManager.Instance.soundManager.PlaySFX("Click");
         
         if (GameManager.Instance.selectWeaponIndex.Value >= 0)

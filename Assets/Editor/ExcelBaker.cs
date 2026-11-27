@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEditor;
 using System.IO;
@@ -33,7 +34,7 @@ public class ExcelBaker
 
         // 변환 실행부 <T>도 변경할것
         BakeFile<Weapon>(weaponXlsxPath, Path.Combine(savePath, $"{weaponFileName}.json"));
-        BakeFile<Achievement>(achieveXlsxPath, Path.Combine(savePath, $"{achieveFileName}.json"));
+        BakeAchievements(achieveXlsxPath, Path.Combine(savePath, $"{achieveFileName}.json"));
         BakeFile<MaterialItem>(itemXlsxPath, Path.Combine(savePath, $"{itemFileName}.json"));
 
         // 파일 만들었으니 유니티 새로 고침
@@ -42,11 +43,23 @@ public class ExcelBaker
         Debug.Log("🍪 데이터 베이킹 완료");
     }
 
-    public static void BakeFile<T>(string excelFolderPath, string jsonPath) where T : new()
+    private static void BakeAchievements(string excelPath, string jsonPath)
+    {
+        BakeFile<Achievement>(excelPath, jsonPath,
+            achievement => !string.IsNullOrWhiteSpace(achievement.AchivementID));
+    }
+
+    public static void BakeFile<T>(string excelFolderPath, string jsonPath, Predicate<T> include = null) where T : new()
     {
         using (var stream = File.Open(excelFolderPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
         {
             List<T> dataList = XlsxDataReader<T>.MapFromExcel(stream, null);
+            if (include != null)
+            {
+                int skipped = dataList.RemoveAll(row => !include(row));
+                if (skipped > 0)
+                    Debug.LogWarning($"[ExcelBaker] {Path.GetFileName(excelFolderPath)}: 필수 값이 비어 있는 {skipped}개 행을 제외했습니다.");
+            }
             string json = JsonConvert.SerializeObject(new DataWrapper<T>(dataList), Formatting.Indented);
             File.WriteAllText(jsonPath, json);
         }

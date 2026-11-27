@@ -3,6 +3,7 @@ using System.Collections.Specialized;
 using System.Linq;
 using UniRx;
 using UnityEngine;
+using Traits;
 
 public class GameManager : Singleton<GameManager>
 {
@@ -11,6 +12,7 @@ public class GameManager : Singleton<GameManager>
     public UserDataManager userDataManager;
     public UIManager uiManager;
     public AchievementManager achievementManager;
+    public TraitService traitService;
     public RedSquareManager redSquareManager;
     public SoundManager soundManager;
     public AAResourceManager aAResourceManager;
@@ -44,6 +46,7 @@ public class GameManager : Singleton<GameManager>
         saveDataManager = new();
         userDataManager = new();
         achievementManager = new();
+        traitService = new(this);
         redSquareManager = new();
         aAResourceManager = new();
 
@@ -115,8 +118,14 @@ public class GameManager : Singleton<GameManager>
         if (Instance.isFocusOn.Value)
             price += (long)(weapon.EnhancingPrice * 0.2f);
 
-        return price;
+        return TraitEffects.AdjustPrice(price, traitService.Effects.EnhancementCostRatio, 1);
     }
+
+    public long GetSalePrice(Weapon weapon) =>
+        TraitEffects.AdjustPrice(weapon.WeaponPrice, traitService.Effects.SalePriceRatio, 0);
+
+    public EnhancementOdds GetEnhancementOdds(Weapon weapon, float miniGameBonus = 0f) =>
+        EnhancementOdds.Calculate(weapon, currentData.chanceBonus, isFocusOn.Value, miniGameBonus, traitService.Effects);
 
     public List<IViewable> GetViewableMyWeapons()
     {

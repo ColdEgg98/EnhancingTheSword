@@ -13,6 +13,7 @@ public class Achievement
     public RewardType RewardType { get; set; }
     public float Value { get; set; }
     public string ItemRewardAddress { get; set; }
+    public int TraitPoints { get; set; }
 
     // Condition
     public ConditionType ConditionType { get; set; }

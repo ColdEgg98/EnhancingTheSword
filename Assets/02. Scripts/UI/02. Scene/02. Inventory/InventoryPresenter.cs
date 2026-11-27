@@ -20,9 +20,12 @@ public class InventoryPresenter : MonoBehaviour
     private Tab[] tabs;
     private int activeIndex = 0;
     private Tab Active => tabs[activeIndex];
+    private EnhanceSword enhanceSword;
+    private bool IsEnhancing => enhanceSword != null && enhanceSword.isEnhancing;
 
     private void Awake()
     {
+        enhanceSword = FindAnyObjectByType<EnhanceSword>();
         tabs = new[]
         {
             new Tab { View = weaponView, Model = new WeaponInventoryModel() },
@@ -40,7 +43,12 @@ public class InventoryPresenter : MonoBehaviour
 
             // 원본 컬렉션이 바뀌면 그 탭을 dirty로 → 다음에 열 때 자동 재로딩
             tab.Model.ObserveChanged()
-                .Subscribe(_ => tab.Dirty = true)
+                .Subscribe(_ =>
+                {
+                    tab.Dirty = true;
+                    if (IsEnhancing && Active.View.IsPanelActive)
+                        CloseInventory();
+                })
                 .AddTo(this);
         }
     }
@@ -48,8 +56,8 @@ public class InventoryPresenter : MonoBehaviour
     // 인스펙터 버튼/단축키용
     public void ToggleInventoryPanel()
     {
-        if (!Active.View.IsPanelActive) OpenAsync().Forget();
-        else CloseInventory();
+        if (Active.View.IsPanelActive) CloseInventory();
+        else if (!IsEnhancing) OpenAsync().Forget();
     }
 
     private async UniTaskVoid OpenAsync()
@@ -57,6 +65,9 @@ public class InventoryPresenter : MonoBehaviour
         GameManager.Instance.soundManager.PlaySFX("OpenBag");
 
         await EnsureLoadedAsync(activeIndex);   // 활성 탭 먼저 (사용자 대기 최소화)
+        if (IsEnhancing)
+            return;
+
         Active.View.ShowInventory();
 
         // 나머지 탭은 백그라운드 프리로드 → 첫 전환도 즉시
@@ -70,13 +81,11 @@ public class InventoryPresenter : MonoBehaviour
         var tab = tabs[index];
 
         if (tab.Loading)                        // 이미 로딩 중이면 끝날 때까지 대기
-        {
             await UniTask.WaitUntil(() => !tab.Loading);
-            return;
-        }
         if (!tab.Dirty) return;                 // 캐시 유효 → 즉시 반환 (전환이 빨라지는 핵심)
 
         tab.Loading = true;
+        tab.Dirty = false;
         try
         {
             tab.Model.RefreshItems();
@@ -88,7 +97,11 @@ public class InventoryPresenter : MonoBehaviour
                 tasks.Add(LoadSlotImageAsync(tab, i));
 
             await UniTask.WhenAll(tasks);
-            tab.Dirty = false;
+        }
+        catch
+        {
+            tab.Dirty = true;
+            throw;
         }
         finally
         {
@@ -116,6 +129,9 @@ public class InventoryPresenter : MonoBehaviour
 
     private void HandleSlotClick(int index)
     {
+        if (IsEnhancing)
+            return;
+
         Active.Model.OnSlotSelected(index);      // 무기 선택 or 재료 사용
         CloseInventory();
         // 목록 변화(재료 사용 등)는 닫을 때 전체 dirty로 커버됨
@@ -123,6 +139,9 @@ public class InventoryPresenter : MonoBehaviour
 
     private void HandleSlotSwap(int origin, int target)
     {
+        if (IsEnhancing)
+            return;
+
         if (!Active.Model.CanReorder) return;    // 재료 탭은 여기서 걸러짐
 
         // 데이터 순서 교환이 성공한 경우에만 스프라이트를 즉시 교환 (AA 재로딩 없음)
