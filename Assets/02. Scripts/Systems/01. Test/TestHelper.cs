@@ -39,6 +39,7 @@ public class TestHelper : MonoBehaviour
     [SerializeField] private TMP_InputField noticeInput;
     [SerializeField] private TMP_InputField itemInput;
     [SerializeField] private TMP_InputField priceInput;
+    [SerializeField] private TMP_InputField traitPointsInput;
 
     [Header("Toggle")]
     [SerializeField] private Toggle colorToggle;
@@ -59,7 +60,7 @@ public class TestHelper : MonoBehaviour
 
         c = Color.white;
 
-        activeSetter = ButtonsTarget.GetComponentsInChildren<Button>().ToList();
+        activeSetter = ButtonsTarget.GetComponentsInChildren<Button>(includeInactive: true).ToList();
         
         // 버튼들에 각각의 오브젝트들을 제어하는 함수 부여
         SetGameObjectsActive();
@@ -106,9 +107,34 @@ public class TestHelper : MonoBehaviour
         noticeInput.onSubmit.AddListener(OnSubmitNoticeMesage);
         itemInput.onSubmit.AddListener(OnSubmitItemID);
         priceInput.onSubmit.AddListener(OnSubmitPricePercent);
+#if UNITY_EDITOR
+        traitPointsInput.onSubmit.AddListener(OnSubmitTraitPoints);
+#endif
 
         colorToggle.onValueChanged.AddListener(colorChange);
     }
+
+#if UNITY_EDITOR
+    private void OnSubmitTraitPoints(string input)
+    {
+        var game = GameManager.Instance;
+        if (!int.TryParse(input, out int amount) || amount <= 0)
+        {
+            game.ShowToast("지급할 특성 포인트를 양의 정수로 입력하세요.");
+            return;
+        }
+
+        if (!game.traitService.TryGrantTestPoints(amount))
+        {
+            game.ShowToast("특성 포인트를 지급하지 못했습니다.");
+            return;
+        }
+
+        traitPointsInput.text = string.Empty;
+        XButton();
+        game.ShowToast($"특성 포인트 +{amount} PT");
+    }
+#endif
 
     private void colorChange(bool arg0)
     {

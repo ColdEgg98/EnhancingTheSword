@@ -40,7 +40,7 @@ public class SceneHandler : MonoBehaviour
             enhanceSword.OddsReady += ShowAttemptOdds;
         traitService = GameManager.Instance.traitService;
         traitService.Changed += RefreshWeaponInfo;
-        targetImage.gameObject.AddComponent<SoulWeaponView>().Initialize(soulBindingVfx, weaponNameText.font, weaponNameText);
+        targetImage.gameObject.AddComponent<SoulWeaponView>().Initialize(soulBindingVfx, weaponNameText.font);
         RefreshWeaponInfo();
         GameManager.Instance.uiManager.TipTextAppend("강화 하기 (Space)");
         GameManager.Instance.uiManager.TipTextAppend("가방 열기 (E)");
@@ -60,8 +60,9 @@ public class SceneHandler : MonoBehaviour
 
     private void RefreshWeaponInfo()
     {
-        if (weapon != null)
-            UpdateWeaponInfo(weapon);
+        if (weapon == null) return;
+        UpdateWeaponName(weapon);
+        UpdateWeaponInfo(weapon);
     }
 
     private void LateUpdate()
@@ -80,13 +81,39 @@ public class SceneHandler : MonoBehaviour
 
     private void ShowOdds(Weapon target, EnhancementOdds odds, bool provisional)
     {
-        string change = provisional ? "\n타격 결과에 따라 변동" : "";
-        string guaranteed = odds.IsGuaranteed ? " (성공 보장)" : "";
-        string destruction = target.IsAntiDestruction ? "0% (파괴 방지)" : $"{odds.Destruction:0.##}%";
+        string note = odds.IsGuaranteed ? "\n성공 보장" : provisional ? "\n타격 결과에 따라 변동" : "";
+        string destruction = target.IsAntiDestruction ? $"0% (방지 {odds.Destruction:0.##}%)" : $"{odds.Destruction:0.##}%";
         double downgrade = target.Index == 1 ? 0 : odds.Downgrade;
         double maintain = odds.Maintain + (target.Index == 1 ? odds.Downgrade : 0);
-        string protection = target.IsAntiDestruction ? $" · 방지 {odds.Destruction:0.##}%" : "";
-        probabilityText.text = $"성공 {odds.Success:0.##}%{guaranteed} · 유지 {maintain:0.##}% · 하락 {downgrade:0.##}%\n파괴 {destruction}{protection}{change}";
+        probabilityText.text =
+            $"<color=#90E9A4>강화 성공 <b>{odds.Success:0.##}%</b></color>    " +
+            $"<color=#A9DEFF>유지 <b>{maintain:0.##}%</b></color>\n" +
+            $"<size=75%>하락 {downgrade:0.##}%    파괴 {destruction}{note}</size>";
+    }
+
+    private static string GetRarityColor(ERarity rarity) => rarity switch
+    {
+        ERarity.언커먼 => "#8DE898",
+        ERarity.레어 => "#81BCFF",
+        ERarity.유니크 => "#D0A4FF",
+        ERarity.크로니클 => "#FFC477",
+        ERarity.신화 => "#FF6262",
+        ERarity.마스터 => "#FFE477",
+        _ => "#FFFFFF"
+    };
+
+    private void UpdateWeaponName(Weapon target)
+    {
+        var soul = GameManager.Instance.currentData?.soulWeapon;
+        string prefix = "";
+        if (soul?.IsBound(target.InstanceId) == true)
+        {
+            string title = soul.Evolved ? "[영겁의]" : "[영혼의]";
+            prefix = $"<color=#D8BBFF><size=84%>{title}</size></color> ";
+        }
+
+        weaponNameText.text = $"{prefix}<b>{target.WeaponName}</b> " +
+            $"<color={GetRarityColor(target.Rarity)}><size=84%>({target.Rarity})</size></color>";
     }
 
     private void SetSubscribe()
@@ -101,8 +128,7 @@ public class SceneHandler : MonoBehaviour
                 else
                 {
                     LoadSprite().Forget();
-                    weaponNameText.text = weapon.WeaponName;
-
+                    UpdateWeaponName(weapon);
                     GameObjectsSetActive(true);
                 }
 

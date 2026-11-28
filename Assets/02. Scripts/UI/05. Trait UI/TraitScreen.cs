@@ -25,6 +25,7 @@ public sealed class TraitScreen : MonoBehaviour
     [SerializeField] private TMP_FontAsset font;
     [SerializeField] private Button entry;
     [SerializeField] private TextMeshProUGUI entryLabel;
+    [SerializeField] private Sprite entryBadgeSprite;
 
     private readonly Dictionary<string, TraitNodeView> nodes = new(StringComparer.Ordinal);
     private TraitService service;
@@ -35,6 +36,8 @@ public sealed class TraitScreen : MonoBehaviour
     private Button reset;
     private Button minus;
     private Button plus;
+    private RectTransform entryBadge;
+    private TextMeshProUGUI entryBadgeCount;
     private TextMeshProUGUI summary;
     private TextMeshProUGUI status;
     private TextMeshProUGUI detailText;
@@ -66,8 +69,32 @@ public sealed class TraitScreen : MonoBehaviour
         if (cancel != null)
             cancel.performed += CancelInput;
 
+        entryLabel.text = "특성";
+        BuildEntryBadge();
         service.Changed += Refresh;
         Refresh();
+    }
+
+    private void BuildEntryBadge()
+    {
+        entryBadge = Box("Trait points badge", entry.transform);
+        entryBadge.anchorMin = entryBadge.anchorMax = Vector2.one;
+        entryBadge.pivot = new Vector2(1, 0.5f);
+        entryBadge.anchoredPosition = new Vector2(-8, -14);
+
+        var background = entryBadge.gameObject.AddComponent<Image>();
+        background.sprite = entryBadgeSprite;
+        background.type = Image.Type.Sliced;
+        background.pixelsPerUnitMultiplier = 0.4f;
+        background.color = new Color32(190, 30, 53, 255);
+        background.raycastTarget = false;
+
+        entryBadgeCount = Text("Count", entryBadge, font, "", 26, TextAlignmentOptions.Center);
+        entryBadgeCount.color = Color.white;
+        entryBadgeCount.fontStyle = FontStyles.Bold;
+        entryBadgeCount.fontSizeMin = 16;
+        entryBadgeCount.textWrappingMode = TextWrappingModes.NoWrap;
+        Stretch(entryBadgeCount.rectTransform, 6, 6, 2, 2);
     }
 
     private void Update()
@@ -439,7 +466,13 @@ public sealed class TraitScreen : MonoBehaviour
     {
         entry.interactable = service.CanEdit;
         int available = service.Progress?.Available ?? 0;
-        entryLabel.text = available > 0 ? $"특성 {available}" : "특성";
+        entryBadge.gameObject.SetActive(available > 0);
+        if (available > 0)
+        {
+            string count = available.ToString();
+            entryBadgeCount.text = count;
+            entryBadge.sizeDelta = new Vector2(Mathf.Clamp(count.Length * 16 + 18, 42, 142), 40);
+        }
         if (session == null)
             return;
 

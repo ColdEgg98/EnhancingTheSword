@@ -111,6 +111,22 @@ public sealed class TraitService
 
     public void PresentAfterSave(Action presentation) => pendingPresentations.Add(presentation);
 
+#if UNITY_EDITOR
+    internal bool TryGrantTestPoints(int amount)
+    {
+        if (amount <= 0 || slot == null || slot != game.currentData || Progress == null ||
+            Catalog == null || invalidProgress || DeferAutomaticSaves || slot.pendingEnhancement != null)
+            return false;
+
+        var current = pendingAwards ?? Progress;
+        if (amount > int.MaxValue - current.Earned) return false;
+
+        var candidate = new TraitProgress(current.Earned + amount,
+            new Dictionary<string, int>(current.Ranks), current.PaidIds);
+        return Commit(candidate, game.gold.Value, Effects);
+    }
+#endif
+
     public bool SaveCurrentGame()
     {
         if (DeferAutomaticSaves)

@@ -49,8 +49,13 @@ public class TraitUITests : TraitGameFixture
             Assert.That(LoadSlot(), Is.True);
             yield return null;
             var click = new PointerEventData(null) { button = PointerEventData.InputButton.Left };
+            var badge = (RectTransform)Field(host, "entryBadge");
+            var badgeCount = (TextMeshProUGUI)Field(host, "entryBadgeCount");
             Assert.That(entry.interactable, Is.False);
             Assert.That(label.text, Is.EqualTo("특성"));
+            Assert.That(badge.parent, Is.EqualTo(icon.transform));
+            Assert.That(badge.anchorMax, Is.EqualTo(Vector2.one));
+            Assert.That(badge.gameObject.activeSelf, Is.False);
             entry.OnPointerClick(click);
             Assert.That(Field(host, "screen"), Is.Null);
             Assert.That(canvas.transform.Find("Trait entry placement"), Is.Null);
@@ -67,17 +72,21 @@ public class TraitUITests : TraitGameFixture
             Assert.That(Call(Service, "SaveCurrentGame"), Is.EqualTo(false));
             Assert.That(entry.interactable, Is.False);
             Assert.That(label.text, Is.EqualTo("특성"));
+            Assert.That(badge.gameObject.activeSelf, Is.False);
 
             ReplaceSaveWriter(Write);
             Assert.That(Call(Service, "SaveCurrentGame"), Is.EqualTo(true));
             Assert.That(entry.interactable, Is.True);
-            Assert.That(label.text, Is.EqualTo("특성 1"));
+            Assert.That(label.text, Is.EqualTo("특성"));
+            Assert.That(badge.gameObject.activeSelf, Is.True);
+            Assert.That(badgeCount.text, Is.EqualTo("1"));
             Assert.That(LoadSlot(1), Is.True);
             Assert.That(entry.interactable, Is.False);
-            Assert.That(label.text, Is.EqualTo("특성"));
+            Assert.That(badge.gameObject.activeSelf, Is.False);
             Assert.That(LoadSlot(), Is.True);
             Assert.That(entry.interactable, Is.True);
-            Assert.That(label.text, Is.EqualTo("특성 1"));
+            Assert.That(badge.gameObject.activeSelf, Is.True);
+            Assert.That(badgeCount.text, Is.EqualTo("1"));
             entry.OnPointerClick(click);
             Assert.That(((RectTransform)Field(host, "screen")).gameObject.activeSelf, Is.True);
 
@@ -87,7 +96,7 @@ public class TraitUITests : TraitGameFixture
             Assert.That(((RectTransform)Field(host, "details")).gameObject.activeSelf, Is.True);
             firstNode.onClick.Invoke();
             Assert.That(Progress.Spent, Is.Zero);
-            Assert.That(label.text, Is.EqualTo("특성 1"));
+            Assert.That(badgeCount.text, Is.EqualTo("1"));
 
             var drag = ((Component)Field(host, "detailsView")).gameObject;
             var pointer = new PointerEventData(null) { pointerId = 2, position = new Vector2(50, 50) };
@@ -104,6 +113,7 @@ public class TraitUITests : TraitGameFixture
             ((Button)Field(host, "apply")).onClick.Invoke();
             Assert.That(Progress.Spent, Is.EqualTo(1));
             Assert.That(label.text, Is.EqualTo("특성"));
+            Assert.That(badge.gameObject.activeSelf, Is.False);
             Assert.That(entry.interactable, Is.True);
             yield return null;
             Call(host, "RequestBack");

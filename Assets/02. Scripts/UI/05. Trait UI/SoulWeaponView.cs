@@ -15,7 +15,7 @@ public sealed class SoulWeaponView : MonoBehaviour, IPointerDownHandler, IPointe
     private TMP_FontAsset font;
     private RectTransform ring;
     private Image[] segments;
-    private TextMeshProUGUI amount, prefix, status;
+    private TextMeshProUGUI amount, status;
     private RawImage aura;
     private RectTransform absorb;
     private float absorbTime;
@@ -36,7 +36,7 @@ public sealed class SoulWeaponView : MonoBehaviour, IPointerDownHandler, IPointe
 
     private InputActions input;
 
-    public void Initialize(GameObject effect, TMP_FontAsset labelFont, TMP_Text nameLabel)
+    public void Initialize(GameObject effect, TMP_FontAsset labelFont)
     {
         game = GameManager.Instance;
         service = game.traitService;
@@ -60,14 +60,8 @@ public sealed class SoulWeaponView : MonoBehaviour, IPointerDownHandler, IPointe
         statusRect.anchorMin = statusRect.anchorMax = new Vector2(0.5f, 0.88f);
         statusRect.sizeDelta = new Vector2(490, 64);
         status.gameObject.AddComponent<TraitStatusView>().Initialize(status);
-        prefix = TraitScreen.Text("영혼 수식어", nameLabel.transform, font, "", 20, TextAlignmentOptions.Right);
-        var rect = prefix.rectTransform;
-        rect.anchorMin = new Vector2(-0.6f, 0);
-        rect.anchorMax = new Vector2(0, 1);
-        rect.offsetMin = rect.offsetMax = Vector2.zero;
-        prefix.color = violet;
         amount = TraitScreen.Text("부활 진행", ring, font, "", 20, TextAlignmentOptions.Center);
-        rect = amount.rectTransform;
+        var rect = amount.rectTransform;
         rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.16f);
         rect.sizeDelta = new Vector2(120, 35);
         service.Changed += Refresh;
@@ -78,7 +72,6 @@ public sealed class SoulWeaponView : MonoBehaviour, IPointerDownHandler, IPointe
     {
         if (service != null) service.Changed -= Refresh;
         if (status != null) Destroy(status.gameObject);
-        if (prefix != null) Destroy(prefix.gameObject);
         if (modal != null) CloseModal();
     }
 
@@ -241,7 +234,6 @@ public sealed class SoulWeaponView : MonoBehaviour, IPointerDownHandler, IPointe
         displayedUnits = soul?.units ?? 0;
         displayedRevivals = soul?.revivals ?? 0;
         bool bound = soul != null && target != null && soul.IsBound(target.InstanceId);
-        prefix.text = bound ? (soul.Evolved ? "[영겁의]" : "[영혼의]") : "";
         aura.gameObject.SetActive(bound && soul.Evolved);
         if (animateGauge) { RenderGauge(requiredSouls, lastFilled); return; }
         bool waiting = soul?.waiting == true;
