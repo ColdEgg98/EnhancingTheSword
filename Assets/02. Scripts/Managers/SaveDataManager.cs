@@ -68,7 +68,7 @@ public class SaveDataManager
         StartSave();
     }
 
-    internal bool TrySave(TraitSaveData traitData, long gold)
+    internal bool TrySave(TraitSaveData traitData, long gold, List<Weapon> inventory = null, Traits.SoulWeaponState soul = null, string selectedId = null, bool overrideSelection = false, Traits.TraitRuntimeState runtime = null)
     {
         var game = GameManager.Instance;
         var current = game.currentData;
@@ -83,6 +83,7 @@ public class SaveDataManager
             time = DateTime.Now.ToString("yyyy.MM.dd\ntt hh시 mm분")
         };
 
+        var weapons = inventory ?? current.myWeapons.ToList();
         var snapshot = new UserData
         {
             previewData = preview,
@@ -92,7 +93,15 @@ public class SaveDataManager
             totalGold = current.totalGold,
             enhanceCount = current.enhanceCount,
             failCount = current.failCount,
-            myWeaponRefs = current.myWeapons.Select(weapon => weapon.Index).ToList(),
+            myWeaponRefs = weapons.Select(weapon => weapon.Index).ToList(),
+            ownedWeapons = weapons.Select(weapon => new OwnedWeaponRecord
+            {
+                id = weapon.InstanceId, index = weapon.Index, protectedFromDestruction = weapon.IsAntiDestruction
+            }).ToList(),
+            soulWeapon = soul ?? current.soulWeapon,
+            traitRuntime = runtime ?? current.traitRuntime,
+            pendingEnhancement = current.pendingEnhancement,
+            selectedWeaponId = overrideSelection ? selectedId : game.currentWeapon.Value?.InstanceId,
             materialRefs = current.materials.Select(item => item.AddressID).ToList(),
             myAchievementRefs = current.myAchievementRefs.ToList(),
             shippingSlotRef = game.shippingSlot.Value,
@@ -114,6 +123,10 @@ public class SaveDataManager
 
         current.previewData = preview;
         current.myWeaponRefs = snapshot.myWeaponRefs;
+        current.ownedWeapons = snapshot.ownedWeapons;
+        current.selectedWeaponId = snapshot.selectedWeaponId;
+        current.soulWeapon = snapshot.soulWeapon;
+        current.traitRuntime = snapshot.traitRuntime;
         current.materialRefs = snapshot.materialRefs;
         current.traitProgress = traitData;
         wrapperPreviewData ??= ReadIndex();
@@ -169,7 +182,7 @@ public class SaveDataManager
                 data = new UserData(preview) { achievementHistoryKnown = !preview.isUsed };
             }
 
-            data.myWeapons = ResolveWeaponReferences(data);
+            data.myWeapons = ResolveWeaponReferences(data, game.allOfWeaponDictionary);
             data.materials = ResolveMaterialReferences(data);
         }
         catch (Exception error) when (IsSaveError(error))
@@ -181,6 +194,15 @@ public class SaveDataManager
         game.activeSaveSlotNum = index;
         game.currentData = data;
         game.gold.Value = data.previewData.goldRef;
+        if (game.currentWeapon != null)
+        {
+            var selected = data.ownedWeapons == null ? data.myWeapons.FirstOrDefault() :
+                data.myWeapons.FirstOrDefault(w => w.InstanceId == data.selectedWeaponId);
+            if (selected != null && data.soulWeapon?.waiting == true && data.soulWeapon.IsBound(selected.InstanceId))
+                selected = null;
+            game.selectWeaponIndex.Value = selected == null ? -2 : data.myWeapons.IndexOf(selected);
+            game.currentWeapon.Value = selected;
+        }
         game.traitService?.Load(data);
         return true;
     }
@@ -249,6 +271,45 @@ public class SaveDataManager
         if (document["previewData"] is not JObject)
             throw new JsonSerializationException("슬롯 미리보기 필드가 없습니다.");
         var data = JsonUtility.FromJson<UserData>(json);
+        if (document.TryGetValue("ownedWeapons", out var owned) && owned.Type != JTokenType.Null &&
+            (owned is not JArray entries || entries.Any(entry => entry is not JObject ||
+                entry["id"]?.Type != JTokenType.String || entry["index"]?.Type != JTokenType.Integer ||
+                entry["protectedFromDestruction"]?.Type != JTokenType.Boolean)))
+            throw new JsonSerializationException("소유 무기 레코드 형식이 잘못되었습니다.");
+        // JsonUtility reads explicit JSON null strings as empty strings.
+        data.selectedWeaponId = (string)document["selectedWeaponId"];
+        var soul = document["soulWeapon"];
+        if (soul == null || soul.Type == JTokenType.Null)
+            data.soulWeapon = null;
+        else if (soul is JObject soulRecord && data.soulWeapon != null)
+            data.soulWeapon.weaponId = (string)soulRecord["weaponId"];
+        else
+            throw new JsonSerializationException("영혼 귀속 레코드 형식이 잘못되었습니다.");
+
+        var attempt = document["pendingEnhancement"];
+        if (attempt == null || attempt.Type == JTokenType.Null)
+            data.pendingEnhancement = null;
+        else if (attempt is not JObject || attempt["weaponId"]?.Type != JTokenType.String ||
+            attempt["startedAt"]?.Type != JTokenType.Integer || attempt["cost"]?.Type != JTokenType.Integer ||
+            attempt["seed"]?.Type != JTokenType.Integer || attempt["hasGrade"]?.Type != JTokenType.Boolean ||
+            attempt["grade"]?.Type != JTokenType.Integer || data.pendingEnhancement.cost < 1 ||
+            data.pendingEnhancement.startedAt < 0 || data.pendingEnhancement.startedAt > long.MaxValue - 5000 || !Enum.IsDefined(typeof(MiniGameGrade), data.pendingEnhancement.grade))
+            throw new JsonSerializationException("진행 중 강화 기록 형식이 잘못되었습니다.");
+        if (document["traitRuntime"] != null && document["traitRuntime"].Type != JTokenType.Null &&
+            document["traitRuntime"] is not JObject)
+            throw new JsonSerializationException("특성 발동 레코드 형식이 잘못되었습니다.");
+        if (document["traitRuntime"] is JObject runtime)
+        {
+            data.traitRuntime.targetId = (string)runtime["targetId"];
+            foreach (string key in new[] { "warmUntil", "warmReadyAt", "flow", "maintains", "echoes" })
+                if (runtime[key]?.Type != JTokenType.Integer || (long)runtime[key] < 0)
+                    throw new JsonSerializationException("특성 발동 상태가 유효하지 않습니다.");
+            if ((int)runtime["echoes"] > 3 || runtime["awakened"]?.Type != JTokenType.Boolean)
+                throw new JsonSerializationException("특성 중첩 또는 각성 기록이 유효하지 않습니다.");
+        }
+        else
+            data.traitRuntime = null;
+        if (owned == null || owned.Type == JTokenType.Null) data.ownedWeapons = null;
         var history = document["myAchievementRefs"] as JArray;
         data.achievementHistoryKnown = !data.achievementHistoryIncomplete && history != null && history.All(id =>
             id.Type == JTokenType.String && !string.IsNullOrWhiteSpace((string)id));
@@ -270,7 +331,7 @@ public class SaveDataManager
     }
 
     private static bool IsSaveError(Exception error) =>
-        error is IOException or UnauthorizedAccessException or JsonException or ArgumentException or
+        error is IOException or UnauthorizedAccessException or JsonException or ArgumentException or OverflowException or
         PlatformNotSupportedException or System.Security.SecurityException;
 
     private static List<MaterialItem> ResolveMaterialReferences(UserData data)
@@ -286,16 +347,44 @@ public class SaveDataManager
         return list;
     }
 
-    private static ReactiveCollection<Weapon> ResolveWeaponReferences(UserData data)
+    private static ReactiveCollection<Weapon> ResolveWeaponReferences(UserData data, IReadOnlyDictionary<int, Weapon> definitions)
     {
         var list = new ReactiveCollection<Weapon>();
-        foreach (int id in data.myWeaponRefs)
+        if (data.ownedWeapons == null)
         {
-            if (GameManager.Instance.allOfWeaponDictionary.TryGetValue(id, out var weapon))
-                list.Add(weapon);
-            else
-                Debug.LogError($"로딩중 확인되지 않는 레퍼런스 : {id}");
+            if (data.pendingEnhancement != null || data.soulWeapon?.weaponId != null)
+                throw new JsonSerializationException("무기 식별 정보 없는 슬롯에 귀속 또는 진행 중 강화 기록이 있습니다.");
+            foreach (int index in data.myWeaponRefs)
+            {
+                if (!definitions.TryGetValue(index, out var definition))
+                    throw new JsonSerializationException($"무기 정의가 없습니다: {index}");
+                list.Add(definition.CreateOwned());
+            }
+            return list;
         }
+
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var record in data.ownedWeapons)
+        {
+            if (record == null || string.IsNullOrWhiteSpace(record.id) || !ids.Add(record.id) ||
+                !definitions.TryGetValue(record.index, out var definition))
+                throw new JsonSerializationException("소유 무기 레코드를 복원할 수 없습니다.");
+            var weapon = definition.CreateOwned(record.id);
+            weapon.IsAntiDestruction = record.protectedFromDestruction;
+            list.Add(weapon);
+        }
+        if (data.pendingEnhancement != null && (!ids.Contains(data.pendingEnhancement.weaponId) ||
+            data.selectedWeaponId != data.pendingEnhancement.weaponId))
+            throw new JsonSerializationException("진행 중 강화 대상과 슬롯의 무기 기록이 다릅니다.");
+        if (data.traitRuntime?.targetId != null && !ids.Contains(data.traitRuntime.targetId))
+            throw new JsonSerializationException("대상 무기 기록이 인벤토리와 일치하지 않습니다.");
+        var soul = data.soulWeapon;
+        if (soul != null && (soul.units < 0 || soul.revivals < 0 || soul.protection < 0 ||
+            (soul.weaponId == null ? soul.waiting || soul.units != 0 || soul.revivals != 0 || soul.protection != 0 :
+            list.Count == 0 || list[0].InstanceId != soul.weaponId ||
+            soul.units >= Traits.SoulWeaponState.RequiredUnits((int)list[0].Rarity) ||
+            (!soul.waiting && soul.units != 0))))
+            throw new JsonSerializationException("영혼 귀속 기록이 인벤토리와 일치하지 않습니다.");
         return list;
     }
 

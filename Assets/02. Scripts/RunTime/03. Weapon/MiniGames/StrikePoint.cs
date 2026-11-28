@@ -23,44 +23,38 @@ public class StrikePoint : MonoBehaviour, IMiniGame
             .AddTo(strikePointUI);
     }
 
-    public async UniTask<MiniGameResult> Play()
+    public UniTask<MiniGameResult> Play() => Play(null);
+
+    public async UniTask<MiniGameResult> Play(PendingEnhancement attempt)
     {
-        // 플레이어 액션 맵 변경 및 액션 가져오기
+        if (attempt != null && System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() >= attempt.startedAt + 5000)
+            return new MiniGameResult { isPlayed = true, grade = MiniGameGrade.Miss };
         inputActions.SwitchToMiniGameMap();
-
-        // 🚨 이벤트 구독은 액션을 가져온 뒤에 해야 합니다.
-        inputActions.Actions.MiniGame.StrikePoint.performed += OnClickPoint;
-
-        // UI 오픈
-        strikePointUI.gameObject.SetActive(true);
-
-        // 플레이어 입력 대기
         tcs = new UniTaskCompletionSource<bool>();
-        bool isClicked = await tcs.Task;
-
-        // TODO : 플레이어 입력시 파티클 및 효과음
-        await UniTask.DelayFrame(3);
-
-        // 입력시 값 가져옴
-        float hitPoint = strikePointUI.hitPoint;
-
-        // UI 닫기
-        strikePointUI.gameObject.SetActive(false);
-
-        // 🚨 메모리 누수 및 중복 실행 방지를 위해 반드시 이벤트 구독을 해제합니다.
-        inputActions.Actions.MiniGame.StrikePoint.performed -= OnClickPoint;
-        inputActions.SwitchToForgeMap();
-
-        // 시간 초과시 미스
-        if (!isClicked) { return new MiniGameResult() { grade = MiniGameGrade.Miss }; }
-
-        // 클릭시 이 분기로 연결
-        return EvaluateResult(hitPoint);
+        inputActions.Actions.MiniGame.StrikePoint.performed += OnClickPoint;
+        try
+        {
+            strikePointUI.gameObject.SetActive(true);
+            if (attempt != null) strikePointUI.RestoreAttempt(attempt);
+            bool clicked = await tcs.Task.AttachExternalCancellation(destroyCancellationToken);
+            return clicked ? EvaluateResult(strikePointUI.hitPoint) :
+                new MiniGameResult { isPlayed = true, grade = MiniGameGrade.Miss };
+        }
+        finally
+        {
+            if (inputActions != null)
+            {
+                inputActions.Actions.MiniGame.StrikePoint.performed -= OnClickPoint;
+                inputActions.SwitchToForgeMap();
+            }
+            if (strikePointUI != null) strikePointUI.gameObject.SetActive(false);
+            tcs = null;
+        }
     }
 
     private MiniGameResult EvaluateResult(float hitPoint)
     {
-        MiniGameResult result = new();
+        MiniGameResult result = new() { isPlayed = true };
 
         (float pointX, float halfWidth) = strikePointUI.GetPointValues();
         float leftPoint = pointX - halfWidth;

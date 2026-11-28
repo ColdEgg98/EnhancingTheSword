@@ -19,7 +19,8 @@ public class UserDataManager
         GameManager.Instance.gold.Value += value;
 
         // UI 표시
-        GameManager.Instance.uiManager.UIFactory.ShowToast(message);
+        string toast = message;
+        GameManager.Instance.traitService.PresentResult(() => GameManager.Instance.uiManager.UIFactory.ShowToast(toast));
 
         if (value > 0)
         {
@@ -67,7 +68,7 @@ public class UserDataManager
         }
 
         Weapon newWeapon = GameManager.Instance.allOfWeaponDictionary[ID];
-        GameManager.Instance.currentData.myWeapons.Add(newWeapon);
+        GameManager.Instance.currentData.myWeapons.Add(newWeapon.CreateOwned());
         GameManager.Instance.ShowToast($"{StrUtiity.AttachJoSa(newWeapon.WeaponName)} 획득했습니다.");
         Debug.Log($"✅ 무기 추가됨 : {newWeapon.AddressID}");
     }

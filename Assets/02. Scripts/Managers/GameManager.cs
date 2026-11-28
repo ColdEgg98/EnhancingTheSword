@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Linq;
@@ -115,7 +116,7 @@ public class GameManager : Singleton<GameManager>
             price -= (long)(weapon.EnhancingPrice * (Instance.currentData.enhanceGold / 100d));
 
         // 집중 강화 비용
-        if (Instance.isFocusOn.Value)
+        if (FocusEnabled)
             price += (long)(weapon.EnhancingPrice * 0.2f);
 
         return TraitEffects.AdjustPrice(price, traitService.Effects.EnhancementCostRatio, 1);
@@ -124,8 +125,18 @@ public class GameManager : Singleton<GameManager>
     public long GetSalePrice(Weapon weapon) =>
         TraitEffects.AdjustPrice(weapon.WeaponPrice, traitService.Effects.SalePriceRatio, 0);
 
+    public bool FocusEnabled => isFocusOn.Value && traitService.Effects.Sum(TraitEffectKind.FocusMode) > 0;
+
     public EnhancementOdds GetEnhancementOdds(Weapon weapon, float miniGameBonus = 0f) =>
-        EnhancementOdds.Calculate(weapon, currentData.chanceBonus, isFocusOn.Value, miniGameBonus, traitService.Effects);
+        GetAttemptOdds(weapon, miniGameBonus, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+
+    public EnhancementOdds GetAttemptOdds(Weapon weapon, float miniGameBonus, long now) =>
+        EnhancementOdds.Calculate(weapon, currentData.pendingEnhancement?.chanceBonus ?? currentData.chanceBonus,
+            currentData.pendingEnhancement?.focus ?? FocusEnabled, miniGameBonus, traitService.Effects,
+            (now < currentData.traitRuntime?.warmUntil ? 3.3 * traitService.RankFor(TraitEffectKind.Warmup) : 0)
+            + (weapon.InstanceId != null && currentData.traitRuntime?.targetId == weapon.InstanceId ? 3 * currentData.traitRuntime.flow : 0),
+            currentData.traitRuntime?.awakened == true && currentData.traitRuntime.targetId == weapon.InstanceId,
+            currentData.soulWeapon?.IsBound(weapon.InstanceId) == true, currentData.traitRuntime?.echoes > 0);
 
     public List<IViewable> GetViewableMyWeapons()
     {
@@ -170,7 +181,7 @@ public class GameManager : Singleton<GameManager>
 
     public void SetFeautureCode(int code)
     {
-        userDataManager.featureCode.Value = code;
+        traitService.PresentResult(() => userDataManager.featureCode.Value = code);
     }
 
     public void ModifyTipText(string s)

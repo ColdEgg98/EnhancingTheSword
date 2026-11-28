@@ -27,6 +27,7 @@ public sealed class TraitService
     public void Load(UserData data)
     {
         slot = data;
+        data.traitRuntime ??= new Traits.TraitRuntimeState();
         pendingAwards = null;
         DeferAutomaticSaves = false;
         pendingPresentations.Clear();
@@ -120,14 +121,134 @@ public sealed class TraitService
             return false;
         }
         if (slot != game.currentData || pendingAwards == null)
-            return game.saveDataManager.TrySave(game.currentData.traitProgress, game.gold.Value);
+        {
+            if (!game.saveDataManager.TrySave(game.currentData.traitProgress, game.gold.Value))
+                return false;
+            if (slot == game.currentData) PublishSaved();
+            return true;
+        }
         return Commit(pendingAwards, game.gold.Value, Effects);
+    }
+
+    private List<Action> afterCommit;
+
+    public void PresentResult(Action notify)
+    {
+        if (afterCommit == null) notify();
+        else afterCommit.Add(notify);
+    }
+
+    public int RankFor(TraitEffectKind kind)
+    {
+        return (int)Effects.Sum(kind);
+    }
+
+    public bool TryBind(Weapon target)
+    {
+        if (slot?.pendingEnhancement != null || target == null || !Effects.CanBindSoul || DeferAutomaticSaves ||
+            slot != game.currentData || game.currentWeapon.Value != target) return false;
+        if (HasPendingAwards && !SaveCurrentGame()) return false;
+        var inventory = slot.myWeapons.ToList();
+        int index = inventory.IndexOf(target);
+        if (index < 0 || slot.soulWeapon?.IsBound(target.InstanceId) == true) return false;
+        bool replaceWaiting = slot.soulWeapon?.waiting == true;
+        inventory.RemoveAt(index);
+        if (replaceWaiting) inventory.RemoveAt(0);
+        inventory.Insert(0, target);
+        if (!replaceWaiting && index > 0)
+        {
+            var previous = inventory[1];
+            inventory.RemoveAt(1);
+            inventory.Insert(index, previous);
+        }
+
+        var soul = new SoulWeaponState();
+        soul.Bind(target.InstanceId);
+        var runtime = slot.traitRuntime.Copy();
+        runtime.SelectTarget(target.InstanceId);
+        if (!game.saveDataManager.TrySave(slot.traitProgress, game.gold.Value, inventory, soul, target.InstanceId, true, runtime))
+            return false;
+
+        if (replaceWaiting) slot.myWeapons.RemoveAt(0);
+        for (int i = 0; i < inventory.Count; i++)
+            if (slot.myWeapons[i] != inventory[i]) slot.myWeapons[i] = inventory[i];
+        game.selectWeaponIndex.Value = 0;
+        game.currentWeapon.Value = target;
+        Changed?.Invoke();
+        return true;
+    }
+
+    // Group inventory, gold, counters, nested achievement rewards and soul changes into one slot write.
+    public bool TrySaveAction(Action action, bool completingEnhancement = false)
+    {
+        if (slot != game.currentData || DeferAutomaticSaves || slot.traitDataMalformed ||
+            slot.pendingEnhancement != null && !completingEnhancement) return false;
+        var data = slot;
+        var inventory = data.myWeapons.ToList();
+        var protection = inventory.Select(w => w.IsAntiDestruction).ToArray();
+        var achievements = data.myAchievementRefs.ToList();
+        var materials = data.materials.ToList();
+        var soul = data.soulWeapon?.Copy();
+        var runtime = data.traitRuntime.Copy();
+        var pending = data.pendingEnhancement;
+        var target = game.currentWeapon.Value;
+        int selected = game.selectWeaponIndex.Value;
+        long gold = game.gold.Value, total = data.totalGold;
+        int attempts = data.enhanceCount, failures = data.failCount, queued = pendingPresentations.Count;
+        float chance = data.chanceBonus, bonusGold = data.addtionalGold, discount = data.enhanceGold;
+        var awards = pendingAwards;
+        bool committed = false;
+        DeferAutomaticSaves = true;
+        afterCommit = new List<Action>();
+        try
+        {
+            action();
+            DeferAutomaticSaves = false;
+            committed = SaveCurrentGame();
+            if (committed)
+                foreach (var notify in afterCommit)
+                    try { notify(); } catch (Exception error) { Debug.LogException(error); }
+            return committed;
+        }
+        finally
+        {
+            DeferAutomaticSaves = false;
+            afterCommit = null;
+            if (!committed)
+            {
+                pendingAwards = awards;
+                if (pendingPresentations.Count > queued)
+                    pendingPresentations.RemoveRange(queued, pendingPresentations.Count - queued);
+                data.myAchievementRefs = achievements;
+                data.soulWeapon = soul;
+                data.traitRuntime = runtime;
+                data.pendingEnhancement = pending;
+                data.chanceBonus = chance;
+                data.addtionalGold = bonusGold;
+                data.enhanceGold = discount;
+                data.totalGold = total;
+                data.enhanceCount = attempts;
+                data.failCount = failures;
+                data.materials.Clear();
+                data.materials.AddRange(materials);
+                data.myWeapons.Clear();
+                for (int i = 0; i < inventory.Count; i++)
+                {
+                    inventory[i].IsAntiDestruction = protection[i];
+                    data.myWeapons.Add(inventory[i]);
+                }
+                game.selectWeaponIndex.Value = selected;
+                game.currentWeapon.Value = target;
+                game.gold.Value = gold;
+                Changed?.Invoke();
+            }
+        }
     }
 
     public bool TryApply(TraitEditSession session, out string error)
     {
         error = null;
-        if (slot != game.currentData || !CanEdit || !session.TryPrepare(pendingAwards ?? Progress, out var candidate, out long cost))
+        if (slot != game.currentData || slot.pendingEnhancement != null || !CanEdit || !session.TryPrepare(pendingAwards ?? Progress, out var candidate, out long cost))
         {
             error = "특성 투자 조건이 달라졌습니다.";
             return false;
@@ -146,13 +267,32 @@ public sealed class TraitService
             error = "특성 효과 합계가 허용 범위를 넘었습니다.";
             return false;
         }
-        if (Commit(candidate, game.gold.Value - cost, effects))
+        var inventory = slot.myWeapons.ToList();
+        var soul = slot.soulWeapon?.Copy();
+        bool release = session.IsReset && soul?.weaponId != null;
+        if (release && soul.waiting) inventory.RemoveAt(0);
+        if (session.IsReset) soul?.Clear();
+        var runtime = slot.traitRuntime.Copy();
+        if (session.IsReset) runtime.Reset();
+        int awakenRank = (int)effects.Sum(TraitEffectKind.MaintainAwakening);
+        if (awakenRank > 0 && runtime.maintains >= 6 - awakenRank && game.currentWeapon.Value?.InstanceId == runtime.targetId)
+            runtime.awakened = true;
+        var target = game.currentWeapon.Value;
+        if (Commit(candidate, game.gold.Value - cost, effects, inventory, soul, runtime))
+        {
+            if (release && slot.myWeapons.Count > 0 && inventory.Count != slot.myWeapons.Count)
+            {
+                slot.myWeapons.RemoveAt(0);
+                game.selectWeaponIndex.Value = inventory.IndexOf(target);
+                game.currentWeapon.Value = inventory.Contains(target) ? target : null;
+            }
             return true;
+        }
         error = "저장에 실패했습니다. 다시 적용해 주세요.";
         return false;
     }
 
-    private bool Commit(TraitProgress progress, long gold, TraitEffects effects)
+    private bool Commit(TraitProgress progress, long gold, TraitEffects effects, List<Weapon> inventory = null, SoulWeaponState soul = null, TraitRuntimeState runtime = null)
     {
         var saved = new TraitSaveData
         {
@@ -161,18 +301,25 @@ public sealed class TraitService
                 .Select(pair => new TraitRankData { id = pair.Key, rank = pair.Value }).ToList(),
             paidAchievementIds = progress.PaidIds.ToList()
         };
-        if (!game.saveDataManager.TrySave(saved, gold))
+        var target = game.currentWeapon.Value;
+        string selectedId = inventory == null || inventory.Contains(target) ? target?.InstanceId : null;
+        if (!game.saveDataManager.TrySave(saved, gold, inventory, soul, selectedId, true, runtime))
             return false;
 
         Progress = progress;
         Effects = effects;
-        var presentations = pendingPresentations.ToArray();
-        pendingPresentations.Clear();
         pendingAwards = null;
         game.gold.Value = gold;
-        Changed?.Invoke();
-        foreach (var present in presentations)
-            present();
+        PublishSaved();
         return true;
+    }
+
+    private void PublishSaved()
+    {
+        var presentations = pendingPresentations.ToArray();
+        pendingPresentations.Clear();
+        try { Changed?.Invoke(); } catch (Exception error) { Debug.LogException(error); }
+        foreach (var present in presentations)
+            try { present(); } catch (Exception error) { Debug.LogException(error); }
     }
 }

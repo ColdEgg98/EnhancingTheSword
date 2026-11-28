@@ -32,6 +32,7 @@ public class InventoryPresenter : MonoBehaviour
             new Tab { View = itemView,   Model = new MaterialInventoryModel() },
         };
 
+        GameManager.Instance.traitService.Changed += MarkWeaponsDirty;
         foreach (var t in tabs)
         {
             var tab = t; // 클로저 캡처용 지역 변수
@@ -51,6 +52,14 @@ public class InventoryPresenter : MonoBehaviour
                 })
                 .AddTo(this);
         }
+    }
+
+    private void MarkWeaponsDirty() => tabs[0].Dirty = true;
+
+    private void OnDestroy()
+    {
+        if (GameManager.IsInstance)
+            GameManager.Instance.traitService.Changed -= MarkWeaponsDirty;
     }
 
     // 인스펙터 버튼/단축키용
@@ -115,6 +124,11 @@ public class InventoryPresenter : MonoBehaviour
         Image slot = tab.View.GetSlotImage(index);
         await GameManager.Instance.aAResourceManager.SetSpriteAsync(item, slot);
         tab.View.SetupSlot(index, tab.Model.PreserveAspect);
+        if (tab.Model.Category == EInvenCategory.Weapon && index == 0)
+        {
+            var soul = GameManager.Instance.currentData.soulWeapon;
+            tab.View.SetSoulSlot(soul?.weaponId != null, soul?.waiting == true);
+        }
     }
 
     private async UniTaskVoid SwitchCategory()
@@ -132,7 +146,10 @@ public class InventoryPresenter : MonoBehaviour
         if (IsEnhancing)
             return;
 
-        Active.Model.OnSlotSelected(index);      // 무기 선택 or 재료 사용
+        bool waitingSlot = Active.Model.Category == EInvenCategory.Weapon && index == 0 &&
+            GameManager.Instance.currentData.soulWeapon?.waiting == true;
+        Active.Model.OnSlotSelected(index);
+        if (waitingSlot) return;
         CloseInventory();
         // 목록 변화(재료 사용 등)는 닫을 때 전체 dirty로 커버됨
     }

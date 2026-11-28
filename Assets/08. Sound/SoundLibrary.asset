@@ -88,3 +88,23 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: a460f0bf843146d38766ff2dac4985aa, type: 3}
     volume: 0.75
     pitchVariance: 0
+  - soundName: SoulWaiting
+    type: 1
+    clip: {fileID: 8300000, guid: a3eaa84340a94e64bb20dbd6db9068a7, type: 3}
+    volume: 0.75
+    pitchVariance: 0
+  - soundName: SoulAbsorb
+    type: 1
+    clip: {fileID: 8300000, guid: 842493568a324f33b13e54949228ada4, type: 3}
+    volume: 0.75
+    pitchVariance: 0
+  - soundName: SoulCharge
+    type: 1
+    clip: {fileID: 8300000, guid: f386714f02b24be39ea892339f3e5e0b, type: 3}
+    volume: 0.75
+    pitchVariance: 0
+  - soundName: SoulRevive
+    type: 1
+    clip: {fileID: 8300000, guid: bb3fa50d139f45ac81deef27a3b21045, type: 3}
+    volume: 0.75
+    pitchVariance: 0

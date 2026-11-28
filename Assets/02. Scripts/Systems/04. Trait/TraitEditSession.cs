@@ -14,7 +14,7 @@ namespace Traits
         public bool IsReset { get; private set; }
         public IReadOnlyDictionary<string, int> Ranks { get; }
         public int Spent => draft.Values.Sum();
-        public bool IsDirty => !SameRanks(baseline, draft);
+        public bool IsDirty => IsReset || !SameRanks(baseline, draft);
 
         public TraitEditSession(TraitCatalog catalog, TraitProgress progress)
         {
@@ -30,6 +30,8 @@ namespace Traits
 
         public IEnumerable<string> UnmetRequirements(TraitDefinition definition)
         {
+            if (!string.IsNullOrEmpty(definition.PendingReason))
+                yield return definition.PendingReason;
             if (Spent < definition.RequiredSpentPoints)
                 yield return $"전체 투자 {definition.RequiredSpentPoints} PT 필요";
             foreach (string id in definition.PrerequisiteIds)
@@ -112,7 +114,7 @@ namespace Traits
         {
             long spent = ranks.Values.Sum(rank => (long)rank);
             return ranks.Where(pair => !catalog.TryGet(pair.Key, out var definition) || pair.Value <= 0 ||
-                pair.Value > definition.MaxRank || spent < definition.RequiredSpentPoints ||
+                pair.Value > definition.MaxRank || !string.IsNullOrEmpty(definition.PendingReason) || spent < definition.RequiredSpentPoints ||
                 definition.PrerequisiteIds.Any(id => !catalog.TryGet(id, out var prerequisite) ||
                     RankOf(ranks, id) < prerequisite.MaxRank))
                 .Select(pair => pair.Key).OrderBy(id => id, StringComparer.Ordinal).ToArray();

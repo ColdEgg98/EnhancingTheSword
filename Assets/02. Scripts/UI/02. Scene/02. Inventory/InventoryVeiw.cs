@@ -65,6 +65,7 @@ public class InventoryView : MonoBehaviour
     // 슬롯 시각 초기화만 (전환/재로딩 직전 재사용)
     public void ClearSlots()
     {
+        if (soulSlotLabel != null) soulSlotLabel.gameObject.SetActive(false);
         foreach (var content in contents)
         {
             if (content == null) continue;
@@ -85,6 +86,23 @@ public class InventoryView : MonoBehaviour
     }
 
     // ── 슬롯 세팅 ───────────────────────────────
+    private TMPro.TextMeshProUGUI soulSlotLabel;
+
+    public void SetSoulSlot(bool bound, bool waiting)
+    {
+        if (!bound && soulSlotLabel == null) return;
+        if (soulSlotLabel == null)
+        {
+            soulSlotLabel = TraitScreen.Text("귀속 표시", contents[0].transform,
+                xButton.GetComponentInChildren<TMPro.TMP_Text>(true)?.font ?? TMPro.TMP_Settings.defaultFontAsset,
+                "", 13, TMPro.TextAlignmentOptions.Bottom);
+            TraitScreen.Stretch(soulSlotLabel.rectTransform);
+        }
+        soulSlotLabel.gameObject.SetActive(bound);
+        soulSlotLabel.text = waiting ? "부활 대기" : "귀속";
+        contents[0].color = waiting ? new Color(0.72f, 0.52f, 0.96f, 0.6f) : Color.white;
+    }
+
     public void SetupSlot(int index, bool preserveAspect)
     {
         contents[index].color = Color.white;

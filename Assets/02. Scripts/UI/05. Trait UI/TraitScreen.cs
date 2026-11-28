@@ -47,6 +47,7 @@ public sealed class TraitScreen : MonoBehaviour
     private RectTransform modalFrame;
     private TraitDetailsView detailsView;
     private TextMeshProUGUI modalMessage;
+    private ScrollRect treeScroll;
     private RectTransform modalButtons;
     private Button[] choices;
     private TextMeshProUGUI[] choiceLabels;
@@ -97,7 +98,7 @@ public sealed class TraitScreen : MonoBehaviour
 
     public void Open()
     {
-        if (session != null || service == null || !service.CanEdit || (enhanceSword != null && enhanceSword.isEnhancing))
+        if (session != null || GameManager.Instance.currentData?.pendingEnhancement != null || service == null || !service.CanEdit || (enhanceSword != null && enhanceSword.isEnhancing))
             return;
 
         if (screen == null)
@@ -111,6 +112,8 @@ public sealed class TraitScreen : MonoBehaviour
         screen.gameObject.SetActive(true);
         foreach (var trait in service.Catalog.Definitions)
             nodes[trait.Id].RefreshIcon(trait.IconAddress);
+        Canvas.ForceUpdateCanvases();
+        treeScroll.verticalNormalizedPosition = 0f;
         forgeInput?.SetTraitScreenOpen(true);
         UpdateDetailsVisibility();
         SetStatus("");
@@ -143,7 +146,7 @@ public sealed class TraitScreen : MonoBehaviour
 
         var scroll = Box("Trait tree", safeFrame);
         Stretch(scroll, 14, 14, 72, 84);
-        var scrollRect = scroll.gameObject.AddComponent<ScrollRect>();
+        var scrollRect = treeScroll = scroll.gameObject.AddComponent<ScrollRect>();
         scrollRect.movementType = ScrollRect.MovementType.Clamped;
         scrollRect.scrollSensitivity = 22;
         viewport = Box("Viewport", scroll);
@@ -218,7 +221,7 @@ public sealed class TraitScreen : MonoBehaviour
         var ordered = service.Catalog.Definitions
             .OrderBy(item => item.DisplayOrder).ThenBy(item => item.Id, StringComparer.Ordinal).ToArray();
         var categories = ordered.Select(item => item.Category).Distinct().ToArray();
-        var thresholds = ordered.Select(item => item.RequiredSpentPoints).Distinct().OrderBy(value => value).ToArray();
+        var thresholds = ordered.Select(item => item.RequiredSpentPoints).Distinct().OrderByDescending(value => value).ToArray();
         var positions = new Dictionary<string, Vector2>(StringComparer.Ordinal);
         const float left = 64;
         const float firstRow = 85;
@@ -448,13 +451,18 @@ public sealed class TraitScreen : MonoBehaviour
             int rank = session.Rank(trait.Id);
             var requirements = session.UnmetRequirements(trait).ToArray();
             bool unlocked = requirements.Length == 0;
-            string state = !unlocked ? "잠금" : rank == trait.MaxRank ? "마스터" : rank > 0 ? "투자됨" :
+            string state = !string.IsNullOrEmpty(trait.PendingReason) ? "준비 중" : !unlocked ? "잠금" : rank == trait.MaxRank ? "마스터" : rank > 0 ? "투자됨" :
                 session.Available(service.Progress) > 0 ? "투자 가능" : "포인트 부족";
             nodes[trait.Id].Show(trait.Name, state, rank, trait.MaxRank, unlocked, selected == trait.Id);
             if (selected != trait.Id)
                 continue;
 
             detailText.text = $"<b>{trait.Name}</b>  {rank}/{trait.MaxRank}\n{trait.Description}";
+            if (trait.RankDescriptions?.Count == trait.MaxRank)
+            {
+                int shownRank = Mathf.Min(rank + 1, trait.MaxRank);
+                detailText.text += $"\n{(rank == trait.MaxRank ? "마스터" : "다음 단계")} · {trait.RankDescriptions[shownRank - 1]}";
+            }
             if (!unlocked)
                 detailText.text += "\n" + string.Join("\n", requirements);
             plus.interactable = unlocked && rank < trait.MaxRank && session.Available(service.Progress) > 0;

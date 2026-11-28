@@ -47,8 +47,27 @@ public class WeaponInventoryModel : InventoryModel
 
     public override void OnSlotSelected(int index)
     {
+        if (index == 0 && GameManager.Instance.currentData.soulWeapon?.waiting == true)
+        {
+            GameManager.Instance.ShowNotice("부활을 기다리고 있습니다.");
+            GameManager.Instance.soundManager.PlayFixedPitchSFX("SoulWaiting");
+            return;
+        }
         Debug.Log($"인덱스 변경 {GameManager.Instance.selectWeaponIndex.Value} -> {index}");
-        GameManager.Instance.selectWeaponIndex.Value = index;
+        var game = GameManager.Instance;
+        var selected = Source[index];
+        if (game.currentData.traitRuntime.targetId != selected.InstanceId &&
+            !game.traitService.TrySaveAction(() =>
+            {
+                game.selectWeaponIndex.Value = index;
+                game.currentWeapon.Value = selected;
+                game.currentData.traitRuntime.SelectTarget(selected.InstanceId);
+            }))
+        {
+            game.ShowNotice("무기 선택을 저장하지 못했습니다.");
+            return;
+        }
+        game.selectWeaponIndex.Value = index;
     }
 
     public override IObservable<Unit> ObserveChanged() => ObserveAnyChange(Source);
@@ -56,9 +75,11 @@ public class WeaponInventoryModel : InventoryModel
     public override bool Reorder(int origin, int target)
     {
         var weapons = Source;
+        if (GameManager.Instance.currentData.pendingEnhancement != null) return false;
         if (origin < 0 || origin >= weapons.Count) return false;
         if (target < 0 || target >= weapons.Count) return false;
         if (origin == target) return false;
+        if ((origin == 0 || target == 0) && GameManager.Instance.currentData.soulWeapon?.weaponId != null) return false;
 
         // 원본 컬렉션 스왑 (ReactiveCollection → ObserveReplace 2회 발생)
         (weapons[origin], weapons[target]) = (weapons[target], weapons[origin]);

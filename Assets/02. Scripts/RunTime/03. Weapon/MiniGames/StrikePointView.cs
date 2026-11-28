@@ -17,6 +17,7 @@ public class StrikePointView : MonoBehaviour
     [SerializeField] private TextMeshProUGUI timerText;
 
     private float randomX;
+    private long? attemptStart;
 
     // Rect Widths
     private float halfPointWidth => point.rect.width / 2f;
@@ -53,6 +54,7 @@ public class StrikePointView : MonoBehaviour
 
     private void OnEnable()
     {
+        attemptStart = null;
         SetRandomPlace();
         // 커서 초기 위치 셋팅 (가장 왼쪽)
         hitPoint = -gaugeWidth / 2f;
@@ -76,10 +78,24 @@ public class StrikePointView : MonoBehaviour
         return (randomX, halfPointWidth);
     }
 
+    public void RestoreAttempt(PendingEnhancement attempt)
+    {
+        attemptStart = attempt.startedAt;
+        randomX = Mathf.Lerp(leftWidth, rightWidth, (float)new System.Random(attempt.seed ^ 0x2c19).NextDouble());
+        point.anchoredPosition = new Vector2(randomX, point.anchoredPosition.y);
+        Update();
+    }
+
     private void Update()
     {
         // 값 적용
-        UpdateValue();
+        if (attemptStart.HasValue)
+        {
+            float seconds = Mathf.Clamp((System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - attemptStart.Value) / 1000f, 0, 5);
+            hitPoint = Mathf.PingPong(seconds * cursorSpeed, gaugeWidth) - gaugeWidth / 2;
+            timeRemain.Value = 5 - seconds;
+        }
+        else UpdateValue();
         // 실제 UI 반영
         UpdateUI();
     }

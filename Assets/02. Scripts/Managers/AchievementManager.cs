@@ -103,7 +103,7 @@ public class AchievementManager
                 game.uiManager.UIFactory.ShowAchievement(achievement.GetTextData(), EUIRole.MainImage,
                     achievement.AchivementID, awarded).Forget();
             }
-            if (awarded > 0)
+            if (awarded > 0 || game.traitService.DeferAutomaticSaves)
                 game.traitService.PresentAfterSave(Present);
             else
                 Present();
@@ -152,27 +152,27 @@ public class AchievementManager
         {
             case RewardType.Gold:
                 GameManager.Instance.userDataManager.GetGold((long)value);
-                GameManager.Instance.ShowToast($"업적 보상 : {StrUtiity.ToWonFormat((long)value)}");
+                GameManager.Instance.traitService.PresentResult(() => GameManager.Instance.ShowToast($"업적 보상 : {StrUtiity.ToWonFormat((long)value)}"));
                 break;
             case RewardType.Weapon:
                 GameManager.Instance.userDataManager.GetWeapon((int)value);
                 Weapon newWeapon = GameManager.Instance.allOfWeaponDictionary[(int)value];
-                GameManager.Instance.ShowToast($"업적 보상 : {StrUtiity.ColorText(newWeapon.WeaponName, "<color=#FFD700>")}");
+                GameManager.Instance.traitService.PresentResult(() => GameManager.Instance.ShowToast($"업적 보상 : {StrUtiity.ColorText(newWeapon.WeaponName, "<color=#FFD700>")}"));
                 break;
             case RewardType.ProbabilityBonus:
                 GameManager.Instance.currentData.chanceBonus += value;
-                GameManager.Instance.ShowToast($"업적 보상 : 강화 확률 {StrUtiity.ColorText(value.ToString() + "%p")} 상승");
+                GameManager.Instance.traitService.PresentResult(() => GameManager.Instance.ShowToast($"업적 보상 : 강화 확률 {StrUtiity.ColorText(value.ToString() + "%p")} 상승"));
                 break;
             case RewardType.AdditionalGold:
                 GameManager.Instance.currentData.addtionalGold += value;
-                GameManager.Instance.ShowToast($"업적 보상 : 골드 획득량 {StrUtiity.ColorText(value.ToString() + "%")} 증가");
+                GameManager.Instance.traitService.PresentResult(() => GameManager.Instance.ShowToast($"업적 보상 : 골드 획득량 {StrUtiity.ColorText(value.ToString() + "%")} 증가"));
                 break;
             case RewardType.Item:
                 GameManager.Instance.userDataManager.GetItem(a.ItemRewardAddress);
                 break;
             case RewardType.EnhanceGold:
                 GameManager.Instance.currentData.enhanceGold += value;
-                GameManager.Instance.ShowToast($"업적 보상 : 강화 골드 {StrUtiity.ColorText(value.ToString() + "%")} 감소");
+                GameManager.Instance.traitService.PresentResult(() => GameManager.Instance.ShowToast($"업적 보상 : 강화 골드 {StrUtiity.ColorText(value.ToString() + "%")} 감소"));
                 break;
             default:
                 Debug.LogError("예외가 발생했습니다.");

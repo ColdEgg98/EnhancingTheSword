@@ -6,7 +6,10 @@ namespace Traits
 {
     public enum TraitEffectKind
     {
-        SuccessPoints, DestructionPoints, EnhancementCostRatio, SalePriceRatio, GuaranteeThroughRarity
+        SuccessPoints, DestructionPoints, EnhancementCostRatio, SalePriceRatio, GuaranteeThroughRarity,
+        HighRaritySuccessPoints, SoulBinding, EndureMiss, SoulDevour, BaseSuccessRatio, LowRaritySuccessPoints,
+        MiniGameChancePoints, PerfectRatio, FocusMode, Warmup, Flow, MaintainAwakening,
+        SoulBlessing, SoulDowngradeReduction, SoulBond, SoulWarning, SoulEcho, SoulWraith, SoulWill, SoulFull
     }
 
     [Serializable]
@@ -25,6 +28,8 @@ namespace Traits
         public string Category;
         public string IconAddress;
         public int DisplayOrder;
+        public string PendingReason;
+        public List<string> RankDescriptions = new();
         public int MaxRank;
         public int RequiredSpentPoints;
         public List<string> PrerequisiteIds = new();
@@ -49,7 +54,8 @@ namespace Traits
                     entry.MaxRank <= 0 || entry.RequiredSpentPoints < 0 || !definitions.TryAdd(entry.Id, entry))
                     throw new ArgumentException($"유효하지 않거나 중복된 특성 정의: {entry?.Id}");
 
-                if (entry.PrerequisiteIds == null || entry.Effects == null ||
+                if ((entry.RankDescriptions?.Count > 0 && entry.RankDescriptions.Count != entry.MaxRank) ||
+                    entry.PrerequisiteIds == null || entry.Effects == null ||
                     entry.Effects.Any(effect => effect == null || !Enum.IsDefined(typeof(TraitEffectKind), effect.Kind) ||
                         double.IsNaN(effect.Amount) || double.IsInfinity(effect.Amount) ||
                         (effect.Kind == TraitEffectKind.GuaranteeThroughRarity &&

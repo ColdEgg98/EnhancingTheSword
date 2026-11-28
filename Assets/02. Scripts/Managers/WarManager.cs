@@ -151,6 +151,12 @@ public class WarManager : MonoBehaviour
     // ───────────────────────────────────────
     public bool IsVaildDeliverWeapon(int weaponIndex, int slotIndex)
     {
+        var data = GameManager.Instance.currentData;
+        if ((weaponIndex == 0 && data.soulWeapon?.weaponId != null) || data.pendingEnhancement != null)
+        {
+            GameManager.Instance.ShowNotice("귀속 또는 강화 중인 무기는 출하할 수 없습니다.");
+            return false;
+        }
         if (_activatedSlotIds.Contains(slotIndex))
         {
             // TODO : 사용중인 슬롯의 무기 제거하고 새로 낄건지 확인하는 UI
@@ -180,6 +186,7 @@ public class WarManager : MonoBehaviour
     public void DeliverWeapon(int weaponIndex, int slotIndex)
     {
         ReactiveCollection<Weapon> myWeapons = GameManager.Instance.GetMyWeapons();
+        if (!IsVaildDeliverWeapon(weaponIndex, slotIndex)) return;
         Weapon weapon = myWeapons[weaponIndex];
         _slots.Add(new DeliverySlot(weaponIndex, slotIndex, weapon));
         _activatedSlotIds.Add(slotIndex);
@@ -214,6 +221,7 @@ public class WarManager : MonoBehaviour
         }
 
         myWeapons.RemoveAt(index);
+        GameManager.Instance.currentData.traitRuntime?.SelectTarget(GameManager.Instance.currentWeapon.Value?.InstanceId);
     }
 
     // 출하 중인지 여부 확인 (인벤토리 UI 잠금용)

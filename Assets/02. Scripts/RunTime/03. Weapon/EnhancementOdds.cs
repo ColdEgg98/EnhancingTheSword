@@ -24,12 +24,12 @@ public readonly struct EnhancementOdds
     }
 
     public static EnhancementOdds Calculate(Weapon weapon, float chanceBonus, bool focus,
-        float miniGameBonus, TraitEffects effects)
+        float miniGameBonus, TraitEffects effects, double runtimeBonus = 0, bool awakened = false, bool bound = false, bool echo = false)
     {
         float baseChance = weapon.Probability;
         float bonus = focus ? chanceBonus + baseChance * 0.1f : chanceBonus;
         float legacy = (baseChance + baseChance * miniGameBonus) + bonus;
-        if (effects.GuaranteedRarity.HasValue && EnhancementFailureRules.Supports(weapon.Rarity) &&
+        if (awakened || effects.GuaranteedRarity.HasValue && EnhancementFailureRules.Supports(weapon.Rarity) &&
             (int)weapon.Rarity <= effects.GuaranteedRarity.Value)
             return new EnhancementOdds(100, 0, 0, legacy, true, false);
 
@@ -38,11 +38,21 @@ public readonly struct EnhancementOdds
         double baseSuccess = Math.Clamp((double)legacy, 0d, 100d);
         double failure = 100d - baseSuccess;
         double baseDestruction = failure * (100 - weights.Maintain - weights.Downgrade) / 100d;
-        double success = Math.Clamp(legacy + effects.SuccessPoints, 0d, 100d);
-        double destruction = Math.Clamp(baseDestruction + effects.DestructionPoints, 0d, 100d - success);
+        double rarityBonus = weapon.Rarity <= ERarity.언커먼 ? effects.Sum(TraitEffectKind.LowRaritySuccessPoints) :
+            weapon.Rarity >= ERarity.유니크 ? effects.HighRaritySuccessPoints : 0;
+        double successPoints = effects.SuccessPoints + runtimeBonus + rarityBonus +
+            Math.Max(0, baseChance) * effects.Sum(TraitEffectKind.BaseSuccessRatio);
+        double success = Math.Clamp(legacy + successPoints, 0d, 100d);
+        double destroyPoints = effects.DestructionPoints;
+        double soulReduction = -effects.Sum(TraitEffectKind.SoulBlessing) + (echo ? 3 : 0);
+        double destruction = Math.Clamp(baseDestruction + destroyPoints, 0d, 100d - success);
         int survivingWeight = weights.Maintain + weights.Downgrade;
         double downgrade = survivingWeight == 0 ? 0 : (100d - success - destruction) * weights.Downgrade / survivingWeight;
-        bool useLegacy = effects.SuccessPoints == 0d && effects.DestructionPoints == 0d;
+        destruction = Math.Max(0, destruction - soulReduction);
+        double bond = effects.Sum(TraitEffectKind.SoulBond);
+        double reduction = effects.Sum(TraitEffectKind.SoulDowngradeReduction) + 2 * bond + (bound && bond > 0 ? 1 : 0);
+        downgrade = Math.Max(0, downgrade - reduction);
+        bool useLegacy = successPoints == 0 && destroyPoints == 0 && reduction == 0 && soulReduction == 0;
         return new EnhancementOdds(success, destruction, downgrade, legacy, false, useLegacy);
     }
 

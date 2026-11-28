@@ -41,7 +41,7 @@ public class BuyWoodSword : MonoBehaviour
 #endif
 
             GameManager.Instance.gold.Value -= swordPrice;
-            GameManager.Instance.currentData.myWeapons.Add(GameManager.Instance.allOfWeaponDictionary[1]);
+            GameManager.Instance.currentData.myWeapons.Add(GameManager.Instance.allOfWeaponDictionary[1].CreateOwned());
             GameManager.Instance.ShowToast($"목검을 구매했습니다.\n{StrUtiity.ToWonFormat(swordPrice)}를 사용했습니다.");
         }
         else

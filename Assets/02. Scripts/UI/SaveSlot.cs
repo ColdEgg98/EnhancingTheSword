@@ -72,10 +72,12 @@ public class SaveSlot : MonoBehaviour
             GameManager.Instance.currentData.previewData.isUsed = true;
             // 기본 무기 지급
             GameManager.Instance.currentData.myWeapons = new();
-            Weapon woodSword = GameManager.Instance.allOfWeaponDictionary[1];
+            Weapon woodSword = GameManager.Instance.allOfWeaponDictionary[1].CreateOwned();
             GameManager.Instance.gold.Value = 0;
             GameManager.Instance.currentData.myWeapons.Add(woodSword); // 목검
             GameManager.Instance.shippingSlot.Value = 1;
+            game.selectWeaponIndex.Value = 0;
+            game.currentWeapon.Value = woodSword;
             if (!game.traitService.SaveCurrentGame())
             {
                 previewText[num].text = "저장에 실패했습니다. 다시 눌러 주세요";
@@ -91,12 +93,6 @@ public class SaveSlot : MonoBehaviour
             previewText[num].text = "특성 포인트 저장에 실패했습니다. 다시 눌러 주세요";
             return;
         }
-
-        // 화면 바뀔 때 무기 표시
-        if (GameManager.Instance.currentData.myWeapons.Count > 0)
-            GameManager.Instance.currentWeapon.Value = GameManager.Instance.currentData.myWeapons[0];
-        else if (GameManager.Instance.currentData.myWeapons.Count == 0)
-            GameManager.Instance.selectWeaponIndex.Value = -2;
 
         SceneManager.LoadScene(3); // MainScene
     }

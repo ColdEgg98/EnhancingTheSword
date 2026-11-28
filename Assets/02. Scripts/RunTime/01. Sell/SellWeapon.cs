@@ -47,7 +47,8 @@ public class SellWeapon : MonoBehaviour
             return;
 
         // UI에 텍스트 적용
-        sellingWeaponsTxt.text = currentWeaponName;
+        sellingWeaponsTxt.text = GameManager.Instance.currentData.soulWeapon?.IsBound(offeredWeapon.InstanceId) == true
+            ? $"{currentWeaponName}\n영혼의 역사와 진화 기록이 사라집니다." : currentWeaponName;
         PriceTxt.text = StrUtiity.ToWonFormat(price);
 
         // 효과음
@@ -70,7 +71,7 @@ public class SellWeapon : MonoBehaviour
 
     private bool IsValid()
     {
-        if (offeredWeapon == null || offeredSlot < 0 || offeredSlot >= myWeapons.Count ||
+        if ((GameManager.Instance.currentData.soulWeapon?.waiting == true && offeredSlot == 0) || offeredWeapon == null || offeredSlot < 0 || offeredSlot >= myWeapons.Count ||
             !ReferenceEquals(myWeapons[offeredSlot], offeredWeapon))
         {
             GameManager.Instance.uiManager.UIFactory.ShowNotice("판매할 무기가 없습니다", Color.white);
@@ -101,27 +102,22 @@ public class SellWeapon : MonoBehaviour
             return;
         }
 
-        // 효과음
-        GameManager.Instance.soundManager.PlaySFX("Click");
-
-        // 패널 끄기
+        if (!game.traitService.TrySaveAction(() =>
+        {
+            if (game.currentData.soulWeapon?.IsBound(offeredWeapon.InstanceId) == true)
+                game.currentData.soulWeapon.Clear();
+            myWeapons.RemoveAt(offeredSlot);
+            game.selectWeaponIndex.Value = -2;
+            game.currentWeapon.Value = null;
+            game.currentData.traitRuntime.SelectTarget(null);
+            game.userDataManager.GetGold(price);
+        }))
+        {
+            game.ShowNotice("판매 결과를 저장하지 못했습니다.");
+            return;
+        }
+        game.soundManager.PlaySFX("Click");
         Panel.SetActive(false);
-
-        // 인벤 정리
-        EliminateProcess().Forget(); // UniTaskVoid 호출 시 Forget() 권장
         presenter.CloseInventory();
-
-        // 골드 지급
-        GameManager.Instance.userDataManager.GetGold(price);
-    }
-
-    private async UniTaskVoid EliminateProcess()
-    {
-        // 현재 선택된 무기 하나만 삭제
-        myWeapons.RemoveAt(GameManager.Instance.selectWeaponIndex.Value);
-
-        // 판매 후 인덱스 변경으로 UI 표기 변경
-        GameManager.Instance.selectWeaponIndex.Value = -2;
-        await UniTask.Yield();
     }
 }

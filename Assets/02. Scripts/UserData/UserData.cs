@@ -38,6 +38,11 @@ public class UserData
     // Weapon
     public ReactiveCollection<Weapon> myWeapons;
     public List<int> myWeaponRefs;
+    public List<OwnedWeaponRecord> ownedWeapons;
+    public string selectedWeaponId;
+    public Traits.SoulWeaponState soulWeapon;
+    public Traits.TraitRuntimeState traitRuntime;
+    public PendingEnhancement pendingEnhancement;
 
     // Achievement
     public List<string> myAchievementRefs;
@@ -60,6 +65,28 @@ public class UserData
 
     // Shop
     public ShopSaveData shopData;
+}
+
+[Serializable]
+public sealed class PendingEnhancement
+{
+    public string weaponId;
+    public long startedAt;
+    public long cost;
+    public int seed;
+    // An absent result identifies a live five-second input window.
+    public bool focus;
+    public float chanceBonus;
+    public bool hasGrade;
+    public MiniGameGrade grade;
+}
+
+[Serializable]
+public sealed class OwnedWeaponRecord
+{
+    public string id;
+    public int index;
+    public bool protectedFromDestruction;
 }
 
 [Serializable]
@@ -96,6 +123,16 @@ public class WrapperForPreviewData
 [Serializable]
 public class Weapon : IViewable
 {
+    [JsonIgnore] public string InstanceId { get; private set; }
+
+    public Weapon CreateOwned(string id = null)
+    {
+        var copy = (Weapon)MemberwiseClone();
+        copy.InstanceId = id ?? Guid.NewGuid().ToString("N");
+        copy.IsAntiDestruction = false;
+        return copy;
+    }
+
     public int Index { get; set; }
     public string WeaponName { get; set; }
     public long WeaponPrice { get; set; }

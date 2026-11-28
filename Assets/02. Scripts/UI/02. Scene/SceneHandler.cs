@@ -10,6 +10,8 @@ public class SceneHandler : MonoBehaviour
 {
     [Header("UI Elements")]
     [SerializeField] private Image targetImage; // 무기 이미지
+    [SerializeField] private GameObject soulBindingVfx;
+    public GameObject SoulBindingEffect => soulBindingVfx;
     private Material _material;
     private int _flashID;
     [SerializeField] private TextMeshProUGUI weaponNameText; // 무기 이름
@@ -22,6 +24,7 @@ public class SceneHandler : MonoBehaviour
     private EnhanceSword enhanceSword;
     private TraitService traitService;
     private bool shownWithProtection;
+    private bool shownWarm;
 
     private void Awake()
     {
@@ -37,6 +40,7 @@ public class SceneHandler : MonoBehaviour
             enhanceSword.OddsReady += ShowAttemptOdds;
         traitService = GameManager.Instance.traitService;
         traitService.Changed += RefreshWeaponInfo;
+        targetImage.gameObject.AddComponent<SoulWeaponView>().Initialize(soulBindingVfx, weaponNameText.font, weaponNameText);
         RefreshWeaponInfo();
         GameManager.Instance.uiManager.TipTextAppend("강화 하기 (Space)");
         GameManager.Instance.uiManager.TipTextAppend("가방 열기 (E)");
@@ -62,7 +66,9 @@ public class SceneHandler : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (weapon != null && shownWithProtection != weapon.IsAntiDestruction)
+        if (weapon == null) return;
+        bool warm = System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() < GameManager.Instance.currentData?.traitRuntime?.warmUntil;
+        if (shownWithProtection != weapon.IsAntiDestruction || warm != shownWarm)
             UpdateWeaponInfo(weapon);
     }
 
@@ -77,7 +83,10 @@ public class SceneHandler : MonoBehaviour
         string change = provisional ? "\n타격 결과에 따라 변동" : "";
         string guaranteed = odds.IsGuaranteed ? " (성공 보장)" : "";
         string destruction = target.IsAntiDestruction ? "0% (파괴 방지)" : $"{odds.Destruction:0.##}%";
-        probabilityText.text = $"성공 {odds.Success:0.##}%{guaranteed}  ·  파괴 {destruction}{change}";
+        double downgrade = target.Index == 1 ? 0 : odds.Downgrade;
+        double maintain = odds.Maintain + (target.Index == 1 ? odds.Downgrade : 0);
+        string protection = target.IsAntiDestruction ? $" · 방지 {odds.Destruction:0.##}%" : "";
+        probabilityText.text = $"성공 {odds.Success:0.##}%{guaranteed} · 유지 {maintain:0.##}% · 하락 {downgrade:0.##}%\n파괴 {destruction}{protection}{change}";
     }
 
     private void SetSubscribe()
@@ -125,7 +134,7 @@ public class SceneHandler : MonoBehaviour
         GameManager.Instance.isFocusOn
             .Subscribe(boolean =>
             {
-                isFocus = boolean;
+                isFocus = GameManager.Instance.FocusEnabled;
                 UpdateWeaponInfo(weapon);
             })
             .AddTo(this);
@@ -160,7 +169,8 @@ public class SceneHandler : MonoBehaviour
         // 파괴
         if (GameManager.Instance.selectWeaponIndex.Value == -1)
         {
-            GameManager.Instance.uiManager.UIFactory.ShowNotice("무기가 파괴되었습니다", Color.red);
+            GameManager.Instance.traitService.PresentResult(() =>
+                GameManager.Instance.uiManager.UIFactory.ShowNotice("무기가 파괴되었습니다", Color.red));
             return;
         }
 
@@ -169,6 +179,7 @@ public class SceneHandler : MonoBehaviour
             return;
 
         shownWithProtection = weapon.IsAntiDestruction;
+        shownWarm = System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() < GameManager.Instance.currentData.traitRuntime?.warmUntil;
         // 강화 가격 계산
         long price = GameManager.Instance.GetEnhancingPrice();
         long salePrice = GameManager.Instance.GetSalePrice(weapon);
