@@ -14,11 +14,8 @@ public sealed class TraitScreen : MonoBehaviour
     internal static readonly Color Ink = new(0.95f, 0.94f, 0.89f);
     internal static readonly Color Muted = new(0.72f, 0.77f, 0.79f);
     internal static readonly Color Accent = new(0.84f, 0.69f, 0.42f);
-    private static readonly Color Surface = new(0.10f, 0.13f, 0.16f);
-    private static readonly Color Panel = new(0.16f, 0.21f, 0.24f);
-    private const float NodeWidth = 138;
-    private const float ColumnPitch = 155;
-    private const float RowPitch = 88;
+    internal static readonly Color Surface = new(0.10f, 0.13f, 0.16f);
+    internal static readonly Color Panel = new(0.16f, 0.21f, 0.24f);
 
     [SerializeField] private RectTransform screenPrefab;
     [SerializeField] private TraitNodeView nodePrefab;
@@ -27,30 +24,31 @@ public sealed class TraitScreen : MonoBehaviour
     [SerializeField] private TextMeshProUGUI entryLabel;
     [SerializeField] private Sprite entryBadgeSprite;
 
-    private readonly Dictionary<string, TraitNodeView> nodes = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, float> scrollPositions = new(StringComparer.Ordinal);
+    private TraitTreeView tree;
+    private TraitCategoryTabs tabs;
+    private string[] categories;
+    private string category;
     private TraitService service;
     private InputActions forgeInput;
     private EnhanceSword enhanceSword;
     private InputAction cancel;
     private Button apply;
     private Button reset;
-    private Button minus;
-    private Button plus;
     private RectTransform entryBadge;
     private TextMeshProUGUI entryBadgeCount;
     private TextMeshProUGUI summary;
     private TextMeshProUGUI status;
-    private TextMeshProUGUI detailText;
+    private TMP_Text dirtyNotice;
     private RectTransform screen;
     private RectTransform safeFrame;
     private RectTransform details;
     private RectTransform viewport;
-    private RectTransform grid;
     private RectTransform modal;
     private RectTransform modalFrame;
     private TraitDetailsView detailsView;
     private TextMeshProUGUI modalMessage;
-    private ScrollRect treeScroll;
+    private TraitTreeScroll treeScroll;
     private RectTransform modalButtons;
     private Button[] choices;
     private TextMeshProUGUI[] choiceLabels;
@@ -109,6 +107,11 @@ public sealed class TraitScreen : MonoBehaviour
             LayoutSafeFrame(modalFrame, safe, size);
             lastSafe = safe;
             lastScreenSize = size;
+            if (session != null && selected != null)
+            {
+                RefreshDetails();
+                RevealSelection();
+            }
         }
     }
 
@@ -125,7 +128,7 @@ public sealed class TraitScreen : MonoBehaviour
 
     public void Open()
     {
-        if (session != null || GameManager.Instance.currentData?.pendingEnhancement != null || service == null || !service.CanEdit || (enhanceSword != null && enhanceSword.isEnhancing))
+        if (session != null || service == null || !service.CanEdit || GameManager.Instance.currentData?.pendingEnhancement != null || (enhanceSword != null && enhanceSword.isEnhancing))
             return;
 
         if (screen == null)
@@ -133,16 +136,13 @@ public sealed class TraitScreen : MonoBehaviour
 
         session = new TraitEditSession(service.Catalog, service.Progress);
         selected = null;
+        scrollPositions.Clear();
         details.gameObject.SetActive(false);
         modal.gameObject.SetActive(false);
         EventSystem.current?.SetSelectedGameObject(null);
         screen.gameObject.SetActive(true);
-        foreach (var trait in service.Catalog.Definitions)
-            nodes[trait.Id].RefreshIcon(trait.IconAddress);
-        Canvas.ForceUpdateCanvases();
-        treeScroll.verticalNormalizedPosition = 0f;
+        ShowCategory(categories.FirstOrDefault());
         forgeInput?.SetTraitScreenOpen(true);
-        UpdateDetailsVisibility();
         SetStatus("");
         Refresh();
     }
@@ -156,11 +156,11 @@ public sealed class TraitScreen : MonoBehaviour
         overlay.sortingOrder = 200;
         screen.gameObject.AddComponent<GraphicRaycaster>();
         screen.gameObject.AddComponent<Image>().color = Surface;
-        safeFrame = Box("Safe area", screen);
+        safeFrame = (RectTransform)screen.Find("Safe Area");
         LayoutSafeFrame(safeFrame, Screen.safeArea, new Vector2(Screen.width, Screen.height));
 
-        var header = Box("Header", safeFrame);
-        Band(header, top: true, 0, 64);
+        var header = (RectTransform)safeFrame.Find("Header");
+        Band(header, top: true, 0, 60);
         var back = MakeButton(header, "‹  뒤로", RequestBack, out _).GetComponent<RectTransform>();
         back.anchorMin = back.anchorMax = new Vector2(0, 0.5f);
         back.sizeDelta = new Vector2(80, 42);
@@ -171,54 +171,52 @@ public sealed class TraitScreen : MonoBehaviour
         summary.color = Accent;
         Stretch(summary.rectTransform, 182, 16);
 
-        var scroll = Box("Trait tree", safeFrame);
-        Stretch(scroll, 14, 14, 72, 84);
-        var scrollRect = treeScroll = scroll.gameObject.AddComponent<ScrollRect>();
-        scrollRect.movementType = ScrollRect.MovementType.Clamped;
-        scrollRect.scrollSensitivity = 22;
-        viewport = Box("Viewport", scroll);
-        Stretch(viewport);
-        viewport.gameObject.AddComponent<Image>().color = new Color(0.08f, 0.11f, 0.13f);
+        var tabBar = (RectTransform)safeFrame.Find("Category Tabs");
+        Band(tabBar, true, 60, 55);
+        tabBar.offsetMin += new Vector2(8, 0);
+        tabBar.offsetMax -= new Vector2(8, 0);
+        categories = service.Catalog.Definitions.OrderBy(item => item.DisplayOrder)
+            .ThenBy(item => item.Id, StringComparer.Ordinal).Select(item => item.Category).Distinct().ToArray();
+        tabs = new TraitCategoryTabs(tabBar, font, categories, SelectCategory);
+
+        var treeArea = (RectTransform)safeFrame.Find("Tree Area");
+        Stretch(treeArea, 11, 11, 121, 90);
+        var scroll = (RectTransform)treeArea.Find("Scroll View");
+        treeScroll = scroll.gameObject.AddComponent<TraitTreeScroll>();
+        treeScroll.scrollSensitivity = 24;
+        treeScroll.BackgroundTapped = HideDetails;
+        viewport = (RectTransform)scroll.Find("Viewport");
+        viewport.gameObject.AddComponent<Image>().color = Surface;
         viewport.gameObject.AddComponent<RectMask2D>();
-        grid = Box("Grid", viewport);
-        grid.anchorMin = grid.anchorMax = new Vector2(0, 1);
-        grid.pivot = new Vector2(0, 1);
-        scrollRect.viewport = viewport;
-        scrollRect.content = grid;
-        BuildTree();
-        scrollRect.normalizedPosition = new Vector2(0, 1);
+        var content = (RectTransform)viewport.Find("Content");
+        Band(content, true, 0, 0);
+        treeScroll.viewport = viewport;
+        treeScroll.content = content;
+        var treeBody = (RectTransform)content.Find("Tree");
+        treeScroll.Bind((RectTransform)content.Find("Dynamic Top Spacer"), treeBody);
+        tree = new TraitTreeView(treeBody, font, screen.GetComponent<TraitTreePresentation>());
 
-        details = Box("Details", safeFrame);
-        Band(details, top: true, 68, 151);
-        details.gameObject.AddComponent<Image>().color = Panel;
-        detailText = Text("Trait details", details, font, "", 16, TextAlignmentOptions.TopLeft);
-        Stretch(detailText.rectTransform, 18, 112, 9, 21);
-        plus = MakeButton(details, "+", InvestSelected, out _);
-        PositionOnRight(plus.GetComponent<RectTransform>(), 33, 48);
-        minus = MakeButton(details, "−", ReturnSelected, out _);
-        PositionOnRight(minus.GetComponent<RectTransform>(), 83, 48);
-        var handle = Text("Dismiss details", details, font, "⌃", 16, TextAlignmentOptions.Center).rectTransform;
-        Band(handle, top: false, 0, 24);
-        handle.GetComponent<TMP_Text>().raycastTarget = true;
-        detailsView = handle.gameObject.AddComponent<TraitDetailsView>();
-        detailsView.Dismiss = HideDetails;
-        detailsView.BindFeedback(details);
+        details = (RectTransform)treeArea.Find("Detail Overlay");
+        Band(details, true, 0, 150);
+        detailsView = TraitDetailsView.Build(details, font, HideDetails, InvestSelected, ReturnSelected);
 
-        var footer = Box("Editing actions", safeFrame);
-        Band(footer, top: false, 0, 74);
-        status = Text("Editing status", footer, font, "", 14, TextAlignmentOptions.Center);
-        status.color = Accent;
-        Band(status.rectTransform, top: true, 0, 24);
+        var footer = (RectTransform)safeFrame.Find("Footer");
+        Band(footer, top: false, 0, 89);
+        status = Text("Editing status", footer, font, "", 13, TextAlignmentOptions.Center);
+        status.color = Muted;
+        Band(status.rectTransform, true, 0, 19);
+        dirtyNotice = Text("Unapplied changes", footer, font, "적용되지 않은 변경 사항이 있습니다.", 14, TextAlignmentOptions.Center);
+        dirtyNotice.color = Accent;
+        Band(dirtyNotice.rectTransform, true, 19, 21);
         reset = MakeButton(footer, "전체 초기화", AskReset, out _);
         apply = MakeButton(footer, "적용", () => Apply(close: false), out _);
         BottomAction(reset.GetComponent<RectTransform>(), false);
         BottomAction(apply.GetComponent<RectTransform>(), true);
-        apply.image.color = new Color(0.31f, 0.26f, 0.17f);
 
         modal = BuildModal();
     }
 
-    private static void Band(RectTransform target, bool top, float offset, float height)
+    internal static void Band(RectTransform target, bool top, float offset, float height)
     {
         float y = top ? 1f : 0f;
         target.anchorMin = new Vector2(0, y);
@@ -226,13 +224,6 @@ public sealed class TraitScreen : MonoBehaviour
         target.pivot = new Vector2(0.5f, y);
         target.sizeDelta = new Vector2(0, height);
         target.anchoredPosition = new Vector2(0, top ? -offset : offset);
-    }
-
-    private static void PositionOnRight(RectTransform target, float x, float y)
-    {
-        target.anchorMin = target.anchorMax = Vector2.one;
-        target.sizeDelta = new Vector2(44, 44);
-        target.anchoredPosition = new Vector2(-x, -y);
     }
 
     private static void BottomAction(RectTransform target, bool right)
@@ -243,67 +234,31 @@ public sealed class TraitScreen : MonoBehaviour
         target.offsetMax = new Vector2(right ? -14 : -5, 46);
     }
 
-    private void BuildTree()
+    private void SelectCategory(string next)
     {
-        var ordered = service.Catalog.Definitions
-            .OrderBy(item => item.DisplayOrder).ThenBy(item => item.Id, StringComparer.Ordinal).ToArray();
-        var categories = ordered.Select(item => item.Category).Distinct().ToArray();
-        var thresholds = ordered.Select(item => item.RequiredSpentPoints).Distinct().OrderByDescending(value => value).ToArray();
-        var positions = new Dictionary<string, Vector2>(StringComparer.Ordinal);
-        const float left = 64;
-        const float firstRow = 85;
-        float nextRow = firstRow;
-        foreach (int threshold in thresholds)
-        {
-            int extraRows = 1;
-            Place(Text("Threshold", grid, font, $"{threshold} PT", 14, TextAlignmentOptions.Center).rectTransform,
-                new Vector2(33, -nextRow), 54, 34);
-
-            for (int column = 0; column < categories.Length; column++)
-            {
-                var group = ordered.Where(item => item.RequiredSpentPoints == threshold &&
-                    item.Category == categories[column]).ToArray();
-                extraRows = Mathf.Max(extraRows, group.Length);
-                for (int i = 0; i < group.Length; i++)
-                    positions[group[i].Id] = new Vector2(left + NodeWidth / 2 + column * ColumnPitch, -nextRow - i * RowPitch);
-            }
-            nextRow += extraRows * RowPitch;
-        }
-
-        for (int column = 0; column < categories.Length; column++)
-            Place(Text("Category", grid, font, categories[column], 16, TextAlignmentOptions.Center).rectTransform,
-                new Vector2(left + NodeWidth / 2 + column * ColumnPitch, -24), NodeWidth, 34);
-        grid.sizeDelta = new Vector2(Mathf.Max(360, left + categories.Length * ColumnPitch), nextRow - 32);
-
-        foreach (var trait in ordered)
-        {
-            foreach (string prerequisite in trait.PrerequisiteIds)
-                Connect(positions[prerequisite], positions[trait.Id]);
-        }
-        foreach (var trait in ordered)
-        {
-            var node = Instantiate(nodePrefab, grid, false);
-            node.name = $"Trait {trait.Id}";
-            Place((RectTransform)node.transform, positions[trait.Id], NodeWidth, 62);
-            node.Bind(font, trait.IconAddress, () => Pick(trait.Id));
-            nodes.Add(trait.Id, node);
-        }
+        if (session == null || modal.gameObject.activeSelf || next == category)
+            return;
+        ClearSelection(false);
+        if (category != null)
+            scrollPositions[category] = treeScroll.NormalPosition;
+        SetStatus("");
+        ShowCategory(next);
+        Refresh();
     }
 
-    private void Connect(Vector2 from, Vector2 to)
+    private void ShowCategory(string next)
     {
-        var connector = Box("Prerequisite", grid);
-        Vector2 delta = to - from;
-        Place(connector, (from + to) / 2, delta.magnitude, 2);
-        connector.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
-        var line = connector.gameObject.AddComponent<Image>();
-        line.color = new Color(0.63f, 0.53f, 0.37f);
-        line.raycastTarget = false;
+        category = next;
+        tabs.Show(next);
+        float height = tree.Build(service.Catalog, next, nodePrefab, Pick);
+        Canvas.ForceUpdateCanvases();
+        float? position = next != null && scrollPositions.TryGetValue(next, out float saved) ? saved : null;
+        treeScroll.Show(height, position);
     }
 
     private RectTransform BuildModal()
     {
-        var root = Box("Confirmation", screen);
+        var root = (RectTransform)screen.Find("Confirmation");
         Stretch(root);
         root.gameObject.AddComponent<Image>().color = new Color(0.03f, 0.05f, 0.07f, 0.8f);
         modalFrame = Box("Safe confirmation area", root);
@@ -328,7 +283,7 @@ public sealed class TraitScreen : MonoBehaviour
 
     private void Pick(string id)
     {
-        if (modal.gameObject.activeSelf)
+        if (session == null || modal.gameObject.activeSelf || tree.FindNode(id) == null)
             return;
         if (selected == id)
             InvestSelected();
@@ -336,7 +291,8 @@ public sealed class TraitScreen : MonoBehaviour
         {
             selected = id;
             SetStatus("");
-            UpdateDetailsVisibility();
+            details.gameObject.SetActive(true);
+            tree.Select(id);
             Refresh();
         }
     }
@@ -345,8 +301,13 @@ public sealed class TraitScreen : MonoBehaviour
     {
         if (selected == null || modal.gameObject.activeSelf)
             return;
-        SetStatus(session.TryInvest(selected, service.Progress) ? "" : "이 특성에 투자할 수 없습니다.");
-        Refresh();
+        if (session.TryInvest(selected, service.Progress))
+        {
+            SetStatus("");
+            RefreshDraft(true);
+        }
+        else
+            SetStatus("이 특성에 투자할 수 없습니다.");
     }
 
     private void ReturnSelected()
@@ -354,29 +315,42 @@ public sealed class TraitScreen : MonoBehaviour
         if (selected == null || modal.gameObject.activeSelf)
             return;
         if (session.TryReturn(selected, out var blocked))
-            SetStatus("");
-        else
         {
-            foreach (string id in blocked)
-                nodes[id].PlayBlocked();
-            if (blocked.Contains(selected))
-                detailsView.PlayBlocked();
-            SetStatus(blocked.Count > 0 ? "반환하면 투자한 특성의 해금 조건을 잃습니다." : "이번 편집에서 투자한 포인트만 반환할 수 있습니다.");
+            SetStatus("");
+            RefreshDraft(true);
+            return;
         }
-        Refresh();
+
+        tree.PlayBlocked(selected, blocked);
+        if (blocked.Contains(selected))
+            detailsView.PlayBlocked();
+        var otherCategories = blocked.Select(id => service.Catalog.TryGet(id, out var trait) ? trait : null)
+            .Where(trait => trait != null && trait.Category != category).Select(trait => trait.Name).ToArray();
+        if (otherCategories.Length != 0)
+            SetStatus($"해금 조건을 잃는 특성: {string.Join(", ", otherCategories)}");
+        else
+            SetStatus(blocked.Count > 0 ? "반환하면 투자한 특성의 해금 조건을 잃습니다." : "이번 편집에서 투자한 포인트만 반환할 수 있습니다.");
     }
 
     private void HideDetails()
     {
-        selected = null;
-        UpdateDetailsVisibility();
-        Refresh();
+        if (selected != null && !modal.gameObject.activeSelf)
+            ClearSelection(true);
     }
 
-    private void UpdateDetailsVisibility()
+    private void ClearSelection(bool animate)
     {
-        details.gameObject.SetActive(selected != null);
-        Stretch((RectTransform)viewport.parent, 14, 14, selected == null ? 72 : 226, 84);
+        selected = null;
+        tree.Select(null);
+        details.gameObject.SetActive(false);
+        treeScroll.RemoveSpacer(animate);
+    }
+
+    private void RevealSelection()
+    {
+        var node = tree.FindNode(selected);
+        if (node != null)
+            treeScroll.Reveal((RectTransform)node.transform, detailsView.Height);
     }
 
     public void RequestBack()
@@ -405,8 +379,9 @@ public sealed class TraitScreen : MonoBehaviour
             ("초기화", () =>
             {
                 session.BeginReset();
-                HideDetails();
+                ClearSelection(true);
                 SetStatus("초기화 편집 중");
+                RefreshDraft(true);
             }),
             ("취소", () => { }));
     }
@@ -455,8 +430,9 @@ public sealed class TraitScreen : MonoBehaviour
 
     private void Close()
     {
+        ClearSelection(false);
+        tree.StopEffects();
         session = null;
-        selected = null;
         screen.gameObject.SetActive(false);
         forgeInput?.SetTraitScreenOpen(false);
         EventSystem.current?.SetSelectedGameObject(null);
@@ -473,38 +449,42 @@ public sealed class TraitScreen : MonoBehaviour
             entryBadgeCount.text = count;
             entryBadge.sizeDelta = new Vector2(Mathf.Clamp(count.Length * 16 + 18, 42, 142), 40);
         }
-        if (session == null)
-            return;
+        if (session != null)
+            RefreshDraft(false);
+    }
 
-        summary.text = $"미사용 {session.Available(service.Progress)} PT\n전체 투자 {session.Spent} PT";
-        apply.interactable = session.IsDirty;
+    private void RefreshDraft(bool animate)
+    {
+        summary.text = $"미사용 {session.Available(service.Progress)} PT";
+        bool dirty = session.IsDirty;
+        apply.interactable = dirty;
+        apply.image.color = dirty ? new Color(0.39f, 0.30f, 0.18f) : Panel;
+        dirtyNotice.gameObject.SetActive(dirty);
         reset.interactable = session.TryGetResetCost(out _);
-        foreach (var trait in service.Catalog.Definitions)
-        {
-            int rank = session.Rank(trait.Id);
-            var requirements = session.UnmetRequirements(trait).ToArray();
-            bool unlocked = requirements.Length == 0;
-            string state = !string.IsNullOrEmpty(trait.PendingReason) ? "준비 중" : !unlocked ? "잠금" : rank == trait.MaxRank ? "마스터" : rank > 0 ? "투자됨" :
-                session.Available(service.Progress) > 0 ? "투자 가능" : "포인트 부족";
-            nodes[trait.Id].Show(trait.Name, state, rank, trait.MaxRank, unlocked, selected == trait.Id);
-            if (selected != trait.Id)
-                continue;
+        if (tree.Refresh(session, animate))
+            GameManager.Instance.soundManager?.PlayFixedPitchSFX("WellDone");
+        if (RefreshDetails())
+            RevealSelection();
+    }
 
-            detailText.text = $"<b>{trait.Name}</b>  {rank}/{trait.MaxRank}\n{trait.Description}";
-            if (trait.RankDescriptions?.Count == trait.MaxRank)
-            {
-                int shownRank = Mathf.Min(rank + 1, trait.MaxRank);
-                detailText.text += $"\n{(rank == trait.MaxRank ? "마스터" : "다음 단계")} · {trait.RankDescriptions[shownRank - 1]}";
-            }
-            if (!unlocked)
-                detailText.text += "\n" + string.Join("\n", requirements);
-            plus.interactable = unlocked && rank < trait.MaxRank && session.Available(service.Progress) > 0;
-            int floor = session.IsReset ? 0 : service.Progress.Ranks.TryGetValue(trait.Id, out int saved) ? saved : 0;
-            minus.interactable = rank > floor;
-        }
+    private bool RefreshDetails()
+    {
+        if (selected == null || !service.Catalog.TryGet(selected, out var trait))
+            return false;
+        int rank = session.Rank(selected);
+        int floor = session.IsReset ? 0 : service.Progress.Ranks.TryGetValue(selected, out int saved) ? saved : 0;
+        float maxHeight = Mathf.Min(safeFrame.rect.height * 0.40f, viewport.rect.height - TraitTreeView.CardHeight - TraitTreeScroll.SelectionClearance - 8);
+        return detailsView.Show(trait, tree.StageName(trait), rank, rank > floor, session.Available(service.Progress),
+            session.UnmetRequirements(trait).ToArray(), maxHeight);
     }
 
     private void SetStatus(string message) => status.text = message;
+
+    private void OnDisable()
+    {
+        if (session != null)
+            Close();
+    }
 
     private void OnDestroy()
     {
@@ -516,7 +496,10 @@ public sealed class TraitScreen : MonoBehaviour
             forgeInput?.SetTraitScreenOpen(false);
     }
 
-    private Button MakeButton(Transform parent, string name, Action clicked, out TextMeshProUGUI label)
+    private Button MakeButton(Transform parent, string name, Action clicked, out TextMeshProUGUI label) =>
+        MakeButton(parent, font, name, clicked, out label);
+
+    internal static Button MakeButton(Transform parent, TMP_FontAsset font, string name, Action clicked, out TextMeshProUGUI label)
     {
         var frame = Box(name, parent);
         var image = frame.gameObject.AddComponent<Image>();
@@ -567,10 +550,4 @@ public sealed class TraitScreen : MonoBehaviour
         rect.offsetMax = new Vector2(-right, -top);
     }
 
-    private static void Place(RectTransform rect, Vector2 position, float width, float height)
-    {
-        rect.anchorMin = rect.anchorMax = new Vector2(0, 1);
-        rect.anchoredPosition = position;
-        rect.sizeDelta = new Vector2(width, height);
-    }
 }
