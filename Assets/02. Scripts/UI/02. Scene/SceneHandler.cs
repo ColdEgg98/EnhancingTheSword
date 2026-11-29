@@ -192,16 +192,7 @@ public class SceneHandler : MonoBehaviour
 
     public void UpdateWeaponInfo(Weapon weapon)
     {
-        // 파괴
-        if (GameManager.Instance.selectWeaponIndex.Value == -1)
-        {
-            GameManager.Instance.traitService.PresentResult(() =>
-                GameManager.Instance.uiManager.UIFactory.ShowNotice("무기가 파괴되었습니다", Color.red));
-            return;
-        }
-
-        // 판매
-        if (GameManager.Instance.selectWeaponIndex.Value == -2 || weapon == null)
+        if (weapon == null || GameManager.Instance.selectWeaponIndex.Value < 0)
             return;
 
         shownWithProtection = weapon.IsAntiDestruction;

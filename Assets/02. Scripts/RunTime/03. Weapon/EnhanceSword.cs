@@ -399,6 +399,7 @@ public class EnhanceSword : MonoBehaviour
             soul.Absorb(weapon.InstanceId, (int)weapon.Rarity, (int)weapons[0].Rarity,
                 game.traitService.RankFor(TraitEffectKind.SoulDevour), game.traitService.RankFor(TraitEffectKind.SoulFull));
         game.traitService.PresentResult(() => game.soundManager.PlaySFX("Break"));
+        game.traitService.PresentResult(() => game.ShowNotice("무기가 파괴되었습니다", Color.red));
         game.currentData.failCount++;
         game.achievementManager.CheckAchievement(ConditionType.FailEnhance, game.currentData.failCount);
     }
