@@ -1,0 +1,76 @@
+{
+  "previewData": {
+    "isUsed": true,
+    "slotNumber": 0,
+    "achivementCount": 3,
+    "time": "2026.11.30\n오후 08시 36분",
+    "goldRef": 5004574
+  },
+  "totalGold": 5050000,
+  "enhanceCount": 4,
+  "failCount": 1,
+  "myWeapons": [],
+  "myWeaponRefs": [
+    3,
+    1
+  ],
+  "ownedWeapons": [
+    {
+      "id": "3bef62a0442843d181359e2b41435ed8",
+      "index": 3,
+      "protectedFromDestruction": false
+    },
+    {
+      "id": "135658c9339f48619238424e310202e4",
+      "index": 1,
+      "protectedFromDestruction": false
+    }
+  ],
+  "selectedWeaponId": "3bef62a0442843d181359e2b41435ed8",
+  "soulWeapon": null,
+  "traitRuntime": {
+    "warmUntil": 0,
+    "warmReadyAt": 0,
+    "targetId": "3bef62a0442843d181359e2b41435ed8",
+    "flow": 0,
+    "maintains": 0,
+    "echoes": 0,
+    "awakened": false
+  },
+  "pendingEnhancement": {
+    "weaponId": "3bef62a0442843d181359e2b41435ed8",
+    "startedAt": 1796038606879,
+    "cost": 21047,
+    "seed": 979190175,
+    "focus": false,
+    "chanceBonus": 1.0,
+    "hasGrade": true,
+    "grade": 0
+  },
+  "myAchievementRefs": [
+    "Game Start",
+    "Let's Enhance",
+    "Let's Fail"
+  ],
+  "chanceBonus": 1.0,
+  "addtionalGold": 0.0,
+  "enhanceGold": 0.0,
+  "achievementHistoryIncomplete": false,
+  "traitProgress": {
+    "earned": 1,
+    "ranks": [],
+    "paidAchievementIds": [
+      "Let's Fail"
+    ]
+  },
+  "materials": [],
+  "materialRefs": [],
+  "shippingSlotRef": 1,
+  "stage": 0,
+  "deliverySlots": [],
+  "shopData": {
+    "anvilLevel": 1,
+    "hammerLevel": 1,
+    "lastAdsGoldTime": 0
+  }
+}

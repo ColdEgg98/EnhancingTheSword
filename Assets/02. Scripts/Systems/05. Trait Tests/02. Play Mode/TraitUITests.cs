@@ -250,7 +250,7 @@ public class TraitUITests : TraitGameFixture
                 .GetComponent<TextMeshProUGUI>();
             legacyLabel.transform.SetParent(panel.transform, false);
             legacyLabel.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(
-                AssetDatabase.GUIDToAssetPath("49e186a941c41234f9f5a0b3fbefcb8b"));
+                "Assets/03. Font/NanumSquareNeoOTF-Hv SDF.asset");
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/06. Prefab/04. Trait UI/TraitNode.prefab");
             var view = canvas.AddComponent(Type("EnhancementProbabilityView"));
             Call(view, "Initialize", legacyLabel, prefab.GetComponent(Type("TraitNodeView")));
@@ -288,6 +288,15 @@ public class TraitUITests : TraitGameFixture
             Assert.That(card.GetComponentsInChildren<TMP_Text>().Any(label => label.text.Contains("대기")), Is.True);
             Click(canvas, "Close");
             Assert.That(overlay.gameObject.activeSelf, Is.False);
+
+            var panelRect = (RectTransform)panel.transform;
+            panelRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 260);
+            Call(view, "ShowUnavailable", "모루 레벨이 부족합니다!\n상점에서 모루를 강화하세요.");
+            Canvas.ForceUpdateCanvases();
+            var warning = (TMP_Text)Field(view, "unavailable");
+            warning.ForceMeshUpdate();
+            Assert.That(warning.rectTransform.rect.width, Is.EqualTo(232).Within(0.01));
+            Assert.That(warning.isTextTruncated, Is.False);
         }
         finally
         {

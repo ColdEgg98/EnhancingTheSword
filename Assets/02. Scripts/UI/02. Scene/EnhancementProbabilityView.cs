@@ -80,8 +80,9 @@ internal sealed class EnhancementProbabilityView : MonoBehaviour
         note = Label(Row(layout, "Attempt Note", 93, 16), "", 13);
         status = Label(Row(layout, "Trait State", 110, 16), "", 13);
         status.color = TraitScreen.Muted;
-        unavailable = Label(TraitScreen.Box("Unavailable", panel), "", 19);
+        unavailable = TraitScreen.Text("Unavailable", panel, font, "", 19, TextAlignmentOptions.Center);
         unavailable.textWrappingMode = TextWrappingModes.Normal;
+        unavailable.richText = false;
         TraitScreen.Stretch(unavailable.rectTransform, 14, 14, 8, 8);
     }
 
