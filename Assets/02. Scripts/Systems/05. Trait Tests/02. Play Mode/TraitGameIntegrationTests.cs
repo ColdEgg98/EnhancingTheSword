@@ -1,9 +1,35 @@
 using System;
+using System.Collections;
+using System.Reflection;
 using NUnit.Framework;
 using Traits;
 
 public class TraitGameIntegrationTests : TraitGameFixture
 {
+    [TestCase(-2, 1, 3, 0, false, 1)]
+    [TestCase(0, 1, 3, 0, false, 1)]
+    [TestCase(1, -1, 3, 0, true, -1)]
+    [TestCase(0, 1, 3, 1, true, 2)]
+    [TestCase(2, -1, 3, 1, false, 0)]
+    [TestCase(-2, 1, 1, 0, true, -1)]
+    [TestCase(0, 1, 1, 0, false, -1)]
+    [TestCase(-2, 1, 0, -1, false, -1)]
+    [TestCase(-2, 1, 1, -1, false, 0)]
+    public void WeaponArrowsSkipTheSoulWeapon(int selected, int direction, int count, int soulIndex,
+        bool waiting, int expected)
+    {
+        var data = Activator.CreateInstance(Type("UserData"));
+        var weapons = (IList)Field(data, "myWeapons");
+        var prototype = Activator.CreateInstance(Type("Weapon"));
+        for (int i = 0; i < count; i++)
+            weapons.Add(Call(prototype, "CreateOwned", $"weapon-{i}"));
+        if (soulIndex >= 0)
+            SetField(data, "soulWeapon", new SoulWeaponState { weaponId = $"weapon-{soulIndex}", waiting = waiting });
+
+        var findTarget = Type("LRArrowBehavior").GetMethod("FindTargetIndex", BindingFlags.Static | BindingFlags.NonPublic);
+        Assert.That(findTarget.Invoke(null, new[] { data, (object)selected, direction }), Is.EqualTo(expected));
+    }
+
     private object Weapon(double chance, int rarity)
     {
         var weapon = Activator.CreateInstance(Type("Weapon"));
@@ -78,5 +104,28 @@ public class TraitGameIntegrationTests : TraitGameFixture
         Assert.That(Field(odds, "Success"), Is.EqualTo(100d));
         Assert.That(Field(odds, "Destruction"), Is.EqualTo(0d));
         Assert.That(Property(odds, "Maintain"), Is.EqualTo(0d));
+    }
+
+    [TestCase(3, true, 3, 1, 3, 70, 0, 0)]
+    [TestCase(3, false, 3, 1, 3, 48.104, 21.896, 0)]
+    [TestCase(3, false, 0, 1, 2, 30.24, 16.576, 23.184)]
+    [TestCase(1, false, 0, 0, 2, 44.8, 0, 25.2)]
+    public void DisplayedOutcomesUseProtectionOrderAndSumToOneHundred(int index, bool potion, int stacks,
+        int warning, int will, double maintain, double downgrade, double destruction)
+    {
+        LoadAndFund();
+        var weapon = Weapon(30, 0);
+        var odds = Call(Game, "GetEnhancementOdds", weapon, 0f);
+        const BindingFlags members = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+        var chancesType = Type("EnhancementResultChances");
+        var chances = Activator.CreateInstance(chancesType, members, null,
+            new[] { odds, (object)index, potion, true, stacks, warning, will }, null);
+        var item = chancesType.GetProperty("Item", members);
+        double Chance(int column) => (double)item.GetValue(chances, new object[] { column });
+        Assert.That(Chance(0), Is.EqualTo(30d));
+        Assert.That(Chance(1), Is.EqualTo(maintain).Within(1e-8));
+        Assert.That(Chance(2), Is.EqualTo(downgrade).Within(1e-8));
+        Assert.That(Chance(3), Is.EqualTo(destruction).Within(1e-8));
+        Assert.That(Chance(0) + Chance(1) + Chance(2) + Chance(3), Is.EqualTo(100d).Within(1e-8));
     }
 }

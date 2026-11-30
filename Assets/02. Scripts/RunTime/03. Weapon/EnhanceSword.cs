@@ -19,6 +19,8 @@ public class EnhanceSword : MonoBehaviour
     public bool CanTriggerMiniGame => miniGameChance > 0 && strikePoint != null;
     public static float BonusWithoutMiniGame => new MiniGameResult { isPlayed = false }.GetBonusChance();
     public event System.Action<Weapon, EnhancementOdds> OddsReady;
+    internal event System.Action<Weapon, EnhancementProbability> ProbabilityReady;
+    internal event System.Action ProbabilityFinished;
 
     // Shader
     private Material _materialInstance;
@@ -74,6 +76,7 @@ public class EnhanceSword : MonoBehaviour
             var preview = game.GetAttemptOdds(weapon, 0, now);
             var odds = preview;
             bool endured = false;
+            MiniGameGrade? effectiveGrade = null;
             if (pending == null && !preview.IsGuaranteed && ShouldPlayMiniGame())
             {
                 pending = new PendingEnhancement
@@ -118,9 +121,11 @@ public class EnhanceSword : MonoBehaviour
                 }
                 odds = game.GetAttemptOdds(weapon,
                     miniGameResult.GetBonusChance(game.traitService.Effects.Sum(TraitEffectKind.PerfectRatio)), now);
+                effectiveGrade = miniGameResult.grade;
             }
 
             OddsReady?.Invoke(weapon, odds);
+            PresentProbability(game, weapon, odds, now, effectiveGrade, endured);
             EnhancementFailureOutcome? failure = ResolveAttempt(weapon, odds, attemptRandom);
 
             if (game.currentData != data || game.selectWeaponIndex.Value != slot ||
@@ -165,6 +170,22 @@ public class EnhanceSword : MonoBehaviour
         finally
         {
             isEnhancing = false;
+            try { ProbabilityFinished?.Invoke(); }
+            catch (System.Exception error) { Debug.LogException(error); }
+        }
+    }
+
+    private void PresentProbability(GameManager game, Weapon weapon, EnhancementOdds odds, long now,
+        MiniGameGrade? grade, bool endured)
+    {
+        if (ProbabilityReady == null) return;
+        try
+        {
+            ProbabilityReady.Invoke(weapon, EnhancementProbability.Capture(game, weapon, odds, now, true, grade, endured));
+        }
+        catch (System.Exception error)
+        {
+            Debug.LogException(error);
         }
     }
 
@@ -208,8 +229,8 @@ public class EnhanceSword : MonoBehaviour
         {
             Weapon lower = previousWeapon;
             if (outcome.Regenerated)
-                lower = game.allOfWeaponDictionary[System.Math.Max(1,
-                    weapon.Index - (3 - service.RankFor(TraitEffectKind.SoulWill)))];
+                lower = game.allOfWeaponDictionary[EnhancementAttemptResolver.RegeneratedIndex(
+                    weapon.Index, service.RankFor(TraitEffectKind.SoulWill))];
             if (outcome.Regenerated)
             {
                 if (lower.Index != weapon.Index) ReplaceWeapon(slot, lower);

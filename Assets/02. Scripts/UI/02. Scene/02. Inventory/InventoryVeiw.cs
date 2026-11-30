@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UniRx;
 using UniRx.Triggers;
 using UnityEngine;
@@ -12,6 +13,7 @@ public class InventoryView : MonoBehaviour
     [Header("UIElements")]
     [SerializeField] private GameObject inventoryPanel;
     [SerializeField] private Image[] contents;
+    [SerializeField] private TMP_FontAsset soulSlotFont;
 
     [Header("Ghost (드래그 미리보기)")]
     [SerializeField] private Image ghostSprite; // 🔧 인스펙터 연결 필수 (원본은 null이라 Awake에서 NRE)
@@ -86,21 +88,23 @@ public class InventoryView : MonoBehaviour
     }
 
     // ── 슬롯 세팅 ───────────────────────────────
-    private TMPro.TextMeshProUGUI soulSlotLabel;
+    private TextMeshProUGUI soulSlotLabel;
 
     public void SetSoulSlot(bool bound, bool waiting)
     {
-        if (!bound && soulSlotLabel == null) return;
-        if (soulSlotLabel == null)
+        if (bound && soulSlotLabel == null && soulSlotFont != null)
         {
-            soulSlotLabel = TraitScreen.Text("귀속 표시", contents[0].transform,
-                xButton.GetComponentInChildren<TMPro.TMP_Text>(true)?.font ?? TMPro.TMP_Settings.defaultFontAsset,
-                "", 13, TMPro.TextAlignmentOptions.Bottom);
+            soulSlotLabel = TraitScreen.Text("귀속 표시", contents[0].transform, soulSlotFont,
+                "", 13, TextAlignmentOptions.Bottom);
             TraitScreen.Stretch(soulSlotLabel.rectTransform);
         }
-        soulSlotLabel.gameObject.SetActive(bound);
-        soulSlotLabel.text = waiting ? "부활 대기" : "귀속";
-        contents[0].color = waiting ? new Color(0.72f, 0.52f, 0.96f, 0.6f) : Color.white;
+        if (soulSlotLabel != null)
+        {
+            soulSlotLabel.gameObject.SetActive(bound);
+            soulSlotLabel.text = waiting ? "부활 대기" : "귀속";
+        }
+        if (bound)
+            contents[0].color = waiting ? new Color(0.72f, 0.52f, 0.96f, 0.6f) : Color.white;
     }
 
     public void SetupSlot(int index, bool preserveAspect)

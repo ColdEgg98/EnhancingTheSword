@@ -46,12 +46,15 @@ public sealed class TraitNodeView : MonoBehaviour
         TraitScreen.Stretch(panel, 1.5f, 1.5f, 1.5f, 1.5f);
         background = panel.gameObject.AddComponent<Image>();
         background.raycastTarget = false;
-        var target = gameObject.AddComponent<Image>();
-        target.color = Color.clear;
-        var button = gameObject.AddComponent<Button>();
-        button.targetGraphic = target;
-        button.transition = Selectable.Transition.None;
-        button.onClick.AddListener(() => clicked());
+        if (clicked != null)
+        {
+            var target = gameObject.AddComponent<Image>();
+            target.color = Color.clear;
+            var button = gameObject.AddComponent<Button>();
+            button.targetGraphic = target;
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(() => clicked());
+        }
 
         var iconRect = (RectTransform)panel.Find("Icon");
         Anchor(iconRect, new Vector2(0.5f, 1), new Vector2(0, -34), new Vector2(61, 61));
@@ -84,6 +87,25 @@ public sealed class TraitNodeView : MonoBehaviour
         lockIcon.raycastTarget = false;
         lockIcon.SetIcon("lock");
         lockIcon.color = TraitScreen.Muted;
+    }
+
+    internal TMP_Text BindEffectCard(TMP_FontAsset font, TraitDefinition trait, Color categoryColor)
+    {
+        Bind(font, trait, null);
+        normalBorder = border.color = categoryColor;
+        background.color = Color.Lerp(TraitScreen.Panel, categoryColor, 0.15f);
+        icon.Tint(TraitScreen.Ink);
+        lockIcon.gameObject.SetActive(false);
+        rankLabel.transform.parent.gameObject.SetActive(false);
+
+        var nameArea = (RectTransform)caption.rectTransform.parent;
+        Anchor(nameArea, new Vector2(0.5f, 1), new Vector2(0, -82), new Vector2(126, 34));
+        caption.fontSizeMax = caption.fontSize = 16;
+        caption.fontSizeMin = 13;
+        var summary = TraitScreen.Text("Effect", background.transform, font, "", 15, TextAlignmentOptions.Center);
+        summary.fontSizeMin = 12;
+        TraitScreen.Stretch(summary.rectTransform, 7, 7, 100, 8);
+        return summary;
     }
 
     internal void Show(int rank, int maximum, bool unlocked, bool playUnlock)

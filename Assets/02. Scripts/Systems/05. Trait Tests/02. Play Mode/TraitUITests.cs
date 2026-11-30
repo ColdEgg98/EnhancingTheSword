@@ -2,6 +2,7 @@
 using System.Collections;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using Traits;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
@@ -212,6 +213,86 @@ public class TraitUITests : TraitGameFixture
             canvas.SetActive(false);
             Object.DestroyImmediate(canvas);
             Object.DestroyImmediate(loader);
+        }
+    }
+
+    [UnityTest]
+    public IEnumerator ProbabilityPanelOpensExistingEffectCardAndUpdatesAfterWarmup()
+    {
+        var canvas = new GameObject("Probability test canvas", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
+        canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+        try
+        {
+            Call(Service, "SetCatalog", new TraitCatalog(new[]
+            {
+                new TraitDefinition
+                {
+                    Id = "enh_warmup", Name = "예열", Description = "유지 결과로 예열 발동", Category = "강화", MaxRank = 1,
+                    Effects = new() { new TraitEffect { Kind = TraitEffectKind.Warmup, Amount = 1 } }
+                }
+            }, 100));
+            LoadAndFund();
+            var edit = Edit();
+            Assert.That(edit.TryInvest("enh_warmup", Progress), Is.True);
+            Assert.That(Apply(edit), Is.True);
+            var weapon = System.Activator.CreateInstance(Type("Weapon"));
+            SetProperty(weapon, "Index", 2);
+            SetProperty(weapon, "Probability", 30f);
+            var runtime = (TraitRuntimeState)Field(Field(Game, "currentData"), "traitRuntime");
+            long now = System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            runtime.warmUntil = now + 8000;
+            runtime.warmReadyAt = now + 38000;
+
+            var panel = new GameObject("Probability Box", typeof(RectTransform), typeof(Image));
+            panel.transform.SetParent(canvas.transform, false);
+            ((RectTransform)panel.transform).sizeDelta = new Vector2(512, 106);
+            var legacyLabel = new GameObject("Legacy Probability", typeof(RectTransform), typeof(TextMeshProUGUI))
+                .GetComponent<TextMeshProUGUI>();
+            legacyLabel.transform.SetParent(panel.transform, false);
+            legacyLabel.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(
+                AssetDatabase.GUIDToAssetPath("49e186a941c41234f9f5a0b3fbefcb8b"));
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/06. Prefab/04. Trait UI/TraitNode.prefab");
+            var view = canvas.AddComponent(Type("EnhancementProbabilityView"));
+            Call(view, "Initialize", legacyLabel, prefab.GetComponent(Type("TraitNodeView")));
+            var capture = Type("EnhancementProbability").GetMethod("Capture", BindingFlags.Static | BindingFlags.NonPublic);
+            void Display()
+            {
+                var odds = Call(Game, "GetAttemptOdds", weapon, 0f, now);
+                var snapshot = capture.Invoke(null, new[] { Game, weapon, odds, (object)now, false, null, false });
+                Call(view, "Show", snapshot, snapshot);
+            }
+            Display();
+            yield return null;
+
+            Assert.That(legacyLabel.enabled, Is.False);
+            var success = panel.transform.Find("Enhancement Probability/성공");
+            Assert.That(success.Find("Percentage/Text").GetComponent<TMP_Text>().text, Is.EqualTo("33.3%"));
+            Assert.That(success.Find("Trait Icons/Trait").gameObject.activeSelf, Is.True);
+            panel.GetComponent<Button>().OnPointerClick(new PointerEventData(null) { button = PointerEventData.InputButton.Left });
+            yield return null;
+
+            var overlay = canvas.transform.Find("Enhancement Trait Details");
+            Assert.That(overlay.gameObject.activeSelf, Is.True);
+            var card = overlay.GetComponentInChildren(Type("TraitNodeView"));
+            Assert.That(card, Is.Not.Null);
+            var cardSize = ((RectTransform)card.transform).rect.size;
+            Assert.That(cardSize.x / cardSize.y, Is.EqualTo(0.75).Within(1e-4));
+            var cardText = card.GetComponentsInChildren<TMP_Text>().Select(label => label.text).ToArray();
+            Assert.That(cardText, Does.Contain("예열"));
+            Assert.That(cardText.Any(line => line.Contains("성공 +3.3%p")), Is.True);
+
+            runtime.warmUntil = now;
+            Display();
+            Assert.That(success.Find("Percentage/Text").GetComponent<TMP_Text>().text, Is.EqualTo("30%"));
+            Assert.That(success.Find("Trait Icons/Trait").gameObject.activeSelf, Is.False);
+            Assert.That(card.GetComponentsInChildren<TMP_Text>().Any(label => label.text.Contains("대기")), Is.True);
+            Click(canvas, "Close");
+            Assert.That(overlay.gameObject.activeSelf, Is.False);
+        }
+        finally
+        {
+            canvas.SetActive(false);
+            Object.DestroyImmediate(canvas);
         }
     }
 

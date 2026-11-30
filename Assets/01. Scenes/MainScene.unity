@@ -6618,6 +6618,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   inventoryPanel: {fileID: 367315165}
+  soulSlotFont: {fileID: 11400000, guid: 88a2b555e3112ce4e96e37ea18d37b74, type: 2}
   contents:
   - {fileID: 1040382546}
   - {fileID: 1036606449}
@@ -12496,6 +12497,7 @@ MonoBehaviour:
   soulBindingVfx: {fileID: 6809986353265006840, guid: 519fa75c001343f38166556894877d7a, type: 3}
   weaponNameText: {fileID: 160200895}
   probabilityText: {fileID: 1289700726}
+  probabilityTraitCard: {fileID: 114001, guid: e07db16fb9864f5eaf0ef337649841ca, type: 3}
   InfoText: {fileID: 1970142006}
   TipText: {fileID: 1142615982}
   TesterButton: {fileID: 1761245780}

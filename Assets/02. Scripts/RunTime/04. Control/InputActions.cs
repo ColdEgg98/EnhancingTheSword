@@ -10,6 +10,7 @@ public class InputActions : MonoBehaviour
     private SellWeapon sellWeapon;
     private InventoryPresenter invenPresenter;
     private bool traitScreenOpen;
+    private bool probabilityDetailsOpen;
 
     void Awake()
     {
@@ -44,7 +45,7 @@ public class InputActions : MonoBehaviour
     public void SwitchToForgeMap()
     {
         Actions.MiniGame.Disable(); // 미니게임 조작 비활성화
-        if (!traitScreenOpen)
+        if (!traitScreenOpen && !probabilityDetailsOpen)
             Actions.Forge.Enable();
         Debug.Log("🔨 조작계 전환: Forge");
     }
@@ -52,7 +53,18 @@ public class InputActions : MonoBehaviour
     public void SetTraitScreenOpen(bool open)
     {
         traitScreenOpen = open;
-        if (open)
+        UpdateForgeInput();
+    }
+
+    internal void SetProbabilityDetailsOpen(bool open)
+    {
+        probabilityDetailsOpen = open;
+        UpdateForgeInput();
+    }
+
+    private void UpdateForgeInput()
+    {
+        if (traitScreenOpen || probabilityDetailsOpen)
             Actions.Forge.Disable();
         else if (isActiveAndEnabled && !Actions.MiniGame.enabled)
             Actions.Forge.Enable();

@@ -16,6 +16,7 @@ public class SceneHandler : MonoBehaviour
     private int _flashID;
     [SerializeField] private TextMeshProUGUI weaponNameText; // 무기 이름
     [SerializeField] private TextMeshProUGUI probabilityText; // 강화 확률
+    [SerializeField] private TraitNodeView probabilityTraitCard;
     [SerializeField] private TextMeshProUGUI InfoText; // 무기 강화 & 판매 정보 표기
     [SerializeField] private TextMeshProUGUI TipText; // 좌상단에 튜토리얼
     [SerializeField] private GameObject TesterButton; // 테스트 헬퍼
@@ -24,12 +25,19 @@ public class SceneHandler : MonoBehaviour
     private EnhanceSword enhanceSword;
     private TraitService traitService;
     private bool shownWithProtection;
-    private bool shownWarm;
+    private EnhancementProbabilityView probabilityView;
+    private EnhancementProbability attemptProbability, previewProbability;
+    private Weapon attemptWeapon;
+    private UserData attemptData;
+    private long nextProbabilityBoundary;
+    private bool refreshPending;
 
     private void Awake()
     {
         _flashID = Shader.PropertyToID("_FlashAmount");
         _material = targetImage.material;
+        probabilityView = gameObject.AddComponent<EnhancementProbabilityView>();
+        probabilityView.Initialize(probabilityText, probabilityTraitCard);
         SetSubscribe();
     }
 
@@ -37,7 +45,10 @@ public class SceneHandler : MonoBehaviour
     {
         enhanceSword = FindAnyObjectByType<EnhanceSword>();
         if (enhanceSword != null)
-            enhanceSword.OddsReady += ShowAttemptOdds;
+        {
+            enhanceSword.ProbabilityReady += ShowAttemptOdds;
+            enhanceSword.ProbabilityFinished += FinishAttemptOdds;
+        }
         traitService = GameManager.Instance.traitService;
         traitService.Changed += RefreshWeaponInfo;
         targetImage.gameObject.AddComponent<SoulWeaponView>().Initialize(soulBindingVfx, weaponNameText.font);
@@ -53,7 +64,10 @@ public class SceneHandler : MonoBehaviour
     private void OnDestroy()
     {
         if (enhanceSword != null)
-            enhanceSword.OddsReady -= ShowAttemptOdds;
+        {
+            enhanceSword.ProbabilityReady -= ShowAttemptOdds;
+            enhanceSword.ProbabilityFinished -= FinishAttemptOdds;
+        }
         if (traitService != null)
             traitService.Changed -= RefreshWeaponInfo;
     }
@@ -68,27 +82,28 @@ public class SceneHandler : MonoBehaviour
     private void LateUpdate()
     {
         if (weapon == null) return;
-        bool warm = System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() < GameManager.Instance.currentData?.traitRuntime?.warmUntil;
-        if (shownWithProtection != weapon.IsAntiDestruction || warm != shownWarm)
+        long now = System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        if (refreshPending || shownWithProtection != weapon.IsAntiDestruction || now >= nextProbabilityBoundary)
             UpdateWeaponInfo(weapon);
     }
 
-    private void ShowAttemptOdds(Weapon target, EnhancementOdds odds)
+    private void ShowAttemptOdds(Weapon target, EnhancementProbability probability)
     {
         if (ReferenceEquals(weapon, target))
-            ShowOdds(target, odds, false);
+        {
+            attemptData = GameManager.Instance.currentData;
+            attemptWeapon = target;
+            attemptProbability = probability;
+            probabilityView.Show(probability, previewProbability);
+        }
     }
 
-    private void ShowOdds(Weapon target, EnhancementOdds odds, bool provisional)
+    private void FinishAttemptOdds()
     {
-        string note = odds.IsGuaranteed ? "\n성공 보장" : provisional ? "\n타격 결과에 따라 변동" : "";
-        string destruction = target.IsAntiDestruction ? $"0% (방지 {odds.Destruction:0.##}%)" : $"{odds.Destruction:0.##}%";
-        double downgrade = target.Index == 1 ? 0 : odds.Downgrade;
-        double maintain = odds.Maintain + (target.Index == 1 ? odds.Downgrade : 0);
-        probabilityText.text =
-            $"<color=#90E9A4>강화 성공 <b>{odds.Success:0.##}%</b></color>    " +
-            $"<color=#A9DEFF>유지 <b>{maintain:0.##}%</b></color>\n" +
-            $"<size=75%>하락 {downgrade:0.##}%    파괴 {destruction}{note}</size>";
+        attemptWeapon = null;
+        attemptData = null;
+        attemptProbability = null;
+        refreshPending = true;
     }
 
     private static string GetRarityColor(ERarity rarity) => rarity switch
@@ -134,7 +149,7 @@ public class SceneHandler : MonoBehaviour
 
                 // 무기 정보(강화 비용 등) 갱신
                 this.weapon = weapon;
-                UpdateWeaponInfo(weapon);
+                refreshPending = true;
             })
             .AddTo(this);
 
@@ -181,7 +196,8 @@ public class SceneHandler : MonoBehaviour
         targetImage.gameObject.SetActive(v);
         weaponNameText.gameObject.SetActive(v);
         InfoText.gameObject.SetActive(v);
-        probabilityText.gameObject.SetActive(v);
+        if (!v)
+            probabilityView.ShowUnavailable(null);
     }
 
     public async UniTask LoadSprite()
@@ -192,18 +208,24 @@ public class SceneHandler : MonoBehaviour
 
     public void UpdateWeaponInfo(Weapon weapon)
     {
-        if (weapon == null || GameManager.Instance.selectWeaponIndex.Value < 0)
+        var game = GameManager.Instance;
+        if (weapon == null || !ReferenceEquals(this.weapon, weapon) || game.selectWeaponIndex.Value < 0)
             return;
 
+        refreshPending = false;
+        long now = System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        var runtime = game.currentData.traitRuntime;
+        nextProbabilityBoundary = runtime == null ? long.MaxValue :
+            now < runtime.warmUntil ? runtime.warmUntil :
+            now < runtime.warmReadyAt ? runtime.warmReadyAt : long.MaxValue;
         shownWithProtection = weapon.IsAntiDestruction;
-        shownWarm = System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() < GameManager.Instance.currentData.traitRuntime?.warmUntil;
         // 강화 가격 계산
         long price = GameManager.Instance.GetEnhancingPrice();
         long salePrice = GameManager.Instance.GetSalePrice(weapon);
 
-        if (weapon.Index == 20)
+        if (weapon.Index >= 20)
         {
-            probabilityText.text = "마지막 단계에 도달했습니다.";
+            probabilityView.ShowUnavailable("마지막 단계에 도달했습니다.");
             InfoText.text = $"무기 강화 금액\n\t-\n" +
                             $"필요 아이템\n\t-\n" +
                             $"무기 판매 가격\n\t{StrUtiity.ToWonFormat(salePrice)}";
@@ -211,16 +233,25 @@ public class SceneHandler : MonoBehaviour
         }
         else if (weapon.Index >= GameManager.Instance.currentData.shopData.anvilLevel * 4)
         {
-            probabilityText.text = "모루 레벨이 부족합니다! 상점에서 모루를 강화하세요.";
+            probabilityView.ShowUnavailable("모루 레벨이 부족합니다! 상점에서 모루를 강화하세요.");
             InfoText.text = $"무기 강화 금액\n\t-\n" +
                             $"필요 아이템\n\t-\n" +
                             $"무기 판매 가격\n\t{StrUtiity.ToWonFormat(salePrice)}";
             return;
         }
+        else if (game.currentData.soulWeapon?.waiting == true && game.selectWeaponIndex.Value == 0)
+        {
+            probabilityView.ShowUnavailable("영혼 무기가 부활을 기다리고 있습니다.");
+            InfoText.text = "무기 강화 금액\n\t-\n필요 아이템\n\t-\n무기 판매 가격\n\t-";
+            return;
+        }
 
         string colorCode = (isFocus) ? "<color=#FF0000>" : "<color=#FFD700>";
-        var preview = GameManager.Instance.GetEnhancementOdds(weapon, EnhanceSword.BonusWithoutMiniGame);
-        ShowOdds(weapon, preview, !preview.IsGuaranteed && enhanceSword != null && enhanceSword.CanTriggerMiniGame);
+        var preview = game.GetAttemptOdds(weapon, EnhanceSword.BonusWithoutMiniGame, now);
+        previewProbability = EnhancementProbability.Capture(game, weapon, preview, now);
+        var currentAttempt = ReferenceEquals(attemptWeapon, weapon) && ReferenceEquals(attemptData, game.currentData)
+            ? attemptProbability : null;
+        probabilityView.Show(currentAttempt ?? previewProbability, previewProbability);
 
         string tempFormat = $"무기 강화 금액\n\t{StrUtiity.ToWonFormat(price, colorCode)}\n" +
                             $"필요 아이템\n\t{ListToString(weapon.NeedItems)}\n" +

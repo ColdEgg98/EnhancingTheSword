@@ -15,7 +15,7 @@ public sealed class SoulWeaponView : MonoBehaviour, IPointerDownHandler, IPointe
     private TMP_FontAsset font;
     private RectTransform ring;
     private Image[] segments;
-    private TextMeshProUGUI amount, status;
+    private TextMeshProUGUI amount;
     private RawImage aura;
     private RectTransform absorb;
     private float absorbTime;
@@ -55,11 +55,6 @@ public sealed class SoulWeaponView : MonoBehaviour, IPointerDownHandler, IPointe
         aura.material = fx.GlowMaterial;
         aura.texture = fx.GlowMaterial.mainTexture;
         aura.color = new Color(1f, 1f, 1f, 0.45f);
-        status = TraitScreen.Text("특성 상태", transform.parent, font, "", 18, TextAlignmentOptions.Center);
-        var statusRect = status.rectTransform;
-        statusRect.anchorMin = statusRect.anchorMax = new Vector2(0.5f, 0.88f);
-        statusRect.sizeDelta = new Vector2(490, 64);
-        status.gameObject.AddComponent<TraitStatusView>().Initialize(status);
         amount = TraitScreen.Text("부활 진행", ring, font, "", 20, TextAlignmentOptions.Center);
         var rect = amount.rectTransform;
         rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.16f);
@@ -71,7 +66,6 @@ public sealed class SoulWeaponView : MonoBehaviour, IPointerDownHandler, IPointe
     private void OnDestroy()
     {
         if (service != null) service.Changed -= Refresh;
-        if (status != null) Destroy(status.gameObject);
         if (modal != null) CloseModal();
     }
 

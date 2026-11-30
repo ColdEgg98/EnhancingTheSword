@@ -22,11 +22,16 @@ namespace Traits
         public double Sum(TraitEffectKind kind) => amounts == null ? 0 : amounts[(int)kind];
 
         public static TraitEffects Calculate(TraitCatalog catalog, TraitProgress progress)
+            => Calculate(catalog, progress, null);
+
+        public static TraitEffects Calculate(TraitCatalog catalog, TraitProgress progress, string excludedId)
         {
             var amounts = new double[Enum.GetValues(typeof(TraitEffectKind)).Length];
             int? rarity = null;
             foreach (var investment in progress.Ranks)
             {
+                if (investment.Key == excludedId)
+                    continue;
                 if (!catalog.TryGet(investment.Key, out var trait))
                     throw new ArgumentException($"특성 정의가 없습니다: {investment.Key}");
                 foreach (var effect in trait.Effects)

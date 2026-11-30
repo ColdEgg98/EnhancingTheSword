@@ -131,12 +131,17 @@ public class GameManager : Singleton<GameManager>
         GetAttemptOdds(weapon, miniGameBonus, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
 
     public EnhancementOdds GetAttemptOdds(Weapon weapon, float miniGameBonus, long now) =>
+        GetOddsWithEffects(weapon, miniGameBonus, now, traitService.Effects);
+
+    internal EnhancementOdds GetOddsWithEffects(Weapon weapon, float miniGameBonus, long now, TraitEffects effects,
+        bool excludeFocus = false, bool excludeFlow = false, bool excludeAwakening = false, bool excludeEcho = false) =>
         EnhancementOdds.Calculate(weapon, currentData.pendingEnhancement?.chanceBonus ?? currentData.chanceBonus,
-            currentData.pendingEnhancement?.focus ?? FocusEnabled, miniGameBonus, traitService.Effects,
-            (now < currentData.traitRuntime?.warmUntil ? 3.3 * traitService.RankFor(TraitEffectKind.Warmup) : 0)
-            + (weapon.InstanceId != null && currentData.traitRuntime?.targetId == weapon.InstanceId ? 3 * currentData.traitRuntime.flow : 0),
-            currentData.traitRuntime?.awakened == true && currentData.traitRuntime.targetId == weapon.InstanceId,
-            currentData.soulWeapon?.IsBound(weapon.InstanceId) == true, currentData.traitRuntime?.echoes > 0);
+            !excludeFocus && (currentData.pendingEnhancement?.focus ?? FocusEnabled), miniGameBonus, effects,
+            (now < currentData.traitRuntime?.warmUntil ? 3.3 * (int)effects.Sum(TraitEffectKind.Warmup) : 0)
+            + (!excludeFlow && weapon.InstanceId != null && currentData.traitRuntime?.targetId == weapon.InstanceId
+                ? 3 * currentData.traitRuntime.flow : 0),
+            !excludeAwakening && currentData.traitRuntime?.awakened == true && currentData.traitRuntime.targetId == weapon.InstanceId,
+            currentData.soulWeapon?.IsBound(weapon.InstanceId) == true, !excludeEcho && currentData.traitRuntime?.echoes > 0);
 
     public List<IViewable> GetViewableMyWeapons()
     {
