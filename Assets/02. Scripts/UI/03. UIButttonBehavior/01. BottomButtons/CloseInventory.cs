@@ -7,12 +7,13 @@ public class CloseInventory : MonoBehaviour
 
     private void Awake()
     {
-        presenter = FindAnyObjectByType<InventoryPresenter>();
+        if (presenter == null)
+            presenter = FindAnyObjectByType<InventoryPresenter>(FindObjectsInactive.Include);
 
         GetComponent<Button>().onClick.AddListener(() =>
         {
             Debug.Log("버튼 클릭 감지됨.");
-            if (presenter.gameObject.activeSelf)
+            if (presenter != null && presenter.gameObject.activeSelf)
                 presenter.CloseInventory();
         });
     }

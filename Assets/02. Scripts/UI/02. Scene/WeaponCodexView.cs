@@ -11,9 +11,9 @@ internal sealed class WeaponCodexView
 {
     private readonly WeaponCodexService service;
     private readonly TMP_FontAsset font;
-    private readonly RectTransform host, viewport, content, layer;
+    private readonly RectTransform host, viewport, content;
     private readonly ScrollRect scroll;
-    private readonly GridLayoutGroup grid;
+    private readonly WeaponCodexSkin skin;
     private readonly Action<int> openDetail;
     private readonly TextMeshProUGUI collection, rewardText, claimPoints, claimLabel, notice, empty, rarityLabel, sortLabel;
     private readonly GameObject segments;
@@ -22,48 +22,54 @@ internal sealed class WeaponCodexView
     private readonly LayoutElement claimHeight;
     private readonly CanvasGroup claimGroup;
     private readonly Button claim;
-    private readonly List<Card> cards = new();
-    private RectTransform menu;
+    private readonly Dictionary<CodexRarity, Section> sections = new();
+    private readonly WeaponCodexDropdown dropdown;
     private Tween rewardTween, glow;
     private CodexDiscoveryFilter discovery;
     private CodexRarity? rarity;
     private CodexSort sort;
-    private bool expanded, requesting;
+    private bool expanded, requesting, hiddenVisible;
     private int visit;
     private string rewardNotice = "";
 
-    internal bool IsMenuOpen => menu != null;
+    internal bool IsMenuOpen => dropdown.IsOpen;
 
-    internal WeaponCodexView(WeaponCodexService service, RectTransform host, RectTransform layer, TMP_FontAsset font, Action<int> openDetail)
+    internal WeaponCodexView(WeaponCodexService service, RectTransform host, RectTransform layer, TMP_FontAsset font, WeaponCodexSkin skin, Action<int> openDetail)
     {
         this.service = service;
         this.host = host;
-        this.layer = layer;
+        this.skin = skin;
         this.font = font;
         this.openDetail = openDetail;
         WeaponCodexLayout.Column(host, spacing: 4);
 
-        var count = WeaponCodexLayout.Row("Collection", host, 25, 12);
-        WeaponCodexLayout.Label("Heading", count, font, "수집 현황", 14).fontStyle = FontStyles.Bold;
-        collection = WeaponCodexLayout.Label("Count", count, font, "", 14, TextAlignmentOptions.Right);
+        var count = WeaponCodexLayout.Row("Collection", host, 31, 14, 7);
+        AddStatHeading(count, "수집 현황", skin.book);
+        collection = WeaponCodexLayout.Label("Count", count, font, "", 15, TextAlignmentOptions.Right);
+        collection.fontStyle = FontStyles.Bold;
 
         var rewardMargin = TraitScreen.Box("Rewards Inset", host).gameObject.AddComponent<HorizontalLayoutGroup>();
         rewardMargin.padding = new RectOffset(10, 10, 0, 0);
         rewardMargin.childControlWidth = rewardMargin.childControlHeight = true;
         rewardMargin.childForceExpandWidth = true;
         rewardMargin.childForceExpandHeight = false;
-        var box = WeaponCodexLayout.Surface("Collection Rewards", rewardMargin.transform, WeaponCodexLayout.Panel).rectTransform;
-        WeaponCodexLayout.Column(box, 8, 2);
-        var heading = WeaponCodexLayout.Row("Reward Progress", box, 20);
-        WeaponCodexLayout.Label("Heading", heading, font, "수집 보상", 14).fontStyle = FontStyles.Bold;
-        rewardText = WeaponCodexLayout.Label("Progress", heading, font, "", 13, TextAlignmentOptions.Right);
+        var box = TraitScreen.Box("Collection Rewards", rewardMargin.transform);
+        var rewardPaper = WeaponCodexLayout.Surface("Reward Parchment", box, Color.white);
+        rewardPaper.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+        TraitScreen.Stretch(rewardPaper.rectTransform);
+        WeaponCodexSkin.Apply(rewardPaper, skin.parchment, 4);
+        WeaponCodexLayout.Column(box, spacing: 2).padding = new RectOffset(10, 10, 3, 7);
+        var heading = WeaponCodexLayout.Row("Reward Progress", box, 29, spacing: 7);
+        AddStatHeading(heading, "수집 보상", skin.chest);
+        rewardText = WeaponCodexLayout.Label("Progress", heading, font, "", 14, TextAlignmentOptions.Right);
+        rewardText.fontStyle = FontStyles.Bold;
         var segmentRow = WeaponCodexLayout.Row("Ten Segments", box, 10, spacing: 3);
         segments = segmentRow.gameObject;
         for (int i = 0; i < fills.Length; i++)
         {
             var track = WeaponCodexLayout.Surface("Segment", segmentRow, WeaponCodexLayout.Border);
             fills[i] = WeaponCodexLayout.Surface("Fill", track.transform, WeaponCodexLayout.Accent);
-            TraitScreen.Stretch(fills[i].rectTransform);
+            TraitScreen.Stretch(fills[i].rectTransform, 1, 1, 1, 1);
         }
 
         var reveal = TraitScreen.Box("Claim Area", box);
@@ -81,11 +87,11 @@ internal sealed class WeaponCodexView
         WeaponCodexLayout.Size(ready, 21);
         claimPoints = WeaponCodexLayout.Label("Points", labels, font, "", 12);
         WeaponCodexLayout.Size(claimPoints, 19);
-        claim = WeaponCodexLayout.Button("수령", claimRow, font, () => Claim().Forget(), out claimLabel);
-        claim.image.color = Color.Lerp(WeaponCodexLayout.Panel, WeaponCodexLayout.Accent, 0.35f);
+        claim = skin.Button("수령", claimRow, font, () => Claim().Forget(), out claimLabel);
+        skin.Style(claim, true);
         WeaponCodexLayout.Size(claim, 44, 65);
         notice = WeaponCodexLayout.Label("Reward Notice", box, font, "", 12);
-        notice.color = WeaponCodexLayout.Accent;
+        notice.color = WeaponCodexLayout.Ink;
         WeaponCodexLayout.Size(notice, 31);
         notice.gameObject.SetActive(false);
 
@@ -94,27 +100,53 @@ internal sealed class WeaponCodexView
         for (int i = 0; i < discoveryButtons.Length; i++)
         {
             var value = (CodexDiscoveryFilter)i;
-            discoveryButtons[i] = WeaponCodexLayout.Button(discoveryLabels[i], states, font, () =>
+            discoveryButtons[i] = skin.Button(discoveryLabels[i], states, font, () =>
             {
+                if (discovery == value) return;
                 discovery = value;
                 FilterChanged();
             }, out _);
         }
 
         var filters = WeaponCodexLayout.Row("Rarity and Sort", host, 44, 10);
-        WeaponCodexLayout.Button("모든 희귀도", filters, font, OpenRarityMenu, out rarityLabel);
-        WeaponCodexLayout.Button("번호 ↑", filters, font, OpenSortMenu, out sortLabel);
+        var rarityButton = skin.Button("모든 희귀도", filters, font, () => ToggleMenu(0), out rarityLabel);
+        var sortButton = skin.Button("번호 ↑", filters, font, () => ToggleMenu(1), out sortLabel);
+        dropdown = new WeaponCodexDropdown(layer, skin, font, new[] { rarityButton, sortButton },
+            new[] { AddChevron(rarityButton, rarityLabel), AddChevron(sortButton, sortLabel) }, ToggleMenu);
+
         scroll = WeaponCodexLayout.Scroll("Weapon Scroll", host, out viewport, out content);
         WeaponCodexLayout.Size(scroll, 1, flexibleHeight: true);
-        grid = content.gameObject.AddComponent<GridLayoutGroup>();
-        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-        grid.constraintCount = 4;
-        grid.padding = new RectOffset(10, 10, 3, 8);
-        grid.spacing = new Vector2(6, 6);
-        empty = WeaponCodexLayout.Label("Empty", viewport, font, "조건에 해당하는 무기가 없습니다.", 13, TextAlignmentOptions.Center);
+        WeaponCodexLayout.Column(content, spacing: 12).padding = new RectOffset(10, 10, 4, 14);
+        empty = WeaponCodexLayout.Label("Empty", viewport, font, "해당 조건의 무기가 없습니다.", 15, TextAlignmentOptions.Center);
         TraitScreen.Stretch(empty.rectTransform, 8, 8);
         SetRevealHeight(0);
     }
+
+    private void AddStatHeading(Transform row, string text, Sprite sprite)
+    {
+        row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+        var iconSlot = TraitScreen.Box("Icon Slot", row);
+        WeaponCodexLayout.Size(iconSlot, 26, 26);
+        var icon = WeaponCodexSkin.Icon(text + " Icon", iconSlot, sprite).rectTransform;
+        icon.sizeDelta = new Vector2(26, 26);
+        var heading = WeaponCodexLayout.Label("Heading", row, font, text, 15);
+        heading.fontStyle = FontStyles.Bold;
+        WeaponCodexLayout.Size(heading, 26).flexibleWidth = 1;
+    }
+
+    private Image AddChevron(Button button, TextMeshProUGUI label)
+    {
+        label.alignment = TextAlignmentOptions.Left;
+        TraitScreen.Stretch(label.rectTransform, 14, 34, 1, 1);
+        var image = WeaponCodexSkin.Icon("Chevron", button.transform, skin.down);
+        var rect = image.rectTransform;
+        rect.anchorMin = rect.anchorMax = new Vector2(1, 0.5f);
+        rect.sizeDelta = new Vector2(15, 15);
+        rect.anchoredPosition = new Vector2(-19, 0);
+        return image;
+    }
+
+    internal void SetSafeArea(RectTransform frame) => dropdown.SetSafeArea(frame);
 
     internal void ResetFilters()
     {
@@ -140,8 +172,8 @@ internal sealed class WeaponCodexView
     {
         if (!host.gameObject.activeInHierarchy) return;
         Canvas.ForceUpdateCanvases();
-        float width = Mathf.Max(1, (viewport.rect.width - grid.padding.horizontal - grid.spacing.x * 3) / 4);
-        grid.cellSize = new Vector2(width, width * 1.25f);
+        float width = Mathf.Max(1, (viewport.rect.width - 20 - Section.Spacing * 3) / 4);
+        foreach (var section in sections.Values) section.Layout(width);
     }
 
     internal void SetTabVisible(bool visible)
@@ -152,6 +184,7 @@ internal sealed class WeaponCodexView
             Layout();
             return;
         }
+        CloseMenu();
         rewardTween?.Kill();
         SetRevealHeight(expanded ? 56 : 0);
         CompleteRewardAnimation();
@@ -164,21 +197,32 @@ internal sealed class WeaponCodexView
         var visible = service.PublicEntries;
         int found = visible.Count(entry => service.RecordFor(entry.Id) != null);
         collection.text = $"{found} / {visible.Count}";
-        if (rarity == CodexRarity.Hidden && !visible.Any(entry => entry.Hidden)) rarity = null;
-        var selected = Color.Lerp(WeaponCodexLayout.Panel, WeaponCodexLayout.Accent, 0.28f);
+        bool showHidden = visible.Any(entry => entry.Hidden);
+        if (showHidden != hiddenVisible) CloseMenu();
+        hiddenVisible = showHidden;
+        if (rarity == CodexRarity.Hidden && !hiddenVisible) rarity = null;
         for (int i = 0; i < discoveryButtons.Length; i++)
-            discoveryButtons[i].image.color = i == (int)discovery ? selected : WeaponCodexLayout.Panel;
-        rarityLabel.text = (rarity.HasValue ? WeaponCodexLayout.RarityNames[(int)rarity.Value] : "모든 희귀도") + "  ›";
-        sortLabel.text = SortLabels[(int)sort] + "  ›";
+            skin.Style(discoveryButtons[i], i == (int)discovery);
+        rarityLabel.text = rarity.HasValue ? WeaponCodexLayout.RarityNames[(int)rarity.Value] : "모든 희귀도";
+        sortLabel.text = SortLabels[(int)sort];
+
         var entries = WeaponCodexProgress.Filter(visible, service.Data, discovery, rarity, sort);
         empty.gameObject.SetActive(entries.Count == 0);
-        for (int i = 0; i < entries.Count; i++)
+        var groups = entries.GroupBy(entry => entry.Rarity);
+        var ordered = sort == CodexSort.NumberDescending || sort == CodexSort.RarityDescending
+            ? groups.OrderByDescending(group => group.Key) : groups.OrderBy(group => group.Key);
+        foreach (var section in sections.Values) section.MarkUnused();
+        foreach (var group in ordered)
         {
-            if (i == cards.Count) cards.Add(new Card(content, font, openDetail));
-            var entry = entries[i];
-            cards[i].Bind(entry, service.RecordFor(entry.Id) != null, service.IsNew(entry.Id));
+            if (!sections.TryGetValue(group.Key, out var section))
+            {
+                section = new Section(content, group.Key, skin, font, openDetail);
+                sections.Add(group.Key, section);
+                section.Layout(Mathf.Max(1, (viewport.rect.width - 20 - Section.Spacing * 3) / 4));
+            }
+            section.Bind(group, service);
         }
-        for (int i = entries.Count; i < cards.Count; i++) cards[i].Hide();
+        foreach (var section in sections.Values) section.HideIfUnused();
         if (!requesting) RenderRewards();
     }
 
@@ -192,8 +236,10 @@ internal sealed class WeaponCodexView
         float ratio = reward.Gap == 0 ? (config?.Milestones.Count > 0 ? 1 : 0) : (float)reward.Progress / reward.Gap;
         for (int i = 0; i < fills.Length; i++)
         {
-            fills[i].rectTransform.anchorMax = new Vector2(Mathf.Clamp01(ratio * fills.Length - i), 1);
-            fills[i].color = ready ? WeaponCodexLayout.Accent : WeaponCodexLayout.RarityColors[2];
+            float fraction = Mathf.Clamp01(ratio * fills.Length - i);
+            fills[i].rectTransform.anchorMax = new Vector2(fraction, 1);
+            fills[i].enabled = fraction > 0;
+            fills[i].color = ready ? WeaponCodexLayout.Accent : new Color32(85, 151, 196, 255);
         }
         if (ready && glow == null && host.gameObject.activeInHierarchy)
         {
@@ -240,6 +286,7 @@ internal sealed class WeaponCodexView
 
     private void SetRevealHeight(float height)
     {
+        if (!Mathf.Approximately(claimHeight.preferredHeight, height)) CloseMenu();
         claimHeight.preferredHeight = claimHeight.minHeight = height;
         claimGroup.alpha = height / 56f;
         if (height == 0) claimGroup.blocksRaycasts = false;
@@ -301,7 +348,8 @@ internal sealed class WeaponCodexView
         rewardTween?.Kill();
         rewardTween = null;
         StopGlow();
-        foreach (var card in cards) card.Hide();
+        CloseMenu();
+        foreach (var section in sections.Values) section.Hide();
     }
 
     private void StopGlow()
@@ -312,57 +360,105 @@ internal sealed class WeaponCodexView
 
     private static readonly string[] SortLabels = { "번호 ↑", "번호 ↓", "희귀도 ↑", "희귀도 ↓" };
 
-    private void OpenSortMenu() => OpenMenu("정렬", SortLabels.Select((label, index) =>
-        (label, (Action)(() => sort = (CodexSort)index))));
+    private static readonly string[] SortOptions = { "번호 오름차순", "번호 내림차순", "희귀도 오름차순", "희귀도 내림차순" };
 
-    private void OpenRarityMenu()
+    private void ToggleMenu(int index)
     {
-        int count = service.PublicEntries.Any(entry => entry.Hidden) ? 8 : 7;
-        var options = new List<(string, Action)> { ("모든 희귀도", () => rarity = null) };
-        options.AddRange(WeaponCodexLayout.RarityNames.Take(count).Select((label, index) =>
-            (label, (Action)(() => rarity = (CodexRarity)index))));
-        OpenMenu("희귀도", options);
-    }
-
-    private void OpenMenu(string title, IEnumerable<(string Label, Action Select)> options)
-    {
-        if (IsMenuOpen) return;
-        menu = TraitScreen.Box("Filter Picker", layer);
-        TraitScreen.Stretch(menu);
-        var backdrop = WeaponCodexLayout.Surface("Filter Backdrop", menu, new Color(0, 0, 0, 0.65f), true);
-        TraitScreen.Stretch(backdrop.rectTransform);
-        backdrop.gameObject.AddComponent<Button>().onClick.AddListener(CloseMenu);
-        var panel = WeaponCodexLayout.Surface("Options", menu, WeaponCodexLayout.Background, true).rectTransform;
-        panel.anchorMin = new Vector2(0.17f, 0.2f);
-        panel.anchorMax = new Vector2(0.83f, 0.8f);
-        panel.offsetMin = panel.offsetMax = Vector2.zero;
-        var menuLayout = WeaponCodexLayout.Column(panel, 10, 6);
-        menuLayout.childForceExpandHeight = true;
-        var caption = WeaponCodexLayout.Label("Title", panel, font, title, 24, TextAlignmentOptions.Center);
-        WeaponCodexLayout.Size(caption, 24);
-        var choices = options.ToArray();
-        for (int i = 0; i < choices.Length; i += 2)
+        scroll.StopMovement();
+        if (index == 1)
         {
-            var row = WeaponCodexLayout.Row("Options Row", panel, 30);
-            foreach (var choice in choices.Skip(i).Take(2))
+            dropdown.Open(index, SortOptions.Select(label => (label, (Sprite)null)).ToArray(), (int)sort, choice =>
             {
-                WeaponCodexLayout.Button(choice.Label, row, font, () =>
-                {
-                    choice.Select();
-                    CloseMenu();
-                    FilterChanged();
-                }, out var label);
-                label.fontSize = 21;
-            }
+                sort = (CodexSort)choice;
+                FilterChanged();
+            });
+            return;
         }
+
+        int count = hiddenVisible ? skin.gems.Length : skin.gems.Length - 1;
+        var options = new List<(string, Sprite)> { ("전체", null) };
+        for (int i = 0; i < count; i++)
+            options.Add((WeaponCodexLayout.RarityNames[i], skin.gems[i]));
+        dropdown.Open(index, options, rarity.HasValue ? (int)rarity.Value + 1 : 0, choice =>
+        {
+            rarity = choice == 0 ? null : (CodexRarity)(choice - 1);
+            FilterChanged();
+        });
     }
 
-    internal void CloseMenu()
+    internal void CloseMenu() => dropdown.Close();
+
+    private sealed class Section
     {
-        if (menu == null) return;
-        menu.gameObject.SetActive(false);
-        UnityEngine.Object.Destroy(menu.gameObject);
-        menu = null;
+        internal const float Spacing = 6;
+        private readonly RectTransform root;
+        private readonly GridLayoutGroup grid;
+        private readonly List<Card> cards = new();
+        private readonly TMP_FontAsset font;
+        private readonly Action<int> open;
+        private bool used;
+
+        internal Section(RectTransform parent, CodexRarity rarity, WeaponCodexSkin skin, TMP_FontAsset font, Action<int> open)
+        {
+            this.font = font;
+            this.open = open;
+            int index = (int)rarity;
+            string name = WeaponCodexLayout.RarityNames[index];
+            var tint = WeaponCodexLayout.RarityColors[index];
+            root = TraitScreen.Box(name + " Section", parent);
+            WeaponCodexLayout.Column(root, spacing: 4);
+            var header = WeaponCodexLayout.Row("Rarity Header", root, 25, spacing: 5);
+            header.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
+            AddDivider(header, skin.divider);
+            WeaponCodexLayout.Size(WeaponCodexSkin.Icon("Rarity Gem", header, skin.gems[index]), 19, 19);
+            var title = WeaponCodexLayout.Label("Rarity", header, font, name, 16, TextAlignmentOptions.Center);
+            title.fontStyle = FontStyles.Bold;
+            title.enableAutoSizing = false;
+            title.color = Color.Lerp(tint, WeaponCodexLayout.Ink, 0.63f);
+            float titleWidth = title.GetPreferredValues(name).x + 8;
+            WeaponCodexLayout.Size(title, 25, titleWidth).minWidth = titleWidth;
+            AddDivider(header, skin.divider);
+            grid = TraitScreen.Box("Weapon Grid", root).gameObject.AddComponent<GridLayoutGroup>();
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = 4;
+            grid.spacing = new Vector2(Spacing, Spacing);
+        }
+
+        private static void AddDivider(Transform parent, Sprite sprite)
+        {
+            var line = WeaponCodexSkin.Icon("Ornate Divider", parent, sprite);
+            line.preserveAspect = false;
+            WeaponCodexLayout.Size(line, 6, 0).flexibleWidth = 1;
+        }
+
+        internal void Layout(float width) => grid.cellSize = new Vector2(width, width * 1.25f);
+
+        internal void MarkUnused() => used = false;
+
+        internal void Bind(IEnumerable<WeaponCodexCatalog.Entry> entries, WeaponCodexService service)
+        {
+            used = true;
+            root.gameObject.SetActive(true);
+            root.SetAsLastSibling();
+            int i = 0;
+            foreach (var entry in entries)
+            {
+                if (i == cards.Count) cards.Add(new Card((RectTransform)grid.transform, font, open));
+                cards[i++].Bind(entry, service.RecordFor(entry.Id) != null, service.IsNew(entry.Id));
+            }
+            for (; i < cards.Count; i++) cards[i].Hide();
+        }
+
+        internal void HideIfUnused()
+        {
+            if (!used) Hide();
+        }
+
+        internal void Hide()
+        {
+            foreach (var card in cards) card.Hide();
+            root.gameObject.SetActive(false);
+        }
     }
 
     private sealed class Card
@@ -382,7 +478,7 @@ internal sealed class WeaponCodexView
             root.gameObject.name = "Weapon Card";
             inner = WeaponCodexLayout.Surface("Card Surface", root, WeaponCodexLayout.Panel);
             TraitScreen.Stretch(inner.rectTransform, 1, 1, 1, 1);
-            var art = WeaponCodexLayout.Surface("Square Art", inner.transform, new Color(0, 0, 0, 0.18f));
+            var art = WeaponCodexLayout.Surface("Square Art", inner.transform, new Color32(122, 88, 53, 32));
             art.rectTransform.anchorMin = new Vector2(0, 1);
             art.rectTransform.anchorMax = Vector2.one;
             art.rectTransform.pivot = new Vector2(0.5f, 1);
@@ -393,20 +489,28 @@ internal sealed class WeaponCodexView
             aspect.aspectRatio = 1;
             image = WeaponCodexLayout.Surface("Weapon Image", art.transform, Color.clear);
             TraitScreen.Stretch(image.rectTransform, 3, 3, 3, 3);
+            var labelPlate = WeaponCodexLayout.Surface("Name Plate", root, new Color32(239, 216, 171, 255));
+            labelPlate.rectTransform.anchorMin = Vector2.zero;
+            labelPlate.rectTransform.anchorMax = new Vector2(1, 0.21f);
+            labelPlate.rectTransform.offsetMin = new Vector2(2, 2);
+            labelPlate.rectTransform.offsetMax = new Vector2(-2, -1);
             title.transform.SetAsLastSibling();
             title.rectTransform.anchorMin = Vector2.zero;
             title.rectTransform.anchorMax = new Vector2(1, 0.2f);
             title.rectTransform.offsetMin = new Vector2(3, 0);
             title.rectTransform.offsetMax = new Vector2(-3, 0);
+            title.enableAutoSizing = false;
             title.fontSize = 11;
-            var badgeLabel = WeaponCodexLayout.Label("NEW", root, font, "NEW", 9, TextAlignmentOptions.Center);
-            var badgeRect = badgeLabel.rectTransform;
+            var badgePlate = WeaponCodexLayout.Surface("New Badge", root, new Color32(100, 60, 26, 255));
+            var badgeRect = badgePlate.rectTransform;
+            var badgeLabel = WeaponCodexLayout.Label("NEW", badgeRect, font, "NEW", 9, TextAlignmentOptions.Center);
+            TraitScreen.Stretch(badgeLabel.rectTransform);
             badgeRect.anchorMin = badgeRect.anchorMax = badgeRect.pivot = Vector2.one;
             badgeRect.anchoredPosition = new Vector2(-3, -2);
             badgeRect.sizeDelta = new Vector2(25, 13);
             badgeLabel.color = WeaponCodexLayout.Accent;
             badgeLabel.fontStyle = FontStyles.Bold;
-            badge = badgeLabel.gameObject;
+            badge = badgePlate.gameObject;
         }
 
         internal void Bind(WeaponCodexCatalog.Entry entry, bool found, bool isNew)
@@ -419,10 +523,10 @@ internal sealed class WeaponCodexView
             badge.SetActive(found && isNew);
             if (same) return;
             var tint = WeaponCodexLayout.RarityColors[(int)entry.Rarity];
-            button.image.color = tint;
-            inner.color = Color.Lerp(WeaponCodexLayout.Panel, tint, 0.13f);
+            button.image.color = Color.Lerp(tint, WeaponCodexLayout.Ink, 0.33f);
+            inner.color = Color.Lerp(WeaponCodexLayout.Panel, tint, 0.14f);
             title.text = found ? entry.Weapon.WeaponName : "???";
-            WeaponCodexLayout.LoadArt(image, entry.Weapon, !found, preserveAspect: false);
+            WeaponCodexLayout.LoadArt(image, entry.Weapon, !found);
         }
 
         internal void Hide()

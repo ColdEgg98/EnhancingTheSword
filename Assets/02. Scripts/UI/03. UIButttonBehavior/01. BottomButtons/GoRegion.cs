@@ -9,6 +9,8 @@ public class GoRegion : MonoBehaviour
     private NowRegion currentCanva;
     private Button btn;
 
+    internal Canvas Destination => targetCanva;
+
     void Awake()
     {
         currentCanva = GetComponentInParent<NowRegion>();
@@ -41,9 +43,11 @@ public class GoRegion : MonoBehaviour
 
     private void MoveRegion()
     {
+        if (currentCanva.nowCanvas == targetCanva) return;
+
         targetCanva.gameObject.SetActive(true);
         currentCanva.nowCanvas.gameObject.SetActive(false);
 
-        currentCanva.nowCanvas = targetCanva;
+        currentCanva.RegionOpened(targetCanva);
     }
 }

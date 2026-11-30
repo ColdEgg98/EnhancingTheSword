@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 224001}
+  - component: {fileID: 114001}
   m_Layer: 5
   m_Name: CodexScreen
   m_TagString: Untagged
@@ -71,3 +72,38 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 390, y: 844}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &114001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a18e0631723d4981b1e98677408580dc, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  parchment: {fileID: 3617629418573053474, guid: 13308b254d17765409c9bd471e3439ac, type: 3}
+  book: {fileID: -4509396471751612439, guid: 722189dc974b70d43afcd8a127f90afc, type: 3}
+  chest: {fileID: 5958151165714590586, guid: 4a668be0c32093c4ca51b097b545693c, type: 3}
+  idle: {fileID: -5185067003534320459, guid: 296eda4cd9b8e1e45a9fad7935ec4b4d, type: 3}
+  pressed: {fileID: -2176889204248733782, guid: f8ad439f97ddb3e40bc2e19a3064baf4, type: 3}
+  active: {fileID: 6550165753883748772, guid: 836251e00a968f444ad7e0c7707489ed, type: 3}
+  selected: {fileID: 2228060480021009783, guid: 4febee6d4381af54d871e7e105be5bf0, type: 3}
+  divider: {fileID: 7655886648153198843, guid: 20680e1bb1c8e8d45ae789f4c5812d59, type: 3}
+  separator: {fileID: -5578408095784114474, guid: 04e5247296205724db1a4b6e9b5ce9b4, type: 3}
+  pointer: {fileID: 4993848345833530218, guid: 006309ad51f489043bec13d241a5fa4f, type: 3}
+  down: {fileID: -8751943921496156407, guid: 9bd9b62f3b35d0944a16c2f0c8b464b5, type: 3}
+  up: {fileID: -4676468086415004611, guid: b304bc106248d234595f95f5e6f92f66, type: 3}
+  check: {fileID: -669739183265799905, guid: bf541f2b07875ce40afb6d3945d3931a, type: 3}
+  gems:
+  - {fileID: 6731360882347633094, guid: e949492de62e40f44b5a98b161ec78f3, type: 3}
+  - {fileID: 186951509186488409, guid: e82a3f87bc47f8d46bb221bc9415bb8c, type: 3}
+  - {fileID: 6014940224280490181, guid: cb7e44aeee979924fb1d85e8c6cb30d2, type: 3}
+  - {fileID: 2972597650478084542, guid: ac0784352e13a18429ee919cd9e0e92c, type: 3}
+  - {fileID: 4063032410823998377, guid: 790f04d81684d8e47b67684dced0a104, type: 3}
+  - {fileID: -8109940073997365411, guid: 31dee86f2bf388844b5f20f7ce0914e7, type: 3}
+  - {fileID: -2196762937685973361, guid: ae99bcb7dce5e744f87bd789f60e2b6a, type: 3}
+  - {fileID: -2247689064659447828, guid: 218f784fd969eb4478812e4b7a9a23e5, type: 3}
+  dropdownPanel: {fileID: 114001, guid: 6f03411e726e41cb8cb6bb0c17f9e17a, type: 3}

@@ -9,6 +9,7 @@ public class ShopSaveData
     public int anvilLevel;
     public int hammerLevel;
     public long lastAdsGoldTime;
+    public bool visitedShop;
 
     public ShopSaveData()
     {

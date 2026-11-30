@@ -12,6 +12,7 @@ public sealed class CodexScreen : MonoBehaviour
     [SerializeField] private TMP_FontAsset font;
     [SerializeField] private Sprite badgeSprite;
 
+    private WeaponCodexSkin skin;
     private WeaponCodexService service;
     private InputActions input;
     private EnhanceSword enhance;
@@ -77,27 +78,33 @@ public sealed class CodexScreen : MonoBehaviour
         canvas.sortingOrder = 205;
         screen.gameObject.AddComponent<GraphicRaycaster>();
         var background = screen.gameObject.AddComponent<Image>();
-        background.color = WeaponCodexLayout.Background;
+        background.color = WeaponCodexLayout.Ink;
+        skin = screen.GetComponent<WeaponCodexSkin>();
+        var parchment = WeaponCodexLayout.Surface("Parchment", screen, Color.white);
+        parchment.transform.SetAsFirstSibling();
+        TraitScreen.Stretch(parchment.rectTransform);
+        WeaponCodexSkin.Apply(parchment, skin.parchment, 2);
         safeFrame = (RectTransform)screen.Find("Safe Area");
         WeaponCodexLayout.Column(safeFrame, spacing: 4);
 
         var header = TraitScreen.Box("Header", safeFrame);
         WeaponCodexLayout.Size(header, 50);
-        var title = WeaponCodexLayout.Label("Title", header, font, "도감", 21, TextAlignmentOptions.Center);
+        var title = WeaponCodexLayout.Label("Title", header, font, "도감", 24, TextAlignmentOptions.Center);
         title.fontStyle = FontStyles.Bold;
-        TraitScreen.Stretch(title.rectTransform, 52, 52);
-        var back = WeaponCodexLayout.Button("‹", header, font, RequestBack, out var backLabel);
+        TraitScreen.Stretch(title.rectTransform, 52, 52, 7);
+        var back = skin.Button("‹", header, font, RequestBack, out var backLabel);
+        backLabel.enableAutoSizing = false;
         backLabel.fontSize = 30;
         var backRect = (RectTransform)back.transform;
         backRect.anchorMin = new Vector2(0, 0);
         backRect.anchorMax = new Vector2(0, 1);
         backRect.pivot = new Vector2(0, 0.5f);
-        backRect.sizeDelta = new Vector2(48, -4);
-        backRect.anchoredPosition = new Vector2(6, 0);
+        backRect.sizeDelta = new Vector2(48, -6);
+        backRect.anchoredPosition = new Vector2(9, -2);
 
         var tabs = WeaponCodexLayout.Row("Tabs", safeFrame, 44, 10);
-        weaponTab = WeaponCodexLayout.Button("무기", tabs, font, () => OpenTab(false), out _);
-        achievementTab = WeaponCodexLayout.Button("업적", tabs, font, () => OpenTab(true), out _);
+        weaponTab = skin.Button("무기", tabs, font, () => OpenTab(false), out _);
+        achievementTab = skin.Button("업적", tabs, font, () => OpenTab(true), out _);
         weaponAlert = WeaponCodexLayout.Badge(weaponTab.transform, badgeSprite, 6);
         achievementAlert = WeaponCodexLayout.Badge(achievementTab.transform, badgeSprite, 6);
 
@@ -112,17 +119,17 @@ public sealed class CodexScreen : MonoBehaviour
         var modalLayer = TraitScreen.Box("Modal Layer", screen);
         TraitScreen.Stretch(modalLayer);
         detail = new WeaponCodexDetailView(service, modalLayer, font);
-        weapons = new WeaponCodexView(service, weaponHost, modalLayer, font, detail.Open);
+        weapons = new WeaponCodexView(service, weaponHost, modalLayer, font, skin, detail.Open);
     }
 
     private void OpenTab(bool achievement)
     {
-        if (detail.IsOpen || weapons.IsMenuOpen) return;
+        if (detail.IsOpen) return;
+        weapons.CloseMenu();
         weaponHost.gameObject.SetActive(!achievement);
         achievementHost.gameObject.SetActive(achievement);
-        var selected = Color.Lerp(WeaponCodexLayout.Panel, WeaponCodexLayout.Accent, 0.28f);
-        weaponTab.image.color = achievement ? WeaponCodexLayout.Panel : selected;
-        achievementTab.image.color = achievement ? selected : WeaponCodexLayout.Panel;
+        skin.Style(weaponTab, !achievement);
+        skin.Style(achievementTab, achievement);
         weapons.SetTabVisible(!achievement);
     }
 
@@ -161,6 +168,7 @@ public sealed class CodexScreen : MonoBehaviour
         // CanvasScaler uses Canvas units, while the Safe Area is in screen pixels.
         safeFrame.localScale = new Vector3(scale * screen.rect.width / size.x, scale * screen.rect.height / size.y, 1);
         detail.SetSafeArea(safeFrame.localScale, safeFrame.sizeDelta, safeFrame.anchorMin);
+        weapons.SetSafeArea(safeFrame);
         weapons.Layout();
         lastSafeArea = safe;
         lastScreenSize = size;
@@ -186,6 +194,11 @@ public sealed class CodexScreen : MonoBehaviour
         screen.gameObject.SetActive(false);
         input?.SetCodexOpen(false);
         service.EndVisit();
+    }
+
+    private void OnDisable()
+    {
+        if (opened) Close();
     }
 
     private void OnDestroy()

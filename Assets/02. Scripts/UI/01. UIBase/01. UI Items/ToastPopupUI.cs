@@ -13,7 +13,7 @@ public class ToastPopupUI : UIBase
 
     public override async Task PlayAnimation()
     {
-        Sequence seq = DOTween.Sequence();
+        Sequence seq = DOTween.Sequence().SetLink(gameObject);
         seq.Join(Cg.DOFade(0f, 5f).SetEase(Ease.InCubic));
         await seq.AsyncWaitForCompletion();
     }

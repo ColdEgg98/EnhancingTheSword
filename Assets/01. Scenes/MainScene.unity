@@ -1525,7 +1525,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &72429102
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1928,7 +1928,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: 0, y: 70}
+  m_AnchoredPosition: {x: -137, y: 70}
   m_SizeDelta: {x: 0, y: 140}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &93237247
@@ -1957,17 +1957,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Padding:
-    m_Left: 150
+    m_Left: 50
     m_Right: 50
     m_Top: 10
     m_Bottom: 10
-  m_ChildAlignment: 3
+  m_ChildAlignment: 4
   m_StartCorner: 0
   m_StartAxis: 0
   m_CellSize: {x: 8, y: 120}
   m_Spacing: {x: 200, y: 0}
-  m_Constraint: 0
-  m_ConstraintCount: 2
+  m_Constraint: 1
+  m_ConstraintCount: 4
 --- !u!1 &95166021
 GameObject:
   m_ObjectHideFlags: 0
@@ -6618,7 +6618,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   inventoryPanel: {fileID: 367315165}
-  soulSlotFont: {fileID: 11400000, guid: 88a2b555e3112ce4e96e37ea18d37b74, type: 2}
   contents:
   - {fileID: 1040382546}
   - {fileID: 1036606449}
@@ -6640,6 +6639,7 @@ MonoBehaviour:
   - {fileID: 1640199782}
   - {fileID: 1016984840}
   - {fileID: 1217971285}
+  soulSlotFont: {fileID: 11400000, guid: 88a2b555e3112ce4e96e37ea18d37b74, type: 2}
   ghostSprite: {fileID: 1969916780}
   xButton: {fileID: 663852796}
   switchCategoryButton: {fileID: 134078051}
@@ -7353,7 +7353,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &419413143
 RectTransform:
   m_ObjectHideFlags: 0
@@ -11947,7 +11947,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &639497822
 RectTransform:
   m_ObjectHideFlags: 0
@@ -14080,7 +14080,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &770665728
 RectTransform:
   m_ObjectHideFlags: 0
@@ -16170,6 +16170,7 @@ MonoBehaviour:
   - {fileID: 1337419428}
   - {fileID: 138783776}
   - {fileID: 1597609046}
+  soulSlotFont: {fileID: 0}
   ghostSprite: {fileID: 750488820}
   xButton: {fileID: 937963101}
   switchCategoryButton: {fileID: 1708195484}
@@ -20707,7 +20708,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.3764706}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -21319,7 +21320,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 23.95
+  m_fontSize: 36
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -35330,8 +35331,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4de9ab46dfec48d38c9fcdda835db121, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   screenPrefab: {fileID: 224001, guid: 7770ed584eb4402aa84ba214e91dd489, type: 3}
   entry: {fileID: 1198321016}
   font: {fileID: 11400000, guid: 49e186a941c41234f9f5a0b3fbefcb8b, type: 2}
@@ -35846,7 +35847,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ad99c42441bf3a84b8e9cd6073667d69, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  presenter: {fileID: 0}
+  presenter: {fileID: 954251345}
 --- !u!114 &2116818797
 MonoBehaviour:
   m_ObjectHideFlags: 0

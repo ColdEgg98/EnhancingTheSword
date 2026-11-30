@@ -6,10 +6,13 @@ using UnityEngine.UI;
 
 internal static class WeaponCodexLayout
 {
-    internal static readonly Color Background = new Color32(22, 27, 32, 255);
-    internal static readonly Color Panel = new Color32(34, 42, 49, 255);
-    internal static readonly Color Border = new Color32(61, 73, 82, 255);
+    internal static readonly Color Background = new Color32(244, 225, 185, 255);
+    internal static readonly Color Panel = new Color32(222, 195, 148, 255);
+    internal static readonly Color Border = new Color32(137, 106, 69, 255);
     internal static readonly Color Accent = new Color32(228, 190, 116, 255);
+    internal static readonly Color Ink = new Color32(59, 36, 20, 255);
+    internal static readonly Color Cream = new Color32(255, 241, 207, 255);
+    internal static readonly Color Muted = new Color32(111, 79, 50, 255);
     internal static readonly Color Dot = new Color32(226, 78, 90, 255);
     internal static readonly Color[] RarityColors =
     {
@@ -40,6 +43,7 @@ internal static class WeaponCodexLayout
         var label = TraitScreen.Text(name, parent, font, text, size, alignment);
         label.raycastTarget = false;
         label.richText = false;
+        label.color = Ink;
         return label;
     }
 

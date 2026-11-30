@@ -83,6 +83,8 @@ public class UIFactory : MonoBehaviour
 
     public void Release(UIBase item)
     {
+        if (item == null) return;
+
         var type = item.GetType();
         if (_poolDict.TryGetValue(type, out var pool))
         {

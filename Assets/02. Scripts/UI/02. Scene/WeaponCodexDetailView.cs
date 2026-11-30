@@ -44,7 +44,7 @@ internal sealed class WeaponCodexDetailView
         var header = WeaponCodexLayout.Row("Detail Header", panel, 46, 8);
         header.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = false;
         number = WeaponCodexLayout.Label("Number", header, font, "", 13);
-        number.color = TraitScreen.Muted;
+        number.color = WeaponCodexLayout.Muted;
         WeaponCodexLayout.Size(number, 44).flexibleWidth = 1;
         var close = WeaponCodexLayout.Button("×", header, font, Close, out var closeLabel);
         closeLabel.fontSize = 23;
@@ -67,7 +67,7 @@ internal sealed class WeaponCodexDetailView
         title.overflowMode = TextOverflowModes.Overflow;
         rarity = WeaponCodexLayout.Label("Rarity", content, font, "", 13, TextAlignmentOptions.Center);
         description = WeaponCodexLayout.Label("Description", content, font, "", 13, TextAlignmentOptions.Center);
-        description.color = TraitScreen.Muted;
+        description.color = WeaponCodexLayout.Muted;
         description.overflowMode = TextOverflowModes.Overflow;
         price = ValueLine(content, "판매 가격");
         price.richText = true;
@@ -113,7 +113,7 @@ internal sealed class WeaponCodexDetailView
     private TextMeshProUGUI ValueLine(Transform parent, string text)
     {
         var row = WeaponCodexLayout.Row(text, parent, 25);
-        WeaponCodexLayout.Label("Label", row, font, text, 13).color = TraitScreen.Muted;
+        WeaponCodexLayout.Label("Label", row, font, text, 13).color = WeaponCodexLayout.Muted;
         return WeaponCodexLayout.Label("Value", row, font, "", 13, TextAlignmentOptions.Right);
     }
 
@@ -123,7 +123,7 @@ internal sealed class WeaponCodexDetailView
         WeaponCodexLayout.Size(line, 1);
         var heading = WeaponCodexLayout.Label("Heading", parent, font, text, 13);
         heading.fontStyle = FontStyles.Bold;
-        heading.color = TraitScreen.Muted;
+        heading.color = WeaponCodexLayout.Muted;
         WeaponCodexLayout.Size(heading, 20);
     }
 
@@ -135,7 +135,7 @@ internal sealed class WeaponCodexDetailView
             var box = WeaponCodexLayout.Surface("Outcome", row, WeaponCodexLayout.Panel).rectTransform;
             WeaponCodexLayout.Column(box, 2);
             var heading = WeaponCodexLayout.Label("Label", box, font, WeaponCodexLayout.OutcomeNames[i], 11, TextAlignmentOptions.Center);
-            heading.color = WeaponCodexLayout.OutcomeColors[i];
+            heading.color = Color.Lerp(WeaponCodexLayout.OutcomeColors[i], WeaponCodexLayout.Ink, 0.7f);
             WeaponCodexLayout.Size(heading, 15);
             values[i] = WeaponCodexLayout.Label("Value", box, font, "", 13, TextAlignmentOptions.Center);
             values[i].enableAutoSizing = true;
@@ -172,7 +172,7 @@ internal sealed class WeaponCodexDetailView
         number.text = $"NO. {entry.Number:000}";
         title.text = entry.Weapon.WeaponName;
         rarity.text = WeaponCodexLayout.RarityNames[(int)entry.Rarity];
-        rarity.color = WeaponCodexLayout.RarityColors[(int)entry.Rarity];
+        rarity.color = Color.Lerp(WeaponCodexLayout.RarityColors[(int)entry.Rarity], WeaponCodexLayout.Ink, 0.65f);
         panelTop.color = panelBottom.color = rarity.color;
         description.text = string.IsNullOrWhiteSpace(entry.Weapon.Description) ? "—" : entry.Weapon.Description;
         price.text = entry.Weapon.HasCodexPrice ? StrUtiity.ToWonFormat(entry.Weapon.WeaponPrice) : "—";
@@ -250,7 +250,7 @@ internal sealed class WeaponCodexDetailView
         if (entries.Any(route => route.Hidden && service.RecordFor(route.Id) == null)) shown.Add(null);
         if (shown.Count == 0)
         {
-            WeaponCodexLayout.Label("No Route", routeList, font, "다음 무기 없음", 12).color = TraitScreen.Muted;
+            WeaponCodexLayout.Label("No Route", routeList, font, "다음 무기 없음", 12).color = WeaponCodexLayout.Muted;
             return;
         }
         for (int i = 0; i < shown.Count; i += 2)
