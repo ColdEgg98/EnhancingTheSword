@@ -14,6 +14,7 @@ public class GameManager : Singleton<GameManager>
     public UIManager uiManager;
     public AchievementManager achievementManager;
     public TraitService traitService;
+    internal WeaponCodexService weaponCodex;
     public RedSquareManager redSquareManager;
     public SoundManager soundManager;
     public AAResourceManager aAResourceManager;
@@ -48,6 +49,7 @@ public class GameManager : Singleton<GameManager>
         userDataManager = new();
         achievementManager = new();
         traitService = new(this);
+        weaponCodex = new(this);
         redSquareManager = new();
         aAResourceManager = new();
 

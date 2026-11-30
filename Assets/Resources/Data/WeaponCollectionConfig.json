@@ -1,0 +1,23 @@
+{
+  "SchemaVersion": 1,
+  "RarityScores": {
+    "Common": 0,
+    "Uncommon": 1,
+    "Rare": 1,
+    "Unique": 2,
+    "Chronicle": 2,
+    "Mythic": 2,
+    "Master": 3,
+    "Hidden": 0
+  },
+  "Milestones": [
+    { "Id": 1, "RequiredScore": 2, "TraitPoints": 1 },
+    { "Id": 2, "RequiredScore": 5, "TraitPoints": 1 },
+    { "Id": 3, "RequiredScore": 9, "TraitPoints": 1 },
+    { "Id": 4, "RequiredScore": 13, "TraitPoints": 1 },
+    { "Id": 5, "RequiredScore": 17, "TraitPoints": 1 },
+    { "Id": 6, "RequiredScore": 21, "TraitPoints": 2 },
+    { "Id": 7, "RequiredScore": 25, "TraitPoints": 1 },
+    { "Id": 8, "RequiredScore": 28, "TraitPoints": 2 }
+  ]
+}

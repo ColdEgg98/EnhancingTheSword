@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Cysharp.Threading.Tasks;
 using Traits;
 using UnityEngine;
 
@@ -19,6 +20,7 @@ public sealed class TraitService
     public bool CanEdit => Catalog != null && Progress != null && !invalidProgress && Progress.Earned > 0;
     public bool HasPendingAwards => pendingAwards != null;
     public bool DeferAutomaticSaves { get; set; }
+    internal bool IsSavingAction => afterCommit != null;
 
     public TraitService(GameManager game) => this.game = game;
 
@@ -195,9 +197,15 @@ public sealed class TraitService
     }
 
     // Group inventory, gold, counters, nested achievement rewards and soul changes into one slot write.
-    public bool TrySaveAction(Action action, bool completingEnhancement = false)
+    public bool TrySaveAction(Action action, bool completingEnhancement = false) =>
+        SaveAction(action, completingEnhancement, false).GetAwaiter().GetResult();
+
+    internal UniTask<bool> TrySaveMiniGameStart(Action action) => SaveAction(action, false, true);
+
+    private async UniTask<bool> SaveAction(Action action, bool completingEnhancement, bool miniGameStart)
     {
-        if (slot != game.currentData || DeferAutomaticSaves || slot.traitDataMalformed ||
+        if (slot == null || slot != game.currentData || DeferAutomaticSaves ||
+            game.saveDataManager.IsCommitUncertain(game.activeSaveSlotNum) || slot.traitDataMalformed ||
             slot.pendingEnhancement != null && !completingEnhancement) return false;
         var data = slot;
         var inventory = data.myWeapons.ToList();
@@ -207,8 +215,12 @@ public sealed class TraitService
         var soul = data.soulWeapon?.Copy();
         var runtime = data.traitRuntime.Copy();
         var pending = data.pendingEnhancement;
+        var codex = data.weaponCodex;
+        int anvilLevel = data.shopData.anvilLevel, hammerLevel = data.shopData.hammerLevel;
+        bool previewUsed = data.previewData.isUsed;
         var target = game.currentWeapon.Value;
         int selected = game.selectWeaponIndex.Value;
+        int shippingSlot = game.shippingSlot.Value;
         long gold = game.gold.Value, total = data.totalGold;
         int attempts = data.enhanceCount, failures = data.failCount, queued = pendingPresentations.Count;
         float chance = data.chanceBonus, bonusGold = data.addtionalGold, discount = data.enhanceGold;
@@ -218,9 +230,19 @@ public sealed class TraitService
         afterCommit = new List<Action>();
         try
         {
+            data.weaponCodex = codex?.Copy();
             action();
-            DeferAutomaticSaves = false;
-            committed = SaveCurrentGame();
+            if (miniGameStart && !HasPendingAwards)
+            {
+                committed = await game.saveDataManager.TrySaveBeforeMiniGame(data.traitProgress, game.gold.Value);
+                DeferAutomaticSaves = false;
+                if (committed) PublishSaved();
+            }
+            else
+            {
+                DeferAutomaticSaves = false;
+                committed = SaveCurrentGame();
+            }
             if (committed)
                 foreach (var notify in afterCommit)
                     try { notify(); } catch (Exception error) { Debug.LogException(error); }
@@ -239,6 +261,10 @@ public sealed class TraitService
                 data.soulWeapon = soul;
                 data.traitRuntime = runtime;
                 data.pendingEnhancement = pending;
+                data.weaponCodex = codex;
+                data.shopData.anvilLevel = anvilLevel;
+                data.shopData.hammerLevel = hammerLevel;
+                data.previewData.isUsed = previewUsed;
                 data.chanceBonus = chance;
                 data.addtionalGold = bonusGold;
                 data.enhanceGold = discount;
@@ -255,11 +281,24 @@ public sealed class TraitService
                 }
                 game.selectWeaponIndex.Value = selected;
                 game.currentWeapon.Value = target;
+                game.shippingSlot.Value = shippingSlot;
                 game.gold.Value = gold;
                 Changed?.Invoke();
             }
         }
     }
+
+    internal bool TryGrantCodexPoints(int amount, WeaponCodexSaveData codex)
+    {
+        if (amount <= 0 || !CanGrantCodexPoints || game.saveDataManager.IsCommitUncertain(game.activeSaveSlotNum)) return false;
+        var current = pendingAwards ?? Progress;
+        if (amount > int.MaxValue - current.Earned) return false;
+        var candidate = new TraitProgress(current.Earned + amount, new Dictionary<string, int>(current.Ranks), current.PaidIds);
+        return Commit(candidate, game.gold.Value, Effects, codex: codex);
+    }
+
+    internal bool CanGrantCodexPoints => slot != null && slot == game.currentData && Catalog != null && Progress != null &&
+        !invalidProgress && !DeferAutomaticSaves && !IsSavingAction && slot.pendingEnhancement == null;
 
     public bool TryApply(TraitEditSession session, out string error)
     {
@@ -308,7 +347,7 @@ public sealed class TraitService
         return false;
     }
 
-    private bool Commit(TraitProgress progress, long gold, TraitEffects effects, List<Weapon> inventory = null, SoulWeaponState soul = null, TraitRuntimeState runtime = null)
+    private bool Commit(TraitProgress progress, long gold, TraitEffects effects, List<Weapon> inventory = null, SoulWeaponState soul = null, TraitRuntimeState runtime = null, WeaponCodexSaveData codex = null)
     {
         var saved = new TraitSaveData
         {
@@ -319,7 +358,7 @@ public sealed class TraitService
         };
         var target = game.currentWeapon.Value;
         string selectedId = inventory == null || inventory.Contains(target) ? target?.InstanceId : null;
-        if (!game.saveDataManager.TrySave(saved, gold, inventory, soul, selectedId, true, runtime))
+        if (!game.saveDataManager.TrySave(saved, gold, inventory, soul, selectedId, true, runtime, codex))
             return false;
 
         Progress = progress;
@@ -335,6 +374,7 @@ public sealed class TraitService
         var presentations = pendingPresentations.ToArray();
         pendingPresentations.Clear();
         try { Changed?.Invoke(); } catch (Exception error) { Debug.LogException(error); }
+        try { game.weaponCodex?.OnSlotSaved(); } catch (Exception error) { Debug.LogException(error); }
         foreach (var present in presentations)
             try { present(); } catch (Exception error) { Debug.LogException(error); }
     }

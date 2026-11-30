@@ -65,6 +65,8 @@ public static class XlsxDataReader<T> where T : new()
         if (string.IsNullOrEmpty(value)) return null;
 
         if (targetType == typeof(string)) return value;
+        if (targetType == typeof(int?))
+            return int.TryParse(value, out int optionalNumber) ? optionalNumber : (int?)null;
         
         // 리스트 타입 처리 (예: "1,2,3")
         if (targetType == typeof(List<int>)) 

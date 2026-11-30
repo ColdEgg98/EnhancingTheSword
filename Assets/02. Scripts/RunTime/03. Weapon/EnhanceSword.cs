@@ -84,7 +84,7 @@ public class EnhanceSword : MonoBehaviour
                     weaponId = weapon.InstanceId, cost = price, startedAt = now, seed = Random.Range(1, int.MaxValue),
                     focus = game.FocusEnabled, chanceBonus = data.chanceBonus
                 };
-                if (!game.traitService.TrySaveAction(() =>
+                if (!await game.traitService.TrySaveMiniGameStart(() =>
                 {
                     data.pendingEnhancement = pending;
                     game.gold.Value -= price;
@@ -93,6 +93,7 @@ public class EnhanceSword : MonoBehaviour
                     game.ShowNotice("강화 시도를 저장하지 못했습니다.");
                     return;
                 }
+                if (this == null || game.currentData != data) return;
             }
             System.Random attemptRandom = pending == null ? null : new System.Random(pending.seed);
             double NextRoll() => attemptRandom?.NextDouble() ?? Roll();
@@ -161,6 +162,7 @@ public class EnhanceSword : MonoBehaviour
                 game.ShowNotice("강화 결과를 저장하지 못했습니다.");
                 return;
             }
+            if (pending != null) game.weaponCodex?.RecheckHiddenAchievements();
             if (endured)
             {
                 EffectHandler.ShowEndureGrade(targetImage);
@@ -211,6 +213,17 @@ public class EnhanceSword : MonoBehaviour
             service.RankFor(TraitEffectKind.MaintainAwakening), success, maintain, earnEcho,
             outcome.Cancelled, hadEcho, preserve, roll);
         data.traitRuntime = runtime;
+        if (!outcome.Cancelled)
+        {
+            int resultIndex = outcome.Regenerated
+                ? EnhancementAttemptResolver.RegeneratedIndex(weapon.Index, service.RankFor(TraitEffectKind.SoulWill))
+                : previousWeapon?.Index ?? weapon.Index;
+            var result = success ? CodexEnhancementResult.Success :
+                outcome.Failure == EnhancementFailureOutcome.Destroy ? CodexEnhancementResult.Destroy :
+                resultIndex != weapon.Index && (outcome.Regenerated || outcome.Failure == EnhancementFailureOutcome.Downgrade)
+                    ? CodexEnhancementResult.Downgrade : CodexEnhancementResult.Keep;
+            game.weaponCodex?.RecordEnhancement(weapon, result);
+        }
         if (outcome.Cancelled)
         {
             ResetAttemptEffect();
@@ -287,9 +300,7 @@ public class EnhanceSword : MonoBehaviour
             return false;
         }
 
-        if (!EnhancementFailureRules.Supports(weapon.Rarity) || weapon.Index < 1 ||
-            !game.allOfWeaponDictionary.TryGetValue(weapon.Index + 1, out nextWeapon) ||
-            (weapon.Index > 1 && !game.allOfWeaponDictionary.TryGetValue(weapon.Index - 1, out previousWeapon)))
+        if (!EnhancementRoutes.TryGetNormal(weapon, game.allOfWeaponDictionary, out nextWeapon, out previousWeapon))
         {
             Debug.LogError($"강화 규칙 또는 인접 무기 데이터가 없습니다. Index={weapon.Index}, Rarity={weapon.Rarity}");
             game.ShowNotice("무기 데이터를 확인할 수 없어 강화할 수 없습니다.");
@@ -334,6 +345,7 @@ public class EnhanceSword : MonoBehaviour
         var replacement = weapon.CreateOwned(game.currentData.myWeapons[slot].InstanceId);
         game.currentData.myWeapons[slot] = replacement;
         game.currentWeapon.Value = replacement;
+        game.weaponCodex?.RegisterAcquired(replacement);
     }
 
     private void ApplySuccess(int slot, Weapon newWeapon)

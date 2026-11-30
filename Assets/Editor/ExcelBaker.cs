@@ -33,7 +33,9 @@ public class ExcelBaker
         }
 
         // 변환 실행부 <T>도 변경할것
-        BakeFile<Weapon>(weaponXlsxPath, Path.Combine(savePath, $"{weaponFileName}.json"));
+        string collectionSettings = File.ReadAllText(Path.Combine(savePath, "WeaponCollectionConfig.json"));
+        BakeFile<Weapon>(weaponXlsxPath, Path.Combine(savePath, $"{weaponFileName}.json"), null,
+            weapons => WeaponCodexDataCheck.Validate(weapons, collectionSettings));
         BakeAchievements(achieveXlsxPath, Path.Combine(savePath, $"{achieveFileName}.json"));
         BakeFile<MaterialItem>(itemXlsxPath, Path.Combine(savePath, $"{itemFileName}.json"));
 
@@ -50,6 +52,9 @@ public class ExcelBaker
     }
 
     public static void BakeFile<T>(string excelFolderPath, string jsonPath, Predicate<T> include = null) where T : new()
+        => BakeFile(excelFolderPath, jsonPath, include, null);
+
+    private static void BakeFile<T>(string excelFolderPath, string jsonPath, Predicate<T> include, Action<List<T>> validate) where T : new()
     {
         using (var stream = File.Open(excelFolderPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
         {
@@ -60,6 +65,7 @@ public class ExcelBaker
                 if (skipped > 0)
                     Debug.LogWarning($"[ExcelBaker] {Path.GetFileName(excelFolderPath)}: 필수 값이 비어 있는 {skipped}개 행을 제외했습니다.");
             }
+            validate?.Invoke(dataList);
             string json = JsonConvert.SerializeObject(new DataWrapper<T>(dataList), Formatting.Indented);
             File.WriteAllText(jsonPath, json);
         }

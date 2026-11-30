@@ -10,6 +10,17 @@ public class UIFactory : MonoBehaviour
     [SerializeField] private List<UIBase> UIBaseprefabs;
     private Dictionary<Type, UIBase> _prefabDict;
     private Dictionary<Type, IObjectPool<UIBase>> _poolDict;
+    private readonly Queue<AchievementPresentation> achievements = new();
+    private bool playingAchievements;
+
+    private sealed class AchievementPresentation
+    {
+        internal Dictionary<EUIRole, string> Text;
+        internal string Address;
+        internal string Detail;
+        internal int Points;
+        internal readonly UniTaskCompletionSource Completion = new();
+    }
     
     [Header("Monitoring")]
     public int poolDictCounter;
@@ -97,12 +108,47 @@ public class UIFactory : MonoBehaviour
         SpawnAndRelease<NoticeUI>(itemName, c).Forget();
     }
 
-    public async UniTask ShowAchievement(Dictionary<EUIRole, string> data, EUIRole imageRole, string addKey, int traitPoints = 0)
+    public UniTask ShowAchievement(Dictionary<EUIRole, string> data, EUIRole imageRole, string addKey, int traitPoints = 0, string detail = null)
     {
-        var ui = Get<AchievementUI>();
+        var presentation = new AchievementPresentation { Text = data, Address = addKey, Points = traitPoints, Detail = detail };
+        achievements.Enqueue(presentation);
+        if (!playingAchievements) PlayAchievements().Forget();
+        return presentation.Completion.Task;
+    }
 
-        try { await ui.ShowSequence(data, addKey, traitPoints); }
-        finally { Release(ui); }
+    private async UniTask PlayAchievements()
+    {
+        playingAchievements = true;
+        try
+        {
+            while (this != null && achievements.Count > 0)
+            {
+                var presentation = achievements.Dequeue();
+                AchievementUI ui = null;
+                try
+                {
+                    ui = Get<AchievementUI>();
+                    if (ui != null)
+                        await ui.ShowSequence(presentation.Text, presentation.Address, presentation.Points, presentation.Detail);
+                    presentation.Completion.TrySetResult();
+                }
+                catch (Exception error) { presentation.Completion.TrySetException(error); }
+                finally
+                {
+                    if (this != null && ui != null) Release(ui);
+                }
+            }
+        }
+        finally
+        {
+            playingAchievements = false;
+            while (achievements.Count > 0) achievements.Dequeue().Completion.TrySetCanceled();
+        }
+    }
+
+    private void OnDestroy()
+    {
+        while (achievements.Count > 0) achievements.Dequeue().Completion.TrySetCanceled();
     }
 
     // 생성 -> 애니메이션 -> 반납 과정을 담당하는 로직

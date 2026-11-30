@@ -14,7 +14,10 @@ public class AAResourceManager
     private Dictionary<int, CancellationTokenSource> imageLoadingTokens = new();
     private const string PLACEHOLDER_KEY = "Placeholder";
 
-    public async UniTask SetSpriteAsync(IViewable viewable, Image targetImage)
+    public UniTask SetSpriteAsync(IViewable viewable, Image targetImage) =>
+        SetSpriteAsync(viewable, targetImage, Color.white);
+
+    internal async UniTask SetSpriteAsync(IViewable viewable, Image targetImage, Color tint)
     {
         if (viewable == null || targetImage == null) return;
 
@@ -27,31 +30,37 @@ public class AAResourceManager
 
         // [핵심 2] 빠른 연타 시 이전 요청 취소
         int imageId = targetImage.GetInstanceID();
-        if (imageLoadingTokens.TryGetValue(imageId, out var oldCts))
-        {
-            oldCts.Cancel();
-            oldCts.Dispose();
-        }
+        CancelSpriteLoad(targetImage);
 
         // 새로운 토큰 발급 및 저장
         var newCts = new CancellationTokenSource();
         imageLoadingTokens[imageId] = newCts;
 
         // 로딩 시작 (토큰을 넘겨줌)
-        await LoadSprite(key, targetImage, newCts.Token);
-
-        // 로딩이 성공적으로 끝났다면 토큰 딕셔너리 정리
-        if (imageLoadingTokens.ContainsKey(imageId) && imageLoadingTokens[imageId] == newCts)
+        try { await LoadSprite(key, targetImage, tint, newCts.Token); }
+        finally
         {
-            imageLoadingTokens.Remove(imageId);
-            newCts.Dispose();
+            if (imageLoadingTokens.TryGetValue(imageId, out var latest) && latest == newCts)
+            {
+                imageLoadingTokens.Remove(imageId);
+                newCts.Dispose();
+            }
+        }
+    }
+
+    internal void CancelSpriteLoad(Image image)
+    {
+        if (image != null && imageLoadingTokens.Remove(image.GetInstanceID(), out var token))
+        {
+            token.Cancel();
+            token.Dispose();
         }
     }
 
     // [수정] CancellationToken 매개변수 추가
-    private async UniTask LoadSprite(string key, Image targetImage, CancellationToken token)
+    private async UniTask LoadSprite(string key, Image targetImage, Color tint, CancellationToken token)
     {
-        if (loadhandles.TryGetValue(key, out var cached))
+        if (loadhandles.TryGetValue(key, out var cached) && cached.IsValid())
         {
             if (cached.Status == AsyncOperationStatus.Succeeded)
             {
@@ -59,7 +68,7 @@ public class AAResourceManager
                 if (!token.IsCancellationRequested && targetImage != null)
                 {
                     targetImage.sprite = cached.Result;
-                    targetImage.color = Color.white;
+                    targetImage.color = tint;
                 }
                 return;
             }
@@ -72,13 +81,19 @@ public class AAResourceManager
             else
             {
                 // 로딩 중인 캐시 대기 (취소 시 예외 발생을 막기 위해 SuppressCancellationThrow 사용)
-                await UniTask.WaitUntil(() => cached.IsDone, cancellationToken: token).SuppressCancellationThrow();
+                await UniTask.WaitUntil(() => !cached.IsValid() || cached.IsDone, cancellationToken: token).SuppressCancellationThrow();
 
-                if (!token.IsCancellationRequested && cached.Status == AsyncOperationStatus.Succeeded && targetImage != null)
+                if (token.IsCancellationRequested) return;
+                if (cached.IsValid() && cached.Status == AsyncOperationStatus.Succeeded)
                 {
-                    targetImage.sprite = cached.Result;
-                    targetImage.color = Color.white;
+                    if (targetImage != null)
+                    {
+                        targetImage.sprite = cached.Result;
+                        targetImage.color = tint;
+                    }
                 }
+                else if (key != PLACEHOLDER_KEY)
+                    await LoadSprite(PLACEHOLDER_KEY, targetImage, tint, token);
                 return;
             }
         }
@@ -86,17 +101,17 @@ public class AAResourceManager
         var handle = Addressables.LoadAssetAsync<Sprite>(key);
         loadhandles[key] = handle;
 
-        await UniTask.WaitUntil(() => handle.IsDone, cancellationToken: token).SuppressCancellationThrow();
+        await UniTask.WaitUntil(() => !handle.IsValid() || handle.IsDone, cancellationToken: token).SuppressCancellationThrow();
 
         // 취소되었다면 UI에 적용하지 않고 즉시 종료 (캐시는 남겨둠)
-        if (token.IsCancellationRequested) return;
+        if (token.IsCancellationRequested || !handle.IsValid()) return;
 
         if (handle.Status == AsyncOperationStatus.Succeeded)
         {
             if (targetImage != null)
             {
                 targetImage.sprite = handle.Result;
-                targetImage.color = Color.white;
+                targetImage.color = tint;
             }
         }
         else
@@ -107,7 +122,7 @@ public class AAResourceManager
 
             // Placeholder로 폴백
             if (key != PLACEHOLDER_KEY)
-                await LoadSprite(PLACEHOLDER_KEY, targetImage, token);
+                await LoadSprite(PLACEHOLDER_KEY, targetImage, tint, token);
             else
                 Debug.LogError($"❌ [ResourceManager] Placeholder AA도 찾을 수 없습니다.");
         }

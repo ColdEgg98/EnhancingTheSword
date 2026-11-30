@@ -14,9 +14,25 @@ public class AchievementManager
     private int checkingDepth;
     private readonly HashSet<string> processing = new(StringComparer.Ordinal);
 
+    internal void CheckToolUpgradeAchievement()
+    {
+        var shop = GameManager.Instance.currentData.shopData;
+        if (shop.anvilLevel >= ShopSaveData.MaxAnvilLevel && shop.hammerLevel >= ShopSaveData.MaxHammerLevel)
+            CheckAchievement(ConditionType.AchieveCode, 19);
+    }
+
     public void CheckAchievement(ConditionType cType, long value)
     {
-        var traits = GameManager.Instance.traitService;
+        var game = GameManager.Instance;
+        var traits = game.traitService;
+        if (!traits.IsSavingAction && game.AchieveByCondition.TryGetValue(cType, out var candidates) &&
+            candidates.Any(a => !game.currentData.myAchievementRefs.Contains(a.AchivementID) &&
+                (a.RewardType == RewardType.Weapon && a.ConditionValue <= value ||
+                 cType == ConditionType.HiddenWeaponDiscovered && a.ConditionValue == value)))
+        {
+            traits.TrySaveAction(() => CheckAchievement(cType, value));
+            return;
+        }
         checkingDepth++;
         try
         {
@@ -46,8 +62,15 @@ public class AchievementManager
                     continue;
                 }
 
+                if (cType == ConditionType.HiddenWeaponDiscovered)
+                {
+                    if (a.ConditionValue == value && a.TraitPoints == 1 && a.RewardType == RewardType.TraitPointsOnly &&
+                        value > 0 && value <= int.MaxValue &&
+                        GameManager.Instance.weaponCodex?.RegisteredHiddenIds().Contains((int)value) == true)
+                        Complete(a);
+                }
                 // 기능 해금 업적
-                if (a.ConditionValue == value && a.RewardType == RewardType.UnlockFeature)
+                else if (a.ConditionValue == value && a.RewardType == RewardType.UnlockFeature)
                 {
                     Complete(a, unlockFeature: true);
                 }
@@ -67,9 +90,9 @@ public class AchievementManager
                 }
 
                 // 업적 코드 조건
-                else if (a.ConditionType == ConditionType.AchieveCode && a.ConditionValue == value)
+                else if (a.ConditionType == ConditionType.AchieveCode)
                 {
-                    Complete(a);
+                    if (a.ConditionValue == value) Complete(a);
                 }
 
                 // 일반 업적 조건 확인
@@ -100,8 +123,10 @@ public class AchievementManager
             int awarded = game.traitService.QueueAward(achievement);
             void Present()
             {
-                game.uiManager.UIFactory.ShowAchievement(achievement.GetTextData(), EUIRole.MainImage,
-                    achievement.AchivementID, awarded).Forget();
+                var factory = game.uiManager?.UIFactory;
+                if (factory != null)
+                    factory.ShowAchievement(achievement.GetTextData(), EUIRole.MainImage,
+                        achievement.AchivementID, awarded).Forget();
             }
             if (awarded > 0 || game.traitService.DeferAutomaticSaves)
                 game.traitService.PresentAfterSave(Present);
@@ -173,6 +198,8 @@ public class AchievementManager
             case RewardType.EnhanceGold:
                 GameManager.Instance.currentData.enhanceGold += value;
                 GameManager.Instance.traitService.PresentResult(() => GameManager.Instance.ShowToast($"업적 보상 : 강화 골드 {StrUtiity.ColorText(value.ToString() + "%")} 감소"));
+                break;
+            case RewardType.TraitPointsOnly:
                 break;
             default:
                 Debug.LogError("예외가 발생했습니다.");

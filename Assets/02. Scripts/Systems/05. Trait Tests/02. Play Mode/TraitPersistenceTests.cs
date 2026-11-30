@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Traits;
@@ -10,6 +11,72 @@ using UnityEngine.TestTools;
 
 public class TraitPersistenceTests : TraitGameFixture
 {
+    [TestCase(true)]
+    [TestCase(false)]
+    public void LastToolUpgradeChargesTheQuotedPriceAndImmediatelyGrantsTheAchievement(bool hammerLast)
+    {
+        Assert.That(LoadSlot(), Is.True);
+        var shop = Field(Field(Game, "currentData"), "shopData");
+        SetField(shop, "anvilLevel", hammerLast ? 5 : 4);
+        SetField(shop, "hammerLevel", hammerLast ? 3 : 4);
+        Gold.Value = 100;
+        var condition = Enum.Parse(Type("ConditionType"), "AchieveCode");
+        var definitions = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(Type("Achievement")));
+        foreach (int code in new[] { 18, 19 })
+        {
+            var achievement = Achievement($"tool-{code}", 1);
+            SetProperty(achievement, "ConditionType", condition);
+            SetProperty(achievement, "ConditionValue", (long)code);
+            SetProperty(achievement, "RewardType", Enum.Parse(Type("RewardType"), "TraitPointsOnly"));
+            definitions.Add(achievement);
+        }
+        ((IDictionary)Field(Game, "AchieveByCondition")).Add(condition, definitions);
+        var item = Activator.CreateInstance(Type("MaterialItem"));
+        SetProperty(item, "ItemPrice", 10L);
+        var action = Activator.CreateInstance(Type(hammerLast ? "UpgradeHammer" : "UpgradeAnvil"));
+        long quotedPrice = hammerLast ? 30 : 40;
+        Assert.That(Call(action, "GetItemPrice", item), Is.EqualTo(quotedPrice));
+        Assert.That(Call(Service, "TrySaveAction", (Action)(() => Call(action, "Execute", item)), false), Is.EqualTo(true));
+        Assert.That(Gold.Value, Is.EqualTo(100L - quotedPrice));
+        Assert.That(Progress.PaidIds, Is.EqualTo(new[] { "tool-19" }));
+        Assert.That(Call(action, "GetItemPrice", item), Is.EqualTo(0L));
+        Assert.That(LoadSlot(), Is.True);
+        Assert.That(Progress.PaidIds, Is.EqualTo(new[] { "tool-19" }));
+    }
+
+    [UnityTest]
+    public IEnumerator MiniGameSaveKeepsFramesRunningAndBlocksCompetingSaves()
+    {
+        Assert.That(LoadSlot(), Is.True);
+        int mainThread = Thread.CurrentThread.ManagedThreadId;
+        int writerThread = -1;
+        using var release = new ManualResetEventSlim();
+        ReplaceSaveWriter((path, json) =>
+        {
+            if (Path.GetFileName(path) == "User Data0.json")
+            {
+                Volatile.Write(ref writerThread, Thread.CurrentThread.ManagedThreadId);
+                if (!release.Wait(TimeSpan.FromSeconds(5))) throw new IOException("test writer timed out");
+            }
+            Write(path, json);
+        });
+        var saveTask = Call(Service, "TrySaveMiniGameStart", (Action)(() => Gold.Value = 25));
+        var awaiter = saveTask.GetType().GetMethod("GetAwaiter").Invoke(saveTask, null);
+        try
+        {
+            for (int i = 0; i < 60 && Volatile.Read(ref writerThread) < 0; i++) yield return null;
+            Assert.That(Volatile.Read(ref writerThread), Is.Not.EqualTo(-1).And.Not.EqualTo(mainThread));
+            Assert.That(Call(Service, "SaveCurrentGame"), Is.EqualTo(false));
+            Assert.That(LoadSlot(), Is.False);
+            Assert.That(Property(awaiter, "IsCompleted"), Is.EqualTo(false));
+        }
+        finally { release.Set(); }
+        for (int i = 0; i < 120 && !(bool)Property(awaiter, "IsCompleted"); i++) yield return null;
+        Assert.That(Property(awaiter, "IsCompleted"), Is.EqualTo(true));
+        Assert.That(Call(awaiter, "GetResult"), Is.EqualTo(true));
+        Assert.That(LoadSlot(), Is.True);
+        Assert.That(Gold.Value, Is.EqualTo(25));
+    }
     [Test]
     public void FeatureAchievementRetainsExistingUnlockAndAwardsPointsExactlyOnce()
     {

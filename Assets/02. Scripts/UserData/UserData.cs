@@ -43,6 +43,8 @@ public class UserData
     public Traits.SoulWeaponState soulWeapon;
     public Traits.TraitRuntimeState traitRuntime;
     public PendingEnhancement pendingEnhancement;
+    public WeaponCodexSaveData weaponCodex;
+    public string commitId;
 
     // Achievement
     public List<string> myAchievementRefs;
@@ -135,7 +137,17 @@ public class Weapon : IViewable
 
     public int Index { get; set; }
     public string WeaponName { get; set; }
-    public long WeaponPrice { get; set; }
+    private long weaponPrice;
+    [JsonIgnore] internal bool HasCodexPrice { get; private set; }
+    public long WeaponPrice
+    {
+        get => weaponPrice;
+        set
+        {
+            weaponPrice = value;
+            HasCodexPrice = true;
+        }
+    }
     public float Probability { get; set; }
     public long EnhancingPrice { get; set; }
     public string AddressID { get; set; }
@@ -144,6 +156,10 @@ public class Weapon : IViewable
     public float DeliveryTime { get; set; }
     public List<int> NeedItems { get; set; }
     public ERarity Rarity { get; set; }
+    [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public string Description { get; set; }
+    [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public int? CodexNumber { get; set; }
+    [JsonProperty(DefaultValueHandling = DefaultValueHandling.Ignore)] public bool CodexHidden { get; set; }
+    [JsonProperty(NullValueHandling = NullValueHandling.Ignore)] public List<int> CodexHiddenRoutes { get; set; }
 
     private bool _isAntiDestruction;
 

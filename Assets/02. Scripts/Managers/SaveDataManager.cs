@@ -1,5 +1,6 @@
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -12,6 +13,8 @@ public class SaveDataManager
     private const int SlotCount = 3;
     private readonly string directory;
     private readonly Action<string, string> writeSnapshot;
+    private readonly Dictionary<int, (string Candidate, string Previous, bool HadPrimary)> uncertain = new();
+    private bool writingInBackground;
     public WrapperForPreviewData wrapperPreviewData;
 
     public SaveDataManager() : this(DefaultDirectory(), WriteAtomically) { }
@@ -68,12 +71,30 @@ public class SaveDataManager
         StartSave();
     }
 
-    internal bool TrySave(TraitSaveData traitData, long gold, List<Weapon> inventory = null, Traits.SoulWeaponState soul = null, string selectedId = null, bool overrideSelection = false, Traits.TraitRuntimeState runtime = null)
+    internal bool TrySave(TraitSaveData traitData, long gold, List<Weapon> inventory = null, Traits.SoulWeaponState soul = null, string selectedId = null, bool overrideSelection = false, Traits.TraitRuntimeState runtime = null, WeaponCodexSaveData codex = null)
+    {
+        if (writingInBackground) return false;
+        return SaveSnapshot(traitData, gold, inventory, soul, selectedId, overrideSelection, runtime, codex, false).GetAwaiter().GetResult();
+    }
+
+    internal async UniTask<bool> TrySaveBeforeMiniGame(TraitSaveData traitData, long gold)
+    {
+        if (writingInBackground) return false;
+        writingInBackground = true;
+        try { return await SaveSnapshot(traitData, gold, null, null, null, false, null, null, true); }
+        finally { writingInBackground = false; }
+    }
+
+    private async UniTask<bool> SaveSnapshot(TraitSaveData traitData, long gold, List<Weapon> inventory,
+        Traits.SoulWeaponState soul, string selectedId, bool overrideSelection, Traits.TraitRuntimeState runtime,
+        WeaponCodexSaveData codex, bool background)
     {
         var game = GameManager.Instance;
         var current = game.currentData;
         int index = game.activeSaveSlotNum;
+        if (uncertain.ContainsKey(index)) return false;
         string path = SlotPath(index);
+        bool hadPrimary = File.Exists(path);
         var preview = new PreviewData
         {
             isUsed = current.previewData.isUsed,
@@ -107,18 +128,28 @@ public class SaveDataManager
             shippingSlotRef = game.shippingSlot.Value,
             shopData = current.shopData,
             traitProgress = traitData,
+            weaponCodex = codex ?? current.weaponCodex,
+            commitId = Guid.NewGuid().ToString("N"),
             achievementHistoryIncomplete = current.achievementHistoryIncomplete || !current.achievementHistoryKnown
         };
 
         try
         {
             string json = JsonConvert.SerializeObject(snapshot, Formatting.Indented);
-            writeSnapshot(path, json);
+            if (background) await WriteInBackground(path, json);
+            else writeSnapshot(path, json);
         }
         catch (Exception error) when (IsSaveError(error))
         {
-            Debug.LogError($"슬롯 {index} 저장 실패: {error.Message}");
-            return false;
+            var outcome = InspectCommit(path, snapshot.commitId, current.commitId, hadPrimary);
+            if (outcome != CommitOutcome.Committed)
+            {
+                if (outcome == CommitOutcome.Unknown)
+                    uncertain[index] = (snapshot.commitId, current.commitId, hadPrimary);
+                Debug.LogError($"슬롯 {index} 저장 실패: {error.Message}");
+                return false;
+            }
+            Debug.LogWarning($"슬롯 {index} 저장 예외 후 본문 커밋을 확인했습니다: {error.Message}");
         }
 
         current.previewData = preview;
@@ -129,17 +160,49 @@ public class SaveDataManager
         current.traitRuntime = snapshot.traitRuntime;
         current.materialRefs = snapshot.materialRefs;
         current.traitProgress = traitData;
+        current.weaponCodex = snapshot.weaponCodex;
+        current.commitId = snapshot.commitId;
         wrapperPreviewData ??= ReadIndex();
         wrapperPreviewData.slots[index] = preview;
         try
         {
-            writeSnapshot(GetIndexPath(), JsonUtility.ToJson(wrapperPreviewData, true));
+            string indexJson = JsonUtility.ToJson(wrapperPreviewData, true);
+            if (background) await WriteInBackground(GetIndexPath(), indexJson);
+            else writeSnapshot(GetIndexPath(), indexJson);
         }
         catch (Exception error) when (IsSaveError(error))
         {
             Debug.LogWarning($"슬롯 본문은 저장되었습니다. 미리보기 갱신 실패: {error.Message}");
         }
         return true;
+    }
+
+    private async UniTask WriteInBackground(string path, string json)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        writeSnapshot(path, json);
+        await UniTask.CompletedTask;
+#else
+        await UniTask.SwitchToThreadPool();
+        try { writeSnapshot(path, json); }
+        finally { await UniTask.SwitchToMainThread(); }
+#endif
+    }
+
+    internal bool IsCommitUncertain(int slot) => uncertain.ContainsKey(slot);
+
+    private enum CommitOutcome { NotCommitted, Committed, Unknown }
+
+    private static CommitOutcome InspectCommit(string path, string candidate, string previous, bool hadPrimary)
+    {
+        try
+        {
+            string saved = ReadSlotFile(path).commitId;
+            if (saved == candidate) return CommitOutcome.Committed;
+            return saved == previous ? CommitOutcome.NotCommitted : CommitOutcome.Unknown;
+        }
+        catch (FileNotFoundException) when (!hadPrimary && previous == null) { return CommitOutcome.NotCommitted; }
+        catch (Exception error) when (IsSaveError(error)) { return CommitOutcome.Unknown; }
     }
 
     internal static void WriteAtomically(string path, string json)
@@ -171,10 +234,14 @@ public class SaveDataManager
 
     public bool StartLoad(int index)
     {
+        if (writingInBackground) return false;
         var game = GameManager.Instance;
         UserData data;
         try
         {
+            if (uncertain.TryGetValue(index, out var commit) &&
+                InspectCommit(SlotPath(index), commit.Candidate, commit.Previous, commit.HadPrimary) == CommitOutcome.Unknown)
+                throw new IOException("이전 슬롯 커밋을 확인할 수 없습니다.");
             data = ReadSlot(index);
             if (data == null)
             {
@@ -192,8 +259,10 @@ public class SaveDataManager
         }
 
         game.activeSaveSlotNum = index;
+        uncertain.Remove(index);
         game.currentData = data;
         game.gold.Value = data.previewData.goldRef;
+        game.shippingSlot.Value = data.shippingSlotRef;
         if (game.currentWeapon != null)
         {
             var selected = data.ownedWeapons == null ? data.myWeapons.FirstOrDefault() :
@@ -204,6 +273,7 @@ public class SaveDataManager
             game.currentWeapon.Value = selected;
         }
         game.traitService?.Load(data);
+        game.weaponCodex?.Load(data);
         return true;
     }
 
@@ -237,7 +307,7 @@ public class SaveDataManager
         if (File.Exists(path))
         {
             try { return ReadSlotFile(path); }
-            catch (Exception error) when (IsSaveError(error) && File.Exists(backup))
+            catch (Exception error) when (error is not UnsupportedWeaponCodexSaveException && IsSaveError(error) && File.Exists(backup))
             {
                 Debug.LogWarning($"슬롯 {index} 본문에 오류가 있어 백업을 복구합니다: {error.Message}");
             }
@@ -257,7 +327,7 @@ public class SaveDataManager
             stream.Flush(true);
         }
         if (File.Exists(path))
-            File.Replace(recovery, path, null);
+            File.Replace(recovery, path, path + ".corrupt-" + Guid.NewGuid().ToString("N"));
         else
             File.Move(recovery, path);
         return data;
@@ -267,10 +337,17 @@ public class SaveDataManager
 
     private static UserData ParseSlot(string json)
     {
-        var document = JObject.Parse(json);
+        var document = JObject.Parse(json, new JsonLoadSettings { DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error });
         if (document["previewData"] is not JObject)
             throw new JsonSerializationException("슬롯 미리보기 필드가 없습니다.");
+        var codex = WeaponCodexSaveData.Read(document["weaponCodex"]);
         var data = JsonUtility.FromJson<UserData>(json);
+        data.weaponCodex = codex;
+        var commit = document["commitId"];
+        if (commit != null && commit.Type != JTokenType.Null &&
+            (commit.Type != JTokenType.String || !Guid.TryParseExact((string)commit, "N", out _)))
+            throw new JsonSerializationException("슬롯 커밋 ID가 유효하지 않습니다.");
+        data.commitId = (string)commit;
         if (document.TryGetValue("ownedWeapons", out var owned) && owned.Type != JTokenType.Null &&
             (owned is not JArray entries || entries.Any(entry => entry is not JObject ||
                 entry["id"]?.Type != JTokenType.String || entry["index"]?.Type != JTokenType.Integer ||

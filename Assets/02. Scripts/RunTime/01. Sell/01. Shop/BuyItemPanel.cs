@@ -44,7 +44,12 @@ public class BuyItemPanel : MonoBehaviour
     {
         tmpTitle.SetText(item.ItemName);
         tmpDescription.SetText(item.Description);
-        StrUtiity.SetTmpText(tmpPrice, item.action.GetItemPrice(item)); // GC 부담 낮춤
+        var shop = GameManager.Instance.currentData.shopData;
+        bool atMaximum = item.action is UpgradeAnvil && shop.anvilLevel >= ShopSaveData.MaxAnvilLevel ||
+            item.action is UpgradeHammer && shop.hammerLevel >= ShopSaveData.MaxHammerLevel;
+        btnYes.interactable = !atMaximum;
+        if (atMaximum) tmpPrice.SetText("최대 레벨");
+        else StrUtiity.SetTmpText(tmpPrice, item.action.GetItemPrice(item));
     }
 
     private void YesButtonBehavior()
@@ -65,7 +70,16 @@ public class BuyItemPanel : MonoBehaviour
             return true;
         }
 
-        item.action.Execute(item);
+        if (item.action is UpgradeAnvil or UpgradeHammer)
+        {
+            var game = GameManager.Instance;
+            if (!game.traitService.TrySaveAction(() => item.action.Execute(item)))
+            {
+                game.ShowNotice("도구 강화를 저장하지 못했습니다.");
+                return false;
+            }
+        }
+        else item.action.Execute(item);
         GameManager.Instance.ShowNotice($"{StrUtiity.AttachJoSa(item.ItemName)} 완료 했습니다!");
         Debug.Log($"업그레이드 완료 : {item.ItemName}");
         return true;

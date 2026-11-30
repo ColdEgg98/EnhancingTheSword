@@ -42,7 +42,8 @@ public enum RewardType
     UnlockFeature,
     AdditionalGold,
     EnhanceGold,
-    End
+    End,
+    TraitPointsOnly
 }
 
 public enum ConditionType
@@ -57,5 +58,6 @@ public enum ConditionType
     TotalGold,
     Below,
     HasItem,
-    End
+    End,
+    HiddenWeaponDiscovered
 }

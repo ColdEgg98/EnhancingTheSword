@@ -22,16 +22,27 @@ public class AchievementUI : UIBase
         rectHeight = rect.rect.height;
     }
 
-    public async UniTask ShowSequence(Dictionary<EUIRole, string> data, string addKey, int traitPoints)
+    public async UniTask ShowSequence(Dictionary<EUIRole, string> data, string addKey, int traitPoints, string detail = null)
     {
+        if (!TryGetComponent<Canvas>(out var canvas)) canvas = gameObject.AddComponent<Canvas>();
+        canvas.overrideSorting = true;
+        canvas.sortingOrder = 210;
         base.Init(data);
         if (traitPointsText != null)
         {
-            traitPointsText.text = $"특성 포인트 +{traitPoints} PT";
-            traitPointsText.gameObject.SetActive(traitPoints > 0);
+            traitPointsText.text = detail ?? $"특성 포인트 +{traitPoints} PT";
+            traitPointsText.gameObject.SetActive(detail != null || traitPoints > 0);
         }
 
-        await SetImageAsync(EUIRole.MainImage, addKey);
+        bool showIcon = !string.IsNullOrEmpty(addKey);
+        if (icon != null)
+        {
+            icon.sprite = null;
+            icon.enabled = showIcon;
+        }
+        if (showIcon) await SetImageAsync(EUIRole.MainImage, addKey);
+
+        if (this == null) return;
 
         await PlayAnimation();
     }
@@ -50,6 +61,6 @@ public class AchievementUI : UIBase
 
     protected override void SetInitTarget()
     {
-        InitializeTarget = GameObject.FindWithTag("AchievementTarget").transform;
+        InitializeTarget = GameObject.FindWithTag("AchievementTarget")?.transform;
     }
 }

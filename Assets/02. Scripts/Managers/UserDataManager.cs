@@ -20,7 +20,11 @@ public class UserDataManager
 
         // UI 표시
         string toast = message;
-        GameManager.Instance.traitService.PresentResult(() => GameManager.Instance.uiManager.UIFactory.ShowToast(toast));
+        GameManager.Instance.traitService.PresentResult(() =>
+        {
+            var factory = GameManager.Instance.uiManager?.UIFactory;
+            if (factory != null) factory.ShowToast(toast);
+        });
 
         if (value > 0)
         {
@@ -61,16 +65,29 @@ public class UserDataManager
 
     public void GetWeapon(int ID)
     {
-        if (!GameManager.Instance.allOfWeaponDictionary.ContainsKey(ID))
+        var game = GameManager.Instance;
+        if (!game.allOfWeaponDictionary.TryGetValue(ID, out var definition))
         {
             Debug.LogError($"❌ 확인되지 않은 무기 ID : {ID}");
             return;
         }
 
-        Weapon newWeapon = GameManager.Instance.allOfWeaponDictionary[ID];
-        GameManager.Instance.currentData.myWeapons.Add(newWeapon.CreateOwned());
-        GameManager.Instance.ShowToast($"{StrUtiity.AttachJoSa(newWeapon.WeaponName)} 획득했습니다.");
-        Debug.Log($"✅ 무기 추가됨 : {newWeapon.AddressID}");
+        void Award()
+        {
+            AddOwnedWeapon(definition);
+            game.traitService.PresentResult(() => game.ShowToast($"{StrUtiity.AttachJoSa(definition.WeaponName)} 획득했습니다."));
+        }
+        if (game.traitService.IsSavingAction) Award();
+        else if (!game.traitService.TrySaveAction(Award))
+            game.ShowNotice("무기 획득을 저장하지 못했습니다.");
+    }
+
+    internal void AddOwnedWeapon(Weapon definition)
+    {
+        var game = GameManager.Instance;
+        var weapon = definition.CreateOwned();
+        game.currentData.myWeapons.Add(weapon);
+        game.weaponCodex?.RegisterAcquired(weapon);
     }
 
     public void GetWeapon(string strID)

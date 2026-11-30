@@ -24,21 +24,24 @@ public class SaveSlot : MonoBehaviour
     void Start()
     {
         // 씬 로드 다음에 UIManager를 Init. sceneLoaded는 씬의 오브젝트들 awake 후 호출
-        SceneManager.sceneLoaded += (scene, mode) =>
-        {
-            if (scene.buildIndex == 3)
-            {
-                GameManager.Instance.uiManager.Init();
-                //GameManager.Instance.AddComponent<WarManager>();
-                GameManager.Instance.InitGameManager();
-
-                // 게임 실행 업적
-                GameManager.Instance.achievementManager.GameStartAchieved().Forget(); // 실행시 크래시
-            }
-        };
+        SceneManager.sceneLoaded -= OnMainSceneLoaded;
+        SceneManager.sceneLoaded += OnMainSceneLoaded;
 
         SetSlotButtons();
         SetPreviewText();
+    }
+
+    private static void OnMainSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (scene.buildIndex != 3) return;
+        SceneManager.sceneLoaded -= OnMainSceneLoaded;
+        var game = GameManager.Instance;
+        game.uiManager.Init();
+        game.InitGameManager();
+        game.weaponCodex.FlushDiscoveries();
+        game.weaponCodex.RecheckHiddenAchievements();
+        game.achievementManager.CheckToolUpgradeAchievement();
+        game.achievementManager.GameStartAchieved().Forget();
     }
 
     /// <summary>슬롯버튼에 SelectSaveSlot를 연결합니다.</summary>
@@ -69,22 +72,31 @@ public class SaveSlot : MonoBehaviour
         // class 기본값 때문에 빈 세이브면 isUsed가 false임
         if (!GameManager.Instance.currentData.previewData.isUsed)
         {
-            GameManager.Instance.currentData.previewData.isUsed = true;
-            // 기본 무기 지급
-            GameManager.Instance.currentData.myWeapons = new();
-            Weapon woodSword = GameManager.Instance.allOfWeaponDictionary[1].CreateOwned();
-            GameManager.Instance.gold.Value = 0;
-            GameManager.Instance.currentData.myWeapons.Add(woodSword); // 목검
-            GameManager.Instance.shippingSlot.Value = 1;
-            game.selectWeaponIndex.Value = 0;
-            game.currentWeapon.Value = woodSword;
-            if (!game.traitService.SaveCurrentGame())
+            var data = game.currentData;
+            if (!game.traitService.TrySaveAction(() =>
+            {
+                data.previewData.isUsed = true;
+                data.myWeapons.Clear();
+                var woodSword = game.allOfWeaponDictionary[1].CreateOwned();
+                game.gold.Value = 0;
+                data.myWeapons.Add(woodSword);
+                game.shippingSlot.Value = 1;
+                game.selectWeaponIndex.Value = 0;
+                game.currentWeapon.Value = woodSword;
+                game.weaponCodex.MarkNewSlot();
+                game.weaponCodex.RegisterAcquired(woodSword);
+            }))
             {
                 previewText[num].text = "저장에 실패했습니다. 다시 눌러 주세요";
                 return;
             }
-            GameManager.Instance.currentWeapon.Value = GameManager.Instance.currentData.myWeapons[0];
             SceneManager.LoadScene(2); // OpeningScene
+            return;
+        }
+
+        if (!game.weaponCodex.Migrate())
+        {
+            previewText[num].text = "무기 도감 기록을 저장하지 못했습니다. 다시 눌러 주세요";
             return;
         }
 

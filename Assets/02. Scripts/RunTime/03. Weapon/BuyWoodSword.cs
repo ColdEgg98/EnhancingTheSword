@@ -35,13 +35,22 @@ public class BuyWoodSword : MonoBehaviour
                 GameManager.Instance.uiManager.UIFactory.ShowNotice("골드가 부족합니다.", Color.white);
                 return;
             }
+            var game = GameManager.Instance;
+            if (!game.traitService.TrySaveAction(() =>
+            {
+                game.gold.Value -= swordPrice;
+                game.userDataManager.AddOwnedWeapon(game.allOfWeaponDictionary[1]);
+            }))
+            {
+                game.ShowNotice("목검 구매를 저장하지 못했습니다.");
+                return;
+            }
+
             // 진동 피드백
 #if UNITY_ANDROID || UNITY_IOS || UNITY_EDITOR
             Handheld.Vibrate();
 #endif
 
-            GameManager.Instance.gold.Value -= swordPrice;
-            GameManager.Instance.currentData.myWeapons.Add(GameManager.Instance.allOfWeaponDictionary[1].CreateOwned());
             GameManager.Instance.ShowToast($"목검을 구매했습니다.\n{StrUtiity.ToWonFormat(swordPrice)}를 사용했습니다.");
         }
         else

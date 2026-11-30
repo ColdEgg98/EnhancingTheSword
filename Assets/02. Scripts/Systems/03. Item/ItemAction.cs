@@ -60,24 +60,22 @@ public class UpgradeAnvil : IItemAction
 {
     public void Execute(MaterialItem item)
     {
-        GameManager.Instance.GetGold(-item.ItemPrice * GameManager.Instance.currentData.shopData.anvilLevel);
+        GameManager.Instance.GetGold(-GetItemPrice(item));
         GameManager.Instance.currentData.shopData.anvilLevel++;
         GameManager.Instance.currentData.chanceBonus += 3f;
 
-        // 풀업 업적
-        if (GameManager.Instance.currentData.shopData.hammerLevel == 4 && GameManager.Instance.currentData.shopData.anvilLevel == 5)
-            GameManager.Instance.achievementManager.CheckAchievement(ConditionType.AchieveCode, 19);
+        GameManager.Instance.achievementManager.CheckToolUpgradeAchievement();
     }
 
     public bool IsValid(MaterialItem item)
     {
-        if (GameManager.Instance.currentData.shopData.anvilLevel == 5)
+        if (GameManager.Instance.currentData.shopData.anvilLevel >= ShopSaveData.MaxAnvilLevel)
         {
-            GameManager.Instance.ShowNotice("이미 최대 레벨입니디.");
+            GameManager.Instance.ShowNotice("이미 최대 레벨입니다.");
             return false;
         }
 
-        if (GameManager.Instance.gold.Value < item.ItemPrice * GameManager.Instance.currentData.shopData.anvilLevel)
+        if (GameManager.Instance.gold.Value < GetItemPrice(item))
         {
             GameManager.Instance.ShowNotice("골드가 부족합니다.");
             return false;
@@ -88,7 +86,7 @@ public class UpgradeAnvil : IItemAction
 
     public long GetItemPrice(MaterialItem item)
     {
-        if (GameManager.Instance.currentData.shopData.anvilLevel >= 5)
+        if (GameManager.Instance.currentData.shopData.anvilLevel >= ShopSaveData.MaxAnvilLevel)
             return 0;
         else
             return item.ItemPrice * GameManager.Instance.currentData.shopData.anvilLevel;
@@ -99,25 +97,23 @@ public class UpgradeHammer : IItemAction
 {
     public void Execute(MaterialItem item)
     {
-        GameManager.Instance.GetGold(-item.ItemPrice * GameManager.Instance.currentData.shopData.hammerLevel);
+        GameManager.Instance.GetGold(-GetItemPrice(item));
         GameManager.Instance.currentData.chanceBonus += 3.5f;
         GameManager.Instance.currentData.enhanceGold += 5f;
         GameManager.Instance.currentData.shopData.hammerLevel++;
 
-        // 풀업 업적
-        if (GameManager.Instance.currentData.shopData.hammerLevel == 4 && GameManager.Instance.currentData.shopData.anvilLevel == 5)
-        GameManager.Instance.achievementManager.CheckAchievement(ConditionType.AchieveCode, 19);
+        GameManager.Instance.achievementManager.CheckToolUpgradeAchievement();
     }
 
     public bool IsValid(MaterialItem item)
     {
-        if (GameManager.Instance.currentData.shopData.hammerLevel == 4)
+        if (GameManager.Instance.currentData.shopData.hammerLevel >= ShopSaveData.MaxHammerLevel)
         {
             GameManager.Instance.ShowNotice("이미 최대 레벨입니다.");
             return false;
         }
 
-        if (GameManager.Instance.gold.Value < item.ItemPrice * GameManager.Instance.currentData.shopData.hammerLevel)
+        if (GameManager.Instance.gold.Value < GetItemPrice(item))
         {
             GameManager.Instance.ShowNotice("골드가 부족합니다.");
             return false;
@@ -127,7 +123,7 @@ public class UpgradeHammer : IItemAction
 
     public long GetItemPrice(MaterialItem item)
     {
-        if (GameManager.Instance.currentData.shopData.hammerLevel >= 3)
+        if (GameManager.Instance.currentData.shopData.hammerLevel >= ShopSaveData.MaxHammerLevel)
             return 0;
         else
             return item.ItemPrice * GameManager.Instance.currentData.shopData.hammerLevel;

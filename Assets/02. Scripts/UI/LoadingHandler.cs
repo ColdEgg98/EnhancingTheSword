@@ -29,6 +29,7 @@ public class LoadingHandler : MonoBehaviour
     private int totalTasks;
     private int completedTasks;
     private TraitCatalog traitCatalog;
+    private WeaponCodexCatalog weaponCodexCatalog;
 
     private sealed class TraitCatalogData
     {
@@ -120,6 +121,8 @@ public class LoadingHandler : MonoBehaviour
     {
         // Wrapper를 통해 리스트 복원
         var wrapper = JsonConvert.DeserializeObject<DataWrapper<Weapon>>(json);
+        try { weaponCodexCatalog = new WeaponCodexCatalog(wrapper.items); }
+        catch (ArgumentException error) { Debug.LogError($"무기 도감 카탈로그 로드 실패: {error.Message}"); }
         foreach (var w in wrapper.items)
         {
             if (!allOfWeaponDictionary.ContainsKey(w.Index))
@@ -187,5 +190,28 @@ public class LoadingHandler : MonoBehaviour
         GameManager.Instance.AchieveByCondition = AchieveByCondition;
         GameManager.Instance.allOfItemsDictionary = allOfItemsDictionary;
         GameManager.Instance.traitService.SetCatalog(traitCatalog);
+        LoadWeaponCollection();
+    }
+
+    private void LoadWeaponCollection()
+    {
+        var codex = GameManager.Instance.weaponCodex;
+        try
+        {
+            var resource = Resources.Load<TextAsset>("Data/WeaponCollectionConfig");
+            if (resource == null) throw new ArgumentException("무기 수집 보상 설정을 찾을 수 없습니다.");
+            codex.Configure(weaponCodexCatalog, WeaponCollectionConfig.Parse(resource.text));
+        }
+        catch (Exception error) when (error is JsonException or ArgumentException or OverflowException)
+        {
+            codex.Configure(weaponCodexCatalog, null);
+            Debug.LogError($"무기 수집 보상 로드 실패: {error.Message}");
+        }
+        if (weaponCodexCatalog == null) return;
+        var missing = weaponCodexCatalog.Ordered.Where(entry =>
+            string.IsNullOrWhiteSpace(entry.Weapon.Description) || !entry.Weapon.HasCodexPrice)
+            .Select(entry => entry.Id).ToArray();
+        if (missing.Length > 0)
+            Debug.LogWarning($"무기 도감 설명 또는 가격 누락 ID: {string.Join(", ", missing)}");
     }
 }
