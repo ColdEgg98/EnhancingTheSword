@@ -12494,7 +12494,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   targetImage: {fileID: 864530987}
-  soulBindingVfx: {fileID: 6809986353265006840, guid: 519fa75c001343f38166556894877d7a, type: 3}
+  soulBindingVfx: {fileID: 6127377877213187443, guid: de498962ce34b1a47ab8d1b36b2e08f9, type: 3}
   weaponNameText: {fileID: 160200895}
   probabilityText: {fileID: 1289700726}
   probabilityTraitCard: {fileID: 114001, guid: e07db16fb9864f5eaf0ef337649841ca, type: 3}

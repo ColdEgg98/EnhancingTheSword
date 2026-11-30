@@ -28,7 +28,7 @@ public class EnhancingEffect : MonoBehaviour
         PEndEffect.Play();
     }
 
-    public void PlaySoulRegen(UnityEngine.UI.Image weapon, GameObject effectPrefab, int lostLevels)
+    public void PlaySoulRegen(UnityEngine.UI.Image weapon, int lostLevels)
     {
         GameManager.Instance.soundManager.PlayFixedPitchSFX("Break");
         var canvas = weapon.GetComponentInParent<Canvas>().rootCanvas;
@@ -37,7 +37,7 @@ public class EnhancingEffect : MonoBehaviour
         var darkness = veil.gameObject.AddComponent<UnityEngine.UI.Image>();
         darkness.raycastTarget = false;
         darkness.color = new Color(0.06f, 0.02f, 0.10f, 0.58f);
-        if (effectPrefab != null) Instantiate(effectPrefab, weapon.transform, false);
+        if (weapon.TryGetComponent<SoulWeaponView>(out var soulView)) soulView.PlayRegeneration();
         darkness.DOFade(0, 0.25f).SetDelay(0.35f).SetUpdate(true).SetLink(veil.gameObject)
             .OnComplete(() => Destroy(veil.gameObject));
         GameManager.Instance.ShowToast(lostLevels == 0 ? "검혼의 의지 · 단계 유지" : $"검혼의 의지 · {lostLevels}단계 하락");

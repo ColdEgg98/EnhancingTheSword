@@ -21,6 +21,12 @@ public sealed class SoulWeaponView : MonoBehaviour, IPointerDownHandler, IPointe
     private float absorbTime;
     private RectTransform modal;
     private GameObject bindingEffect;
+    private SoulBindingVfxController bindingVfx;
+    private RectTransform weaponRect;
+    private System.Action refreshWeaponName;
+    private Weapon confirmationWeapon;
+    private Weapon presentingWeapon;
+    private Weapon effectWeapon;
     private int displayedUnits;
     private int displayedRevivals;
     private bool hydrated;
@@ -36,7 +42,7 @@ public sealed class SoulWeaponView : MonoBehaviour, IPointerDownHandler, IPointe
 
     private InputActions input;
 
-    public void Initialize(GameObject effect, TMP_FontAsset labelFont)
+    public void Initialize(GameObject effect, TMP_FontAsset labelFont, System.Action refreshName)
     {
         game = GameManager.Instance;
         service = game.traitService;
@@ -44,6 +50,8 @@ public sealed class SoulWeaponView : MonoBehaviour, IPointerDownHandler, IPointe
         input = FindAnyObjectByType<InputActions>();
         font = labelFont;
         bindingEffect = effect;
+        weaponRect = (RectTransform)transform;
+        refreshWeaponName = refreshName;
 
         ring = TraitScreen.Box("부활 영혼", transform);
         TraitScreen.Stretch(ring);
@@ -51,9 +59,12 @@ public sealed class SoulWeaponView : MonoBehaviour, IPointerDownHandler, IPointe
         TraitScreen.Stretch(auraRect);
         aura = auraRect.gameObject.AddComponent<RawImage>();
         aura.raycastTarget = false;
-        var fx = effect.GetComponent<SoulBindingVfx>();
-        aura.material = fx.GlowMaterial;
-        aura.texture = fx.GlowMaterial.mainTexture;
+        var glowMaterial = effect != null ? effect.GetComponent<SoulBindingVfxController>().GlowMaterial : null;
+        if (glowMaterial != null)
+        {
+            aura.material = glowMaterial;
+            aura.texture = glowMaterial.mainTexture;
+        }
         aura.color = new Color(1f, 1f, 1f, 0.45f);
         amount = TraitScreen.Text("부활 진행", ring, font, "", 20, TextAlignmentOptions.Center);
         var rect = amount.rectTransform;
@@ -66,12 +77,14 @@ public sealed class SoulWeaponView : MonoBehaviour, IPointerDownHandler, IPointe
     private void OnDestroy()
     {
         if (service != null) service.Changed -= Refresh;
+        if (bindingVfx != null) bindingVfx.Completed -= EndBindingPresentation;
         if (modal != null) CloseModal();
     }
 
     private void OnDisable()
     {
         CancelHold();
+        ResetBindingPresentation();
         CancelAbsorption();
         if (modal != null) CloseModal();
     }
@@ -82,6 +95,16 @@ public sealed class SoulWeaponView : MonoBehaviour, IPointerDownHandler, IPointe
         pointer = e.pointerId;
         pressedAt = Time.unscaledTime;
         pressedWeapon = game.currentWeapon.Value;
+        if (game.currentData.soulWeapon?.IsBound(pressedWeapon.InstanceId) != true)
+        {
+            var effect = GetBindingVfx();
+            EndBindingPresentation();
+            if (effect != null)
+            {
+                effectWeapon = pressedWeapon;
+                effect.Begin(weaponRect, HoldSeconds);
+            }
+        }
     }
 
     public void OnPointerUp(PointerEventData e)
@@ -98,6 +121,7 @@ public sealed class SoulWeaponView : MonoBehaviour, IPointerDownHandler, IPointe
 
     private void CancelHold()
     {
+        if (pointer.HasValue && bindingVfx != null) bindingVfx.Cancel();
         pointer = null;
         pressedWeapon = null;
     }
@@ -105,6 +129,10 @@ public sealed class SoulWeaponView : MonoBehaviour, IPointerDownHandler, IPointe
     private void Update()
     {
         if (game == null) return;
+        if (confirmationWeapon != null && confirmationWeapon != game.currentWeapon.Value)
+            CloseModal();
+        if (effectWeapon != null && effectWeapon != game.currentWeapon.Value)
+            ResetBindingPresentation();
         if (animateGauge)
         {
             absorbTime += Time.unscaledDeltaTime;
@@ -140,23 +168,84 @@ public sealed class SoulWeaponView : MonoBehaviour, IPointerDownHandler, IPointe
         if (!pointer.HasValue) return;
         var data = EventSystem.current?.currentInputModule;
         if (data == null || !CanInteract() || pressedWeapon != game.currentWeapon.Value) { CancelHold(); return; }
-        if (Time.unscaledTime - pressedAt < HoldSeconds) return;
+        float progress = (Time.unscaledTime - pressedAt) / HoldSeconds;
+        if (bindingVfx != null && game.currentData.soulWeapon?.IsBound(pressedWeapon.InstanceId) != true)
+            bindingVfx.SetProgress(progress);
+        if (progress < 1f) return;
         var weapon = pressedWeapon;
-        CancelHold();
+        pointer = null;
+        pressedWeapon = null;
 
         var soul = game.currentData.soulWeapon;
         if (soul?.IsBound(weapon.InstanceId) == true)
+        {
+            if (bindingVfx != null) bindingVfx.Cancel();
             ShowDialog($"영혼의 역사\n부활 {soul.revivals}회\n{(soul.Evolved ? "진화 완료" : "진화 전")}", null);
+        }
         else if (soul?.weaponId != null)
+        {
+            confirmationWeapon = weapon;
             ShowDialog("귀속을 변경하면 이전 무기의 역사·진화·부활 대기가 사라집니다.", () => Bind(weapon));
+        }
         else
             Bind(weapon);
     }
 
     private void Bind(Weapon weapon)
     {
-        if (!CanInteract() || game.currentWeapon.Value != weapon || !service.TryBind(weapon)) return;
-        if (bindingEffect != null) Instantiate(bindingEffect, transform, false).transform.SetAsLastSibling();
+        if (!CanInteract() || game.currentWeapon.Value != weapon)
+        {
+            if (bindingVfx != null) bindingVfx.Cancel();
+            return;
+        }
+
+        // TryBind publishes the saved state synchronously. Hold the nameplate until the flash finishes.
+        if (bindingVfx != null && bindingVfx.IsHolding) presentingWeapon = weapon;
+        if (service.TryBind(weapon))
+        {
+            if (bindingVfx != null) bindingVfx.Confirm();
+        }
+        else
+        {
+            if (bindingVfx != null) bindingVfx.Cancel();
+            EndBindingPresentation();
+        }
+    }
+
+    public bool IsPresentingBinding(Weapon weapon) => presentingWeapon != null && presentingWeapon == weapon;
+
+    public void PlayRegeneration()
+    {
+        if (presentingWeapon != null || pointer.HasValue || confirmationWeapon != null) return;
+        var effect = GetBindingVfx();
+        if (effect == null) return;
+        effectWeapon = game.currentWeapon.Value;
+        effect.PlayPreview(weaponRect);
+    }
+
+    private SoulBindingVfxController GetBindingVfx()
+    {
+        if (bindingEffect == null) return null;
+        if (bindingVfx == null)
+        {
+            bindingVfx = Instantiate(bindingEffect, transform, false).GetComponent<SoulBindingVfxController>();
+            bindingVfx.Completed += EndBindingPresentation;
+        }
+        return bindingVfx;
+    }
+
+    private void ResetBindingPresentation()
+    {
+        effectWeapon = null;
+        if (bindingVfx != null) bindingVfx.ResetEffect();
+        EndBindingPresentation();
+    }
+
+    private void EndBindingPresentation()
+    {
+        if (presentingWeapon == null) return;
+        presentingWeapon = null;
+        refreshWeaponName?.Invoke();
     }
 
     private void ShowDialog(string text, System.Action confirm)
@@ -171,7 +260,7 @@ public sealed class SoulWeaponView : MonoBehaviour, IPointerDownHandler, IPointe
         var label = TraitScreen.Text("안내", modal, font, text, 24, TextAlignmentOptions.Center);
         TraitScreen.Stretch(label.rectTransform, 20, 20, 80, 20);
         AddButton(confirm == null ? "닫기" : "취소", confirm == null ? 0 : -85, CloseModal);
-        if (confirm != null) AddButton("귀속 변경", 85, () => { CloseModal(); confirm(); });
+        if (confirm != null) AddButton("귀속 변경", 85, () => { CloseModal(true); confirm(); });
         input?.SetTraitScreenOpen(true);
     }
 
@@ -186,8 +275,13 @@ public sealed class SoulWeaponView : MonoBehaviour, IPointerDownHandler, IPointe
         TraitScreen.Stretch(TraitScreen.Text("Label", rect, font, caption, 21, TextAlignmentOptions.Center).rectTransform);
     }
 
-    private void CloseModal()
+    private void CloseModal() => CloseModal(false);
+
+    private void CloseModal(bool confirming)
     {
+        if (!confirming && confirmationWeapon != null && bindingVfx != null)
+            bindingVfx.Cancel();
+        confirmationWeapon = null;
         modal.gameObject.SetActive(false);
         Destroy(modal.gameObject);
         modal = null;
@@ -214,8 +308,11 @@ public sealed class SoulWeaponView : MonoBehaviour, IPointerDownHandler, IPointe
                 absorb = TraitScreen.Box("영혼 흡수", transform);
                 absorb.sizeDelta = new Vector2(32, 32);
                 var particle = absorb.gameObject.AddComponent<RawImage>();
-                particle.material = bindingEffect.GetComponent<SoulBindingVfx>().GlowMaterial;
-                particle.texture = particle.material.mainTexture;
+                if (bindingEffect != null)
+                {
+                    particle.material = bindingEffect.GetComponent<SoulBindingVfxController>().GlowMaterial;
+                    particle.texture = particle.material.mainTexture;
+                }
                 particle.raycastTarget = false;
                 animateGauge = true;
                 absorbTime = 0;

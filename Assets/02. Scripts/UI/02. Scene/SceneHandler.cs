@@ -11,7 +11,7 @@ public class SceneHandler : MonoBehaviour
     [Header("UI Elements")]
     [SerializeField] private Image targetImage; // 무기 이미지
     [SerializeField] private GameObject soulBindingVfx;
-    public GameObject SoulBindingEffect => soulBindingVfx;
+    private SoulWeaponView soulWeaponView;
     private Material _material;
     private int _flashID;
     [SerializeField] private TextMeshProUGUI weaponNameText; // 무기 이름
@@ -51,7 +51,8 @@ public class SceneHandler : MonoBehaviour
         }
         traitService = GameManager.Instance.traitService;
         traitService.Changed += RefreshWeaponInfo;
-        targetImage.gameObject.AddComponent<SoulWeaponView>().Initialize(soulBindingVfx, weaponNameText.font);
+        soulWeaponView = targetImage.gameObject.AddComponent<SoulWeaponView>();
+        soulWeaponView.Initialize(soulBindingVfx, weaponNameText.font, RefreshWeaponInfo);
         RefreshWeaponInfo();
         GameManager.Instance.uiManager.TipTextAppend("강화 하기 (Space)");
         GameManager.Instance.uiManager.TipTextAppend("가방 열기 (E)");
@@ -121,7 +122,8 @@ public class SceneHandler : MonoBehaviour
     {
         var soul = GameManager.Instance.currentData?.soulWeapon;
         string prefix = "";
-        if (soul?.IsBound(target.InstanceId) == true)
+        if (soul?.IsBound(target.InstanceId) == true &&
+            (soulWeaponView == null || !soulWeaponView.IsPresentingBinding(target)))
         {
             string title = soul.Evolved ? "[영겁의]" : "[영혼의]";
             prefix = $"<color=#D8BBFF><size=84%>{title}</size></color> ";

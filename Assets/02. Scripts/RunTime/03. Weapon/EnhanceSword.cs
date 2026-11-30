@@ -235,7 +235,7 @@ public class EnhanceSword : MonoBehaviour
             {
                 if (lower.Index != weapon.Index) ReplaceWeapon(slot, lower);
                 ResetAttemptEffect();
-                service.PresentResult(() => EffectHandler.PlaySoulRegen(targetImage, scene?.SoulBindingEffect, weapon.Index - lower.Index));
+                service.PresentResult(() => EffectHandler.PlaySoulRegen(targetImage, weapon.Index - lower.Index));
             }
             else ApplyFailure(slot, weapon, lower, outcome.Failure.Value);
         }
