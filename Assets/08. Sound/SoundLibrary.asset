@@ -108,3 +108,8 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: bb3fa50d139f45ac81deef27a3b21045, type: 3}
     volume: 0.75
     pitchVariance: 0
+  - soundName: WeaponSummon
+    type: 1
+    clip: {fileID: 8300000, guid: f19a0ee2dd0049fab068737e7c76d3c5, type: 3}
+    volume: 0.8
+    pitchVariance: 0

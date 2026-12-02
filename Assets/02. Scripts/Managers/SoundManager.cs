@@ -68,6 +68,20 @@ public class SoundManager : MonoBehaviour
         }
     }
 
+    internal bool PlayExclusiveSFX(string name, AudioSource source)
+    {
+        if (!TryGetClip(name, SoundType.SFX, out var data) || data.type != SoundType.SFX || data.clip == null)
+            return false;
+
+        source.outputAudioMixerGroup = sfxPlayer != null ? sfxPlayer.outputAudioMixerGroup : null;
+        source.volume = data.volume * (sfxPlayer != null ? sfxPlayer.volume : 1f);
+        source.mute = sfxPlayer != null && sfxPlayer.mute;
+        source.pitch = 1f;
+        source.clip = data.clip;
+        source.Play();
+        return true;
+    }
+
     public void PlayBGM(string name)
     {
         if (TryGetClip(name, SoundType.BGM, out SoundData data))

@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &100001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 224001}
+  - component: {fileID: 114001}
+  m_Layer: 5
+  m_Name: Weapon Box Summon Stage
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!224 &224001
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100001}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &114001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a2dcea565b64a85aabbcd013bf5d61d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  floor: {fileID: 2800000, guid: 1953ae01642a455fa098335bc0087dfa, type: 3}
+  outerRunes: {fileID: 2800000, guid: dc46116bcda9408c896a33c9befb08f2, type: 3}
+  innerRunes: {fileID: 2800000, guid: 3fb12a467103490da6aa4e1cc9fefb54, type: 3}
+  seal: {fileID: 2800000, guid: c4ebe47d0b024c9f93372982687d558e, type: 3}
+  groundGlow: {fileID: 2800000, guid: bf725cf63ae840d2ab0ea3c2c6299563, type: 3}
+  beamCore: {fileID: 2800000, guid: 81a8e2ce08704c3091afd53b0d19abdf, type: 3}
+  beamOuter: {fileID: 2800000, guid: d0584f12570b473bb8a2d0fdcf6a3e5d, type: 3}
+  streak: {fileID: 2800000, guid: dfbe877b396d42c0a58df1cbea483e16, type: 3}
+  spark: {fileID: 2800000, guid: 3bd54c4fab7b4ac1989e4b3f379cdc4f, type: 3}
+  lightning: {fileID: 2800000, guid: 9879031c3e294ee79aa65283aa69b436, type: 3}
+  flash: {fileID: 2800000, guid: 997ce8ba4a4c46ffad867de0dfd0cf2e, type: 3}
+  shockwave: {fileID: 2800000, guid: 071e19cbffe145c9b72ef76139ec4ff2, type: 3}
+  glowNoise: {fileID: 2800000, guid: bdcaaf95eb944ef08f2774b84408060d, type: 3}
+  beamShader: {fileID: 4800000, guid: 3a280eb0e56e45b69e8f644c5450f512, type: 3}
+  additiveShader: {fileID: 4800000, guid: 7704c0b40beb968468709ae041253e61, type: 3}
+  borderShader: {fileID: 4800000, guid: ed39bcea82614e37a82125ba0109d80a, type: 3}

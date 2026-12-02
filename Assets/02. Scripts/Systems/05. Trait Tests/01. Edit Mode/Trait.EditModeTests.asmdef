@@ -1,1 +1,1 @@
-{"name":"Trait.EditModeTests","references":["Traits"],"includePlatforms":["Editor"],"optionalUnityReferences":["TestAssemblies"]}
+{"name":"Trait.EditModeTests","references":["Traits","UnityEngine.UI"],"includePlatforms":["Editor"],"optionalUnityReferences":["TestAssemblies"]}

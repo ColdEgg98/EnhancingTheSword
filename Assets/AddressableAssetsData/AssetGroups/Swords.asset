@@ -20,6 +20,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0470d61d835f76040845889716349e7b
+    m_Address: Wado Ichimonji
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0542179b48d2c3f4aa8033fd1b28d6a5
     m_Address: Jeweled Sword
     m_ReadOnly: 0

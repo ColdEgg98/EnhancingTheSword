@@ -69,6 +69,10 @@ public class AchievementManager
                         GameManager.Instance.weaponCodex?.RegisteredHiddenIds().Contains((int)value) == true)
                         Complete(a);
                 }
+                else if (cType == ConditionType.HasItem)
+                {
+                    if (HasItemCheck(a)) Complete(a, a.RewardType == RewardType.UnlockFeature);
+                }
                 // 기능 해금 업적
                 else if (a.ConditionValue == value && a.RewardType == RewardType.UnlockFeature)
                 {
@@ -78,14 +82,6 @@ public class AchievementManager
                 // 낮을 업적 조건 확인
                 else if (a.ConditionValue >= value && a.ConditionType == ConditionType.Below)
                 {
-                    Complete(a);
-                }
-
-                // 아이템 조건
-                else if (a.ConditionType == ConditionType.HasItem)
-                {
-                    if (!HasItemCheck(a)) return;
-
                     Complete(a);
                 }
 
@@ -107,6 +103,13 @@ public class AchievementManager
     private void Complete(Achievement achievement, bool unlockFeature = false)
     {
         var game = GameManager.Instance;
+        if (!game.traitService.IsSavingAction && achievement.RewardType == RewardType.Item &&
+            !string.IsNullOrEmpty(achievement.ItemRewardAddress) &&
+            game.allOfItemsDictionary[achievement.ItemRewardAddress] is MaterialItem { WeaponBox: not null })
+        {
+            game.traitService.TrySaveAction(() => Complete(achievement));
+            return;
+        }
         if (!processing.Add(achievement.AchivementID))
             return;
 
@@ -143,7 +146,9 @@ public class AchievementManager
     private bool HasItemCheck(Achievement a)
     {
         ReactiveCollection<Weapon> weapons = GameManager.Instance.GetMyWeapons();
-        List<MaterialItem> materialItems = new List<MaterialItem>();
+        var materialItems = GameManager.Instance.currentData.materials;
+        if (a.ItemIndexes == null || a.HasItemAmount == null || a.ItemIndexes.Count == 0 ||
+            a.HasItemAmount.Count != a.ItemIndexes.Count) return false;
         int condition;
 
         for (int i = 0; i < a.ItemIndexes.Count; i++)
@@ -157,7 +162,7 @@ public class AchievementManager
 
             else
             {
-                condition = materialItems.Count(m => m.ItemName == a.ItemIndexes[i]);
+                condition = materialItems.Count(m => m.AddressID == a.ItemIndexes[i] || m.ItemName == a.ItemIndexes[i]);
             }
 
             if (condition < a.HasItemAmount[i])
@@ -193,7 +198,7 @@ public class AchievementManager
                 GameManager.Instance.traitService.PresentResult(() => GameManager.Instance.ShowToast($"업적 보상 : 골드 획득량 {StrUtiity.ColorText(value.ToString() + "%")} 증가"));
                 break;
             case RewardType.Item:
-                GameManager.Instance.userDataManager.GetItem(a.ItemRewardAddress);
+                GameManager.Instance.userDataManager.GetItems(a.ItemRewardAddress, Math.Max(1, a.ItemRewardQuantity));
                 break;
             case RewardType.EnhanceGold:
                 GameManager.Instance.currentData.enhanceGold += value;

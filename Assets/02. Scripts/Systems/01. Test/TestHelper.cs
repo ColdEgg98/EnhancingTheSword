@@ -44,6 +44,9 @@ public class TestHelper : MonoBehaviour
     [Header("Toggle")]
     [SerializeField] private Toggle colorToggle;
     private Color c;
+#if UNITY_EDITOR
+    private TestWeaponBoxMenu boxMenu;
+#endif
 
 
     private void Awake()
@@ -67,12 +70,18 @@ public class TestHelper : MonoBehaviour
         
         // 인풋 필드 이벤트 연결
         InputFieldsInit();
+#if UNITY_EDITOR
+        boxMenu = new TestWeaponBoxMenu(ButtonsTarget.transform, goldAmountInput.textComponent.font);
+#endif
     }
 
     private void CallTesterUI()
     {
         TesterUI.SetActive(!TesterUI.activeSelf);
         Panel.SetActive(TesterUI.activeSelf);
+#if UNITY_EDITOR
+        if (!TesterUI.activeSelf) boxMenu?.Close();
+#endif
     }
 
     private void SetGameObjectsActive()
@@ -189,6 +198,9 @@ public class TestHelper : MonoBehaviour
     public void XButton()
     {
         TesterUI.SetActive(false);
+#if UNITY_EDITOR
+        boxMenu?.Close();
+#endif
         Panel.SetActive(false);
         foreach (GameObject g in gameObjects)
         {

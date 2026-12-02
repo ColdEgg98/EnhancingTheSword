@@ -189,8 +189,34 @@ public class LoadingHandler : MonoBehaviour
         GameManager.Instance.allOfWeaponDictionary = allOfWeaponDictionary;
         GameManager.Instance.AchieveByCondition = AchieveByCondition;
         GameManager.Instance.allOfItemsDictionary = allOfItemsDictionary;
+        LoadWeaponBoxes();
         GameManager.Instance.traitService.SetCatalog(traitCatalog);
         LoadWeaponCollection();
+    }
+
+    private void LoadWeaponBoxes()
+    {
+        var game = GameManager.Instance;
+        var resource = Resources.Load<TextAsset>("Data/WeaponRandomBoxes");
+        if (resource == null) return;
+        try
+        {
+            var catalog = JsonConvert.DeserializeObject<WeaponBoxCatalogData>(resource.text);
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            if (catalog?.Items == null || catalog.Items.Any(item => item?.WeaponBox == null || !item.IsConsumable ||
+                string.IsNullOrWhiteSpace(item.AddressID) || allOfItemsDictionary.Contains(item.AddressID) ||
+                !ids.Add(item.AddressID)) || !ids.Contains(catalog.DailyItemId))
+                throw new ArgumentException("상자 아이템 또는 일일 상품 ID가 유효하지 않습니다.");
+
+            foreach (var box in catalog.Items)
+                allOfItemsDictionary.Add(box.AddressID, box);
+            game.weaponBoxes.Configure(catalog.DefaultWeights);
+            game.dailyWeaponBox.Configure(catalog.DailyItemId);
+        }
+        catch (Exception error) when (error is JsonException or ArgumentException)
+        {
+            Debug.LogError($"무기 랜덤 박스 카탈로그 로드 실패: {error.Message}");
+        }
     }
 
     private void LoadWeaponCollection()

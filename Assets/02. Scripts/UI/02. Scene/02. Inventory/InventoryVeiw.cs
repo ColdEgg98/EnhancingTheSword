@@ -30,6 +30,9 @@ public class InventoryView : MonoBehaviour
     public event Action<int, int> OnItemSwapped; // originIndex, targetIndex
 
     public bool IsPanelActive => inventoryPanel.activeSelf;
+    internal int SlotCount => contents.Length;
+    internal TMP_FontAsset InventoryFont => soulSlotFont;
+    internal Transform OverlayHost => inventoryPanel.GetComponentInParent<Canvas>().rootCanvas.transform;
     public Image GetSlotImage(int index) => contents[index];
 
     private void Awake()
@@ -68,12 +71,55 @@ public class InventoryView : MonoBehaviour
     public void ClearSlots()
     {
         if (soulSlotLabel != null) soulSlotLabel.gameObject.SetActive(false);
+        foreach (var label in stackLabels.Values) label.gameObject.SetActive(false);
         foreach (var content in contents)
         {
             if (content == null) continue;
             content.color = Color.clear;
             content.raycastTarget = false;
         }
+    }
+
+    private readonly Dictionary<int, TextMeshProUGUI> stackLabels = new();
+    private RectTransform pager;
+    private Button previousPage, nextPage;
+    private TextMeshProUGUI pageLabel;
+
+    internal void SetBoxCount(int index, int quantity)
+    {
+        if (!stackLabels.TryGetValue(index, out var label))
+        {
+            label = TraitScreen.Text("Box Quantity", contents[index].transform, TMP_Settings.defaultFontAsset,
+                "", 24, TextAlignmentOptions.BottomRight);
+            label.color = Color.white;
+            var outline = label.gameObject.AddComponent<Outline>();
+            outline.effectColor = Color.black;
+            TraitScreen.Stretch(label.rectTransform, 3, 5, 3, 4);
+            stackLabels.Add(index, label);
+        }
+        label.text = quantity.ToString();
+        label.gameObject.SetActive(true);
+    }
+
+    internal void SetPage(int page, int pageCount, Action<int> change, TMP_FontAsset font)
+    {
+        if (pager == null)
+        {
+            if (pageCount <= 1) return;
+            var layout = TraitScreen.Box("Inventory Pages", inventoryPanel.transform);
+            pager = WeaponCodexLayout.Row("Page Controls", layout, 62, 4);
+            layout.sizeDelta = new Vector2(380, 62);
+            layout.anchoredPosition = new Vector2(0, -490);
+            TraitScreen.Stretch(pager);
+            previousPage = WeaponCodexLayout.Button("‹", pager, font, () => change(-1), out var left);
+            pageLabel = WeaponCodexLayout.Label("Page", pager, font, "", 24, TextAlignmentOptions.Center);
+            nextPage = WeaponCodexLayout.Button("›", pager, font, () => change(1), out var right);
+            left.fontSizeMax = right.fontSizeMax = 28;
+        }
+        pager.gameObject.SetActive(pageCount > 1);
+        pageLabel.text = $"{page + 1} / {pageCount}";
+        previousPage.interactable = page > 0;
+        nextPage.interactable = page + 1 < pageCount;
     }
 
     // 팁 정리 + 슬롯 정리 + 패널 끄기 — 인벤토리를 완전히 닫을 때만 호출

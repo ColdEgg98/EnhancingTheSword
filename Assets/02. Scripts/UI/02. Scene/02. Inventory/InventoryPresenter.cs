@@ -8,6 +8,7 @@ public class InventoryPresenter : MonoBehaviour
 {
     [SerializeField] private InventoryView weaponView;
     [SerializeField] private InventoryView itemView;
+    [SerializeField] private WeaponBoxStage weaponBoxStage;
 
     private class Tab
     {
@@ -15,12 +16,15 @@ public class InventoryPresenter : MonoBehaviour
         public InventoryModel Model;
         public bool Dirty = true;     // 최초엔 로딩 필요
         public bool Loading;          // 중복 로딩 방지
+        public int Page;
     }
 
     private Tab[] tabs;
     private int activeIndex = 0;
     private Tab Active => tabs[activeIndex];
     private EnhanceSword enhanceSword;
+    private WeaponBoxView weaponBoxView;
+    private bool BoxOpen => weaponBoxView != null && weaponBoxView.IsOpen;
     private bool IsEnhancing => enhanceSword != null && enhanceSword.isEnhancing;
 
     private void Awake()
@@ -32,7 +36,7 @@ public class InventoryPresenter : MonoBehaviour
             new Tab { View = itemView,   Model = new MaterialInventoryModel() },
         };
 
-        GameManager.Instance.traitService.Changed += MarkWeaponsDirty;
+        GameManager.Instance.traitService.Changed += MarkInventoryDirty;
         foreach (var t in tabs)
         {
             var tab = t; // 클로저 캡처용 지역 변수
@@ -54,17 +58,22 @@ public class InventoryPresenter : MonoBehaviour
         }
     }
 
-    private void MarkWeaponsDirty() => tabs[0].Dirty = true;
+    private void MarkInventoryDirty()
+    {
+        tabs[0].Dirty = true;
+        tabs[1].Dirty = true;
+    }
 
     private void OnDestroy()
     {
         if (GameManager.IsInstance)
-            GameManager.Instance.traitService.Changed -= MarkWeaponsDirty;
+            GameManager.Instance.traitService.Changed -= MarkInventoryDirty;
     }
 
     // 인스펙터 버튼/단축키용
     public void ToggleInventoryPanel()
     {
+        if (BoxOpen) return;
         if (Active.View.IsPanelActive) CloseInventory();
         else if (!IsEnhancing) OpenAsync().Forget();
     }
@@ -99,11 +108,19 @@ public class InventoryPresenter : MonoBehaviour
         {
             tab.Model.RefreshItems();
             tab.View.ClearSlots();
+            int capacity = tab.View.SlotCount;
+            int pages = Mathf.Max(1, (tab.Model.CurrentItems.Count + capacity - 1) / capacity);
+            if (tab.Model.Category == EInvenCategory.Item)
+            {
+                tab.Page = Mathf.Min(tab.Page, pages - 1);
+                tab.View.SetPage(tab.Page, pages, ChangeItemPage, weaponView.InventoryFont);
+            }
 
             var tasks = new List<UniTask>();
-            int count = Mathf.Min(tab.Model.CurrentItems.Count, 20); // 최대 20슬롯 방어
+            int offset = tab.Page * capacity;
+            int count = Mathf.Min(tab.Model.CurrentItems.Count - offset, capacity);
             for (int i = 0; i < count; i++)
-                tasks.Add(LoadSlotImageAsync(tab, i));
+                tasks.Add(LoadSlotImageAsync(tab, i, tab.Model.CurrentItems[offset + i]));
 
             await UniTask.WhenAll(tasks);
         }
@@ -118,12 +135,13 @@ public class InventoryPresenter : MonoBehaviour
         }
     }
 
-    private async UniTask LoadSlotImageAsync(Tab tab, int index)
+    private async UniTask LoadSlotImageAsync(Tab tab, int index, IViewable item)
     {
-        IViewable item = tab.Model.CurrentItems[index];
         Image slot = tab.View.GetSlotImage(index);
         await GameManager.Instance.aAResourceManager.SetSpriteAsync(item, slot);
         tab.View.SetupSlot(index, tab.Model.PreserveAspect);
+        if (tab.Model is MaterialInventoryModel materials && item is MaterialItem { WeaponBox: not null } box)
+            tab.View.SetBoxCount(index, materials.BoxQuantity(box));
         if (tab.Model.Category == EInvenCategory.Weapon && index == 0)
         {
             var soul = GameManager.Instance.currentData.soulWeapon;
@@ -133,6 +151,7 @@ public class InventoryPresenter : MonoBehaviour
 
     private async UniTaskVoid SwitchCategory()
     {
+        if (BoxOpen) return;
         int prev = activeIndex;
         activeIndex = (activeIndex + 1) % tabs.Length;
 
@@ -143,20 +162,47 @@ public class InventoryPresenter : MonoBehaviour
 
     private void HandleSlotClick(int index)
     {
-        if (IsEnhancing)
+        if (IsEnhancing || BoxOpen || Active.Loading)
             return;
+
+        int itemIndex = Active.Page * Active.View.SlotCount + index;
+        if (itemIndex >= Active.Model.CurrentItems.Count) return;
+        if (Active.Model.CurrentItems[itemIndex] is MaterialItem { WeaponBox: not null } box)
+        {
+            if (weaponBoxView == null)
+            {
+                weaponBoxView = gameObject.AddComponent<WeaponBoxView>();
+                weaponBoxView.ConfigureStage(weaponBoxStage);
+                weaponBoxView.Initialize(GameManager.Instance, itemView.OverlayHost, weaponView.InventoryFont, RefreshItems);
+            }
+            weaponBoxView.Open(box);
+            return;
+        }
 
         bool waitingSlot = Active.Model.Category == EInvenCategory.Weapon && index == 0 &&
             GameManager.Instance.currentData.soulWeapon?.waiting == true;
-        Active.Model.OnSlotSelected(index);
+        Active.Model.OnSlotSelected(itemIndex);
         if (waitingSlot) return;
         CloseInventory();
         // 목록 변화(재료 사용 등)는 닫을 때 전체 dirty로 커버됨
     }
 
+    private void ChangeItemPage(int delta)
+    {
+        if (BoxOpen || Active.Model.Category != EInvenCategory.Item || Active.Loading) return;
+        Active.Page += delta;
+        RefreshItems();
+    }
+
+    private void RefreshItems()
+    {
+        tabs[1].Dirty = true;
+        if (itemView.IsPanelActive && isActiveAndEnabled) EnsureLoadedAsync(1).Forget();
+    }
+
     private void HandleSlotSwap(int origin, int target)
     {
-        if (IsEnhancing)
+        if (IsEnhancing || BoxOpen)
             return;
 
         if (!Active.Model.CanReorder) return;    // 재료 탭은 여기서 걸러짐
@@ -168,11 +214,13 @@ public class InventoryPresenter : MonoBehaviour
 
     public void CloseInventory()
     {
+        if (BoxOpen) return;
         Active.View.HideInventory();             // 현재 보이는 탭만 닫기(팁 정리 포함)
 
         // 완전히 닫을 때만 에셋 해제 → 두 탭 모두 dirty
         GameManager.Instance.aAResourceManager.ReleaseAllAssets();
-        for (int i = 0; i < tabs.Length; i++) tabs[i].Dirty = true;
+        MarkInventoryDirty();
+        tabs[1].Page = 0;
 
         activeIndex = 0;                          // 다음엔 무기 탭부터 (원본 동작 유지)
         GameManager.Instance.soundManager.PlaySFX("OpenBag");

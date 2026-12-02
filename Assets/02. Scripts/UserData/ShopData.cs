@@ -10,6 +10,8 @@ public class ShopSaveData
     public int hammerLevel;
     public long lastAdsGoldTime;
     public bool visitedShop;
+    public int lastDailyBoxCycle;
+    public long lastDailyBoxUtcTicks;
 
     public ShopSaveData()
     {

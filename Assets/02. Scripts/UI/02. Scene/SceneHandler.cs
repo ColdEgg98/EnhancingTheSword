@@ -107,7 +107,7 @@ public class SceneHandler : MonoBehaviour
         refreshPending = true;
     }
 
-    private static string GetRarityColor(ERarity rarity) => rarity switch
+    internal static string GetRarityColor(ERarity rarity) => rarity switch
     {
         ERarity.언커먼 => "#8DE898",
         ERarity.레어 => "#81BCFF",

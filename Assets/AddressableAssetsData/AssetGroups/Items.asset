@@ -20,6 +20,12 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2256a1248f58b1642914dc2789a318b5
+    m_Address: MythBox
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - WeaponRandomBox
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 2e926c0ab05d1aa4a99db2c11404236c
     m_Address: MWhiteGold
     m_ReadOnly: 0
@@ -30,10 +36,22 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 670d3aaf9c2d66b4692becc263a38b2e
+    m_Address: UncommonBox
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - WeaponRandomBox
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7b4962c1510c5f64586286dbefd3b465
     m_Address: MIron
     m_ReadOnly: 0
     m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7d0dd1484fe6a9445be5a89c60a9b854
+    m_Address: CommonBox
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - WeaponRandomBox
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 83b6e1b7a31e4a841bed8f54fbbeb1f7
     m_Address: ProUp
@@ -45,10 +63,28 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8f8754303b3b4ca488160852aec63d6a
+    m_Address: RareBox
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - WeaponRandomBox
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 98de592dbd73a6c4eb075b25a62fd06f
+    m_Address: UniqueBox
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - WeaponRandomBox
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9ba35c165c3f03043a780671677ffa26
     m_Address: MidGrade AD
     m_ReadOnly: 0
     m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a645c83c7d9c8fa40a1d32cbd6884e01
+    m_Address: ChronicleBox
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - WeaponRandomBox
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: ceea7e48d9fc31e4590d0bba3e602889
     m_Address: MGold

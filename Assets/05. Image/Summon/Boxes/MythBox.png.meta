@@ -1,0 +1,1066 @@
+fileFormatVersion: 2
+guid: 2256a1248f58b1642914dc2789a318b5
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2149925894601704945
+    second: MythBox_0
+  - first:
+      213: -2657543270254702025
+    second: MythBox_1
+  - first:
+      213: -5516772817622353669
+    second: MythBox_2
+  - first:
+      213: -5667594117699961413
+    second: MythBox_3
+  - first:
+      213: 4810735383068432433
+    second: MythBox_4
+  - first:
+      213: 1811209906395478440
+    second: MythBox_5
+  - first:
+      213: -8478270588680195619
+    second: MythBox_6
+  - first:
+      213: 6859939074400070140
+    second: MythBox_7
+  - first:
+      213: -7345250134294572551
+    second: MythBox_8
+  - first:
+      213: 9174600722467827809
+    second: MythBox_9
+  - first:
+      213: 4100214379514884760
+    second: MythBox_10
+  - first:
+      213: -7377127118065564890
+    second: MythBox_11
+  - first:
+      213: 9007344185832529368
+    second: MythBox_12
+  - first:
+      213: -4360559713919900273
+    second: MythBox_13
+  - first:
+      213: -8716844164441763024
+    second: MythBox_14
+  - first:
+      213: -6374720016415922533
+    second: MythBox_15
+  - first:
+      213: -78475931564826085
+    second: MythBox_16
+  - first:
+      213: -4883241211994124319
+    second: MythBox_17
+  - first:
+      213: 4304799184020485572
+    second: MythBox_18
+  - first:
+      213: 5826488211345201750
+    second: MythBox_19
+  - first:
+      213: -3976732821558248157
+    second: MythBox_20
+  - first:
+      213: -3193263585756835857
+    second: MythBox_21
+  - first:
+      213: 7048840452843356584
+    second: MythBox_22
+  - first:
+      213: 2876335254502987853
+    second: MythBox_23
+  - first:
+      213: 5600048786188691779
+    second: MythBox_24
+  - first:
+      213: 4226687440822950234
+    second: MythBox_25
+  - first:
+      213: -8671460307386469405
+    second: MythBox_26
+  - first:
+      213: -6069867724702622567
+    second: MythBox_27
+  - first:
+      213: -6694526162289425450
+    second: MythBox_28
+  - first:
+      213: 8406657554121809060
+    second: MythBox_29
+  - first:
+      213: 5820061842265339733
+    second: MythBox_30
+  - first:
+      213: 307453154360669175
+    second: MythBox_31
+  - first:
+      213: 8764491787185652192
+    second: MythBox_32
+  - first:
+      213: 4477611509767746489
+    second: MythBox_33
+  - first:
+      213: -2474084239270615803
+    second: MythBox_34
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: MythBox_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 3
+        width: 253
+        height: 253
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0af9d62acde922e0800000000000000
+      internalID: -2149925894601704945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_1
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 228
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7321d39d9728e1bd0800000000000000
+      internalID: -2657543270254702025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_2
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 236
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf8b61bf95c7073b0800000000000000
+      internalID: -5516772817622353669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_3
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 240
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bbd766b9d29a851b0800000000000000
+      internalID: -5667594117699961413
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_4
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 236
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1385230b75a23c240800000000000000
+      internalID: 4810735383068432433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_5
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 235
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a9fe5c40d5b22910800000000000000
+      internalID: 1811209906395478440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_6
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 215
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd13314c1d1275a80800000000000000
+      internalID: -8478270588680195619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_7
+      rect:
+        serializedVersion: 2
+        x: 231
+        y: 205
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf9207e1e36633f50800000000000000
+      internalID: 6859939074400070140
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_8
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 198
+        width: 12
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f15bfe6bed601a90800000000000000
+      internalID: -7345250134294572551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_9
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 181
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 160bcba7fbab25f70800000000000000
+      internalID: 9174600722467827809
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_10
+      rect:
+        serializedVersion: 2
+        x: 242
+        y: 189
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 892fee91143e6e830800000000000000
+      internalID: 4100214379514884760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_11
+      rect:
+        serializedVersion: 2
+        x: 7
+        y: 160
+        width: 20
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6230dc8c8fd2f9990800000000000000
+      internalID: -7377127118065564890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_12
+      rect:
+        serializedVersion: 2
+        x: 23
+        y: 173
+        width: 8
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8dd5a3660d3800d70800000000000000
+      internalID: 9007344185832529368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_13
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 166
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f85eced1b0e2c73c0800000000000000
+      internalID: -4360559713919900273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_14
+      rect:
+        serializedVersion: 2
+        x: 20
+        y: 149
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03313009a6c870780800000000000000
+      internalID: -8716844164441763024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_15
+      rect:
+        serializedVersion: 2
+        x: 229
+        y: 144
+        width: 12
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b96e4f67be17887a0800000000000000
+      internalID: -6374720016415922533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_16
+      rect:
+        serializedVersion: 2
+        x: 7
+        y: 138
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1229a75e8239eef0800000000000000
+      internalID: -78475931564826085
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_17
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 126
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1efca8e7dfd3b3cb0800000000000000
+      internalID: -4883241211994124319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_18
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 124
+        width: 19
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c5bee0dc08bdbb30800000000000000
+      internalID: 4304799184020485572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_19
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 138
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65a5b3d7828dbd050800000000000000
+      internalID: 5826488211345201750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_20
+      rect:
+        serializedVersion: 2
+        x: 237
+        y: 132
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32d3264819ecfc8c0800000000000000
+      internalID: -3976732821558248157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_21
+      rect:
+        serializedVersion: 2
+        x: 245
+        y: 133
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fef06c8ffaf3fa3d0800000000000000
+      internalID: -3193263585756835857
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_22
+      rect:
+        serializedVersion: 2
+        x: 6
+        y: 120
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a1c126ab0382d160800000000000000
+      internalID: 7048840452843356584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_23
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 125
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d48559bacabcae720800000000000000
+      internalID: 2876335254502987853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_24
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 115
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34962a163be57bd40800000000000000
+      internalID: 5600048786188691779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_25
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 105
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a595bde55d538aa30800000000000000
+      internalID: 4226687440822950234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_26
+      rect:
+        serializedVersion: 2
+        x: 15
+        y: 111
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e374563bc8c8a780800000000000000
+      internalID: -8671460307386469405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_27
+      rect:
+        serializedVersion: 2
+        x: 230
+        y: 102
+        width: 21
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99cdd73c67f73cba0800000000000000
+      internalID: -6069867724702622567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_28
+      rect:
+        serializedVersion: 2
+        x: 7
+        y: 68
+        width: 17
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d30e2dace34813a0800000000000000
+      internalID: -6694526162289425450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_29
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 73
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4acd8cd41827aa470800000000000000
+      internalID: 8406657554121809060
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_30
+      rect:
+        serializedVersion: 2
+        x: 230
+        y: 71
+        width: 15
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 557f707d86305c050800000000000000
+      internalID: 5820061842265339733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_31
+      rect:
+        serializedVersion: 2
+        x: 235
+        y: 65
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f3bdb2d30b444400800000000000000
+      internalID: 307453154360669175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_32
+      rect:
+        serializedVersion: 2
+        x: 20
+        y: 56
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e1870c18dab1a970800000000000000
+      internalID: 8764491787185652192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_33
+      rect:
+        serializedVersion: 2
+        x: 232
+        y: 59
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b338e9d1fba32e30800000000000000
+      internalID: 4477611509767746489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MythBox_34
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 49
+        width: 14
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 505e1ed1e794aadd0800000000000000
+      internalID: -2474084239270615803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      MythBox_0: -2149925894601704945
+      MythBox_1: -2657543270254702025
+      MythBox_10: 4100214379514884760
+      MythBox_11: -7377127118065564890
+      MythBox_12: 9007344185832529368
+      MythBox_13: -4360559713919900273
+      MythBox_14: -8716844164441763024
+      MythBox_15: -6374720016415922533
+      MythBox_16: -78475931564826085
+      MythBox_17: -4883241211994124319
+      MythBox_18: 4304799184020485572
+      MythBox_19: 5826488211345201750
+      MythBox_2: -5516772817622353669
+      MythBox_20: -3976732821558248157
+      MythBox_21: -3193263585756835857
+      MythBox_22: 7048840452843356584
+      MythBox_23: 2876335254502987853
+      MythBox_24: 5600048786188691779
+      MythBox_25: 4226687440822950234
+      MythBox_26: -8671460307386469405
+      MythBox_27: -6069867724702622567
+      MythBox_28: -6694526162289425450
+      MythBox_29: 8406657554121809060
+      MythBox_3: -5667594117699961413
+      MythBox_30: 5820061842265339733
+      MythBox_31: 307453154360669175
+      MythBox_32: 8764491787185652192
+      MythBox_33: 4477611509767746489
+      MythBox_34: -2474084239270615803
+      MythBox_4: 4810735383068432433
+      MythBox_5: 1811209906395478440
+      MythBox_6: -8478270588680195619
+      MythBox_7: 6859939074400070140
+      MythBox_8: -7345250134294572551
+      MythBox_9: 9174600722467827809
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

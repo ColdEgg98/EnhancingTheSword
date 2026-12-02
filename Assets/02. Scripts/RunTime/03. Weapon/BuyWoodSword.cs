@@ -27,7 +27,7 @@ public class BuyWoodSword : MonoBehaviour
 
     private void BuySword()
     {
-        if (GameManager.Instance.currentData.myWeapons.Count < 20)
+        if (GameManager.Instance.currentData.myWeapons.Count < WeaponInventoryModel.SlotCount)
         {
             long swordPrice = 10000;
             if (GameManager.Instance.gold.Value < swordPrice)

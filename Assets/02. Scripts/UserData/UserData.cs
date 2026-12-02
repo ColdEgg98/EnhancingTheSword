@@ -183,6 +183,10 @@ public class MaterialItem : IViewable
     public bool IsConsumable { get; set; }
     [JsonIgnore] public IItemAction action;
     public string AddressID { get; set; }
+    [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+    public string SpriteAddress { get; set; }
+    [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+    public WeaponBoxDefinition WeaponBox { get; set; }
     public long ItemPrice { get; set; }
     private string _actionString;
     public string ActionString
@@ -195,7 +199,7 @@ public class MaterialItem : IViewable
         }
     }
 
-    public string AddressableKey => AddressID;
+    public string AddressableKey => SpriteAddress ?? AddressID;
 
     public string IViewableName => ItemName;
 

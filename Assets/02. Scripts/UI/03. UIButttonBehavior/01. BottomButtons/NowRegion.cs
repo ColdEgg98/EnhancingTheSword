@@ -7,6 +7,8 @@ public class NowRegion : MonoBehaviour
     private const int TraitUnlockPoints = 3;
 
     public Canvas nowCanvas;
+    [SerializeField] private RectTransform dailyShopContent;
+    [SerializeField] private Sprite dailyShopAlertSprite;
 
     private GameObject forgeIcon;
     private GameObject shopIcon;
@@ -15,6 +17,7 @@ public class NowRegion : MonoBehaviour
     private Canvas shopCanvas;
     private GameManager game;
     private UserData shownSlot;
+    private DailyWeaponBoxView dailyBox;
 
     private void Awake()
     {
@@ -41,6 +44,12 @@ public class NowRegion : MonoBehaviour
 
         game.traitService.Changed += RefreshIcons;
         RefreshIcons();
+        var shopButton = shopIcon?.GetComponentInChildren<GoRegion>(true);
+        if (dailyShopContent != null && shopButton != null)
+        {
+            dailyBox = gameObject.AddComponent<DailyWeaponBoxView>();
+            dailyBox.Initialize(game, dailyShopContent, (RectTransform)shopButton.transform, dailyShopAlertSprite);
+        }
     }
 
     private void OnDestroy()
@@ -51,6 +60,7 @@ public class NowRegion : MonoBehaviour
     internal void RegionOpened(Canvas region)
     {
         nowCanvas = region;
+        if (region == shopCanvas) dailyBox?.EnterShop();
         var shop = game?.currentData?.shopData;
         if (shopCanvas == null || region != shopCanvas || shop == null || shop.visitedShop) return;
 
@@ -75,6 +85,7 @@ public class NowRegion : MonoBehaviour
             factory, "특성 기능을 해금하였습니다.");
         SetUnlockIcon(codexIcon, WeaponCodexProgress.Find(slot?.weaponCodex, CodexUnlockWeapon) != null,
             factory, "도감을 확인할 수 있게 되었습니다.");
+        dailyBox?.Refresh();
     }
 
     private static void SetUnlockIcon(GameObject icon, bool unlocked, UIFactory factory = null, string message = null)

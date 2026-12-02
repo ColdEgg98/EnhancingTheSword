@@ -13,6 +13,8 @@ public class Achievement
     public RewardType RewardType { get; set; }
     public float Value { get; set; }
     public string ItemRewardAddress { get; set; }
+    [Newtonsoft.Json.JsonProperty(DefaultValueHandling = Newtonsoft.Json.DefaultValueHandling.Ignore)]
+    public int ItemRewardQuantity { get; set; }
     public int TraitPoints { get; set; }
 
     // Condition

@@ -82,12 +82,15 @@ public class UserDataManager
             game.ShowNotice("무기 획득을 저장하지 못했습니다.");
     }
 
-    internal void AddOwnedWeapon(Weapon definition)
+    internal void AddOwnedWeapon(Weapon definition) => AddOwnedWeapon(definition, true, out _);
+
+    internal Weapon AddOwnedWeapon(Weapon definition, bool presentDiscovery, out bool discovered)
     {
         var game = GameManager.Instance;
         var weapon = definition.CreateOwned();
         game.currentData.myWeapons.Add(weapon);
-        game.weaponCodex?.RegisterAcquired(weapon);
+        discovered = game.weaponCodex?.RegisterAcquired(weapon, presentDiscovery) == true;
+        return weapon;
     }
 
     public void GetWeapon(string strID)
@@ -98,18 +101,25 @@ public class UserDataManager
         GetWeapon(ID);
     }
 
-    public void GetItem(string id)
+    public void GetItem(string id) => GetItems(id, 1);
+
+    internal void GetItems(string id, int quantity)
     {
-        if (!GameManager.Instance.allOfItemsDictionary.Contains(id))
+        var game = GameManager.Instance;
+        if (string.IsNullOrEmpty(id) || game.allOfItemsDictionary[id] is not MaterialItem item || quantity < 1)
         {
             Debug.LogError($"❌ 확인되지 않은 아이템 ID : {id}");
             return;
         }
 
-        MaterialItem newItem = (MaterialItem)GameManager.Instance.allOfItemsDictionary[id];
-        GameManager.Instance.currentData.materials.Add(newItem);
-        GameManager.Instance.ShowToast($"{StrUtiity.AttachJoSa(newItem.ItemName)} 획득했습니다.");
-        Debug.Log($"✅ 아이템 추가됨 : {newItem.AddressID}");
+        for (int i = 0; i < quantity; i++)
+            game.currentData.materials.Add(item);
+        game.traitService.PresentResult(() =>
+        {
+            var factory = game.uiManager?.UIFactory;
+            factory?.ShowToast(quantity == 1 ? $"{StrUtiity.AttachJoSa(item.ItemName)} 획득했습니다."
+                : $"{item.ItemName} {quantity}개를 획득했습니다.");
+        });
     }
 
     public void GetItem(float id)

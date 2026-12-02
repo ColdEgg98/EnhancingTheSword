@@ -15,6 +15,8 @@ public class GameManager : Singleton<GameManager>
     public AchievementManager achievementManager;
     public TraitService traitService;
     internal WeaponCodexService weaponCodex;
+    internal WeaponBoxService weaponBoxes;
+    internal DailyWeaponBoxService dailyWeaponBox;
     public RedSquareManager redSquareManager;
     public SoundManager soundManager;
     public AAResourceManager aAResourceManager;
@@ -50,6 +52,8 @@ public class GameManager : Singleton<GameManager>
         achievementManager = new();
         traitService = new(this);
         weaponCodex = new(this);
+        weaponBoxes = new(this);
+        dailyWeaponBox = new(this);
         redSquareManager = new();
         aAResourceManager = new();
 

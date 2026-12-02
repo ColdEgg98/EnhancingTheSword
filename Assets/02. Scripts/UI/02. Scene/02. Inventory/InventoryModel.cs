@@ -35,6 +35,8 @@ public abstract class InventoryModel
 
 public class WeaponInventoryModel : InventoryModel
 {
+    internal const int SlotCount = 20;
+
     public override EInvenCategory Category => EInvenCategory.Weapon;
     public override bool PreserveAspect => false;
     public override bool CanReorder => true;
@@ -99,23 +101,57 @@ public class WeaponInventoryModel : InventoryModel
 
 public class MaterialInventoryModel : InventoryModel
 {
+    private const int SlotCount = 20;
+
     public override EInvenCategory Category => EInvenCategory.Item;
     public override bool PreserveAspect => true;
     public override bool CanReorder => false;
 
-    // materials 타입을 몰라도 되게 IList로 접근 (List/ReactiveCollection 모두 호환)
-    private IList<MaterialItem> Source => GameManager.Instance.currentData.materials;
+    private List<MaterialItem> Source => GameManager.Instance.currentData.materials;
+    private readonly List<int> sourceIndices = new();
+    private readonly Dictionary<string, int> boxQuantities = new(StringComparer.Ordinal);
 
     public override void RefreshItems()
-        => CurrentItems = Source.OfType<IViewable>().ToList();
+    {
+        CurrentItems.Clear();
+        sourceIndices.Clear();
+        boxQuantities.Clear();
+        for (int i = 0; i < Source.Count; i++)
+        {
+            var item = Source[i];
+            if (item.WeaponBox != null && boxQuantities.TryGetValue(item.AddressID, out int quantity))
+            {
+                boxQuantities[item.AddressID] = quantity + 1;
+                continue;
+            }
+            if (item.WeaponBox != null) boxQuantities.Add(item.AddressID, 1);
+            CurrentItems.Add(item);
+            sourceIndices.Add(i);
+        }
+    }
+
+    internal int BoxQuantity(MaterialItem item) => item.WeaponBox != null ? boxQuantities[item.AddressID] : 0;
+
+    internal static bool CanReceiveBox(IEnumerable<MaterialItem> materials, string boxId)
+    {
+        var boxes = new HashSet<string>(StringComparer.Ordinal);
+        int slots = 0;
+        foreach (var item in materials)
+        {
+            if (item.WeaponBox == null || boxes.Add(item.AddressID)) slots++;
+        }
+        return boxes.Contains(boxId) || slots < SlotCount;
+    }
 
     public override void OnSlotSelected(int index)
     {
-        MaterialItem item = Source[index];
-        if (item.action.IsValid(item))
+        int sourceIndex = sourceIndices[index];
+        if (sourceIndex >= Source.Count || Source[sourceIndex] != CurrentItems[index]) return;
+        MaterialItem item = Source[sourceIndex];
+        if (item.WeaponBox == null && item.action?.IsValid(item) == true)
         {
             item.action.Execute(item);
-            Source.RemoveAt(index);
+            Source.RemoveAt(sourceIndex);
         }
     }
 

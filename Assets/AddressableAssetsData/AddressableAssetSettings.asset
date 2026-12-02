@@ -15,7 +15,7 @@ MonoBehaviour:
   m_DefaultGroup: 70cee6e0fa9044c6baf58bf8af6eedee
   m_currentHash:
     serializedVersion: 2
-    Hash: 0b952456be3401147d4a86364a356be2
+    Hash: 00000000000000000000000000000000
   m_OptimizeCatalogSize: 0
   m_BuildRemoteCatalog: 0
   m_CatalogRequestsTimeout: 0
@@ -104,6 +104,7 @@ MonoBehaviour:
   m_LabelTable:
     m_LabelNames:
     - default
+    - WeaponRandomBox
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: 50581e5cf436f45fe8fa38ae0667d413, type: 2}

@@ -1,0 +1,49 @@
+{
+  "DailyItemId": "WeaponBox.CommonRare",
+  "Items": [
+    {
+      "AddressID": "WeaponBox.CommonRare",
+      "ItemName": "커먼~레어 무기 랜덤 박스",
+      "Description": "커먼~레어 무기 중 하나를 획득합니다.",
+      "IsConsumable": true,
+      "SpriteAddress": "RareBox",
+      "WeaponBox": {
+        "MinRarity": "커먼",
+        "MaxRarity": "레어"
+      }
+    },
+    {
+      "AddressID": "WeaponBox.CommonUnique",
+      "ItemName": "커먼~유니크 무기 랜덤 박스",
+      "Description": "커먼~유니크 무기 중 하나를 획득합니다.",
+      "IsConsumable": true,
+      "SpriteAddress": "UniqueBox",
+      "WeaponBox": {
+        "MinRarity": "커먼",
+        "MaxRarity": "유니크",
+        "OverrideWeights": {
+          "커먼": 30,
+          "언커먼": 30,
+          "레어": 40,
+          "유니크": 10
+        }
+      }
+    },
+    {
+      "AddressID": "WeaponBox.RareChronicle",
+      "ItemName": "레어~크로니클 무기 랜덤 박스",
+      "Description": "레어~크로니클 무기 중 하나를 획득합니다.",
+      "IsConsumable": true,
+      "SpriteAddress": "ChronicleBox",
+      "WeaponBox": {
+        "MinRarity": "레어",
+        "MaxRarity": "크로니클",
+        "OverrideWeights": {
+          "레어": 40,
+          "유니크": 10,
+          "크로니클": 5
+        }
+      }
+    }
+  ]
+}

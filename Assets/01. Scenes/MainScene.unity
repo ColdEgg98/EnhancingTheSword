@@ -1944,6 +1944,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   nowCanvas: {fileID: 1732680421}
+  dailyShopContent: {fileID: 1828269816}
+  dailyShopAlertSprite: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
 --- !u!114 &93237248
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16226,6 +16228,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   weaponView: {fileID: 367315167}
   itemView: {fileID: 953442073}
+  weaponBoxStage: {fileID: 114001, guid: 69c0004307d14c6488fcb0eb5372f8f3, type: 3}
 --- !u!1 &955831541
 GameObject:
   m_ObjectHideFlags: 0

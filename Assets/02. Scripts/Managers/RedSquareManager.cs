@@ -11,57 +11,49 @@ public class RedSquareManager
     public Action RedSquareAllRemover;
 
     public Dictionary<RectTransform, RedSquare> activeRedSquares;
-    private RedSquare instance;
+    private readonly Dictionary<RectTransform, HashSet<string>> reasons = new();
 
     public RedSquareManager()
     {
         activeRedSquares = new Dictionary<RectTransform, RedSquare>();
-        RedSquareGenerater += GenerateRedSquare;
-        ResizableRedSquareGenerater += GenerateResizeRedSquare;
-        RedSquareRemover += RemoveRedSquare;
+        RedSquareGenerater += target => SetReason(target, "", true);
+        ResizableRedSquareGenerater += (target, size, offset) => SetReason(target, "", true, size, offset);
+        RedSquareRemover += target => SetReason(target, "", false);
         RedSquareAllRemover += RemoveAllOfRedSquare;
     }
 
 
-    private void GenerateRedSquare(RectTransform TargetRect)
+    internal void SetReason(RectTransform target, string reason, bool visible, float? size = null, float offset = 0)
     {
-        if (activeRedSquares.ContainsKey(TargetRect)) return;
-
-        if (!TargetRect.TryGetComponent(out instance))
-            instance = TargetRect.AddComponent<RedSquare>();
-            _ = instance.Generate(TargetRect);
-
-        activeRedSquares.Add(TargetRect, instance);
-        Debug.Log($"[RedDotManager] 해당 게임 오브젝트에 부착됨 : {instance.gameObject}");
-    }
-
-    private void GenerateResizeRedSquare(RectTransform TargetRect, float size, float offset)
-    {
-        if (activeRedSquares.ContainsKey(TargetRect)) return;
-
-        if (!TargetRect.TryGetComponent(out instance))
-            instance = TargetRect.AddComponent<RedSquare>();
-            _ = instance.Generate(TargetRect, size , offset);
-
-        activeRedSquares.Add(TargetRect, instance);
-        Debug.Log($"[RedDotManager] 해당 게임 오브젝트에 부착됨 : {instance.gameObject}");
-    }
-
-    private void RemoveRedSquare(RectTransform TargetRect)
-    {
-        if (!activeRedSquares.ContainsKey(TargetRect)) return;
-
-        activeRedSquares[TargetRect].Remove();
-        activeRedSquares.Remove(TargetRect);
+        if (ReferenceEquals(target, null)) return;
+        if (!reasons.TryGetValue(target, out var current))
+        {
+            if (!visible || target == null) return;
+            reasons.Add(target, current = new HashSet<string>(StringComparer.Ordinal));
+        }
+        if (visible) current.Add(reason);
+        else current.Remove(reason);
+        if (current.Count == 0)
+        {
+            if (activeRedSquares.Remove(target, out var existing) && existing != null) existing.Remove();
+            reasons.Remove(target);
+        }
+        else if (target != null && !activeRedSquares.ContainsKey(target))
+        {
+            if (!target.TryGetComponent(out RedSquare indicator)) indicator = target.gameObject.AddComponent<RedSquare>();
+            if (size.HasValue) _ = indicator.Generate(target, size.Value, offset);
+            else _ = indicator.Generate(target);
+            activeRedSquares.Add(target, indicator);
+        }
     }
 
     private void RemoveAllOfRedSquare()
     {
-        if (activeRedSquares.Count == 0) return;
+        reasons.Clear();
 
         foreach (var r in activeRedSquares)
         {
-            activeRedSquares[r.Key].Remove();
+            if (r.Value != null) r.Value.Remove();
         }
         activeRedSquares.Clear();
     }

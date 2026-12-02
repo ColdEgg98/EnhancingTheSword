@@ -17,7 +17,13 @@ public class AAResourceManager
     public UniTask SetSpriteAsync(IViewable viewable, Image targetImage) =>
         SetSpriteAsync(viewable, targetImage, Color.white);
 
-    internal async UniTask SetSpriteAsync(IViewable viewable, Image targetImage, Color tint)
+    internal UniTask SetSpriteAsync(IViewable viewable, Image targetImage, Color tint) =>
+        SetSpriteAsync(viewable, targetImage, tint, true);
+
+    internal UniTask SetExactSpriteAsync(IViewable viewable, Image targetImage, Color tint) =>
+        SetSpriteAsync(viewable, targetImage, tint, false);
+
+    private async UniTask SetSpriteAsync(IViewable viewable, Image targetImage, Color tint, bool allowFallback)
     {
         if (viewable == null || targetImage == null) return;
 
@@ -26,7 +32,17 @@ public class AAResourceManager
         targetImage.color = Color.clear;
 
         string key = viewable.AddressableKey;
-        if (string.IsNullOrEmpty(key)) key = PLACEHOLDER_KEY;
+        if (viewable is MaterialItem { WeaponBox: not null } box)
+        {
+            key = BoxSpriteAddress(box.WeaponBox.MaxRarity);
+            allowFallback = false;
+        }
+        if (string.IsNullOrEmpty(key))
+        {
+            CancelSpriteLoad(targetImage);
+            if (!allowFallback) return;
+            key = PLACEHOLDER_KEY;
+        }
 
         // [핵심 2] 빠른 연타 시 이전 요청 취소
         int imageId = targetImage.GetInstanceID();
@@ -37,7 +53,7 @@ public class AAResourceManager
         imageLoadingTokens[imageId] = newCts;
 
         // 로딩 시작 (토큰을 넘겨줌)
-        try { await LoadSprite(key, targetImage, tint, newCts.Token); }
+        try { await LoadSprite(key, targetImage, tint, newCts.Token, allowFallback); }
         finally
         {
             if (imageLoadingTokens.TryGetValue(imageId, out var latest) && latest == newCts)
@@ -47,6 +63,18 @@ public class AAResourceManager
             }
         }
     }
+
+    internal static string BoxSpriteAddress(ERarity maximum) => maximum switch
+    {
+        ERarity.커먼 => "CommonBox",
+        ERarity.언커먼 => "UncommonBox",
+        ERarity.레어 => "RareBox",
+        ERarity.유니크 => "UniqueBox",
+        ERarity.크로니클 => "ChronicleBox",
+        ERarity.신화 => "MythBox",
+        ERarity.마스터 => "MasterBox",
+        _ => null
+    };
 
     internal void CancelSpriteLoad(Image image)
     {
@@ -58,7 +86,7 @@ public class AAResourceManager
     }
 
     // [수정] CancellationToken 매개변수 추가
-    private async UniTask LoadSprite(string key, Image targetImage, Color tint, CancellationToken token)
+    private async UniTask LoadSprite(string key, Image targetImage, Color tint, CancellationToken token, bool allowFallback)
     {
         if (loadhandles.TryGetValue(key, out var cached) && cached.IsValid())
         {
@@ -92,8 +120,8 @@ public class AAResourceManager
                         targetImage.color = tint;
                     }
                 }
-                else if (key != PLACEHOLDER_KEY)
-                    await LoadSprite(PLACEHOLDER_KEY, targetImage, tint, token);
+                else if (allowFallback && key != PLACEHOLDER_KEY)
+                    await LoadSprite(PLACEHOLDER_KEY, targetImage, tint, token, false);
                 return;
             }
         }
@@ -121,9 +149,9 @@ public class AAResourceManager
             loadhandles.Remove(key);
 
             // Placeholder로 폴백
-            if (key != PLACEHOLDER_KEY)
-                await LoadSprite(PLACEHOLDER_KEY, targetImage, tint, token);
-            else
+            if (allowFallback && key != PLACEHOLDER_KEY)
+                await LoadSprite(PLACEHOLDER_KEY, targetImage, tint, token, false);
+            else if (allowFallback)
                 Debug.LogError($"❌ [ResourceManager] Placeholder AA도 찾을 수 없습니다.");
         }
     }

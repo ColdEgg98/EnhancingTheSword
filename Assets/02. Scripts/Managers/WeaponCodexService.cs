@@ -79,25 +79,29 @@ internal sealed class WeaponCodexService
         Changed?.Invoke();
     }
 
-    internal void RegisterAcquired(Weapon weapon)
+    internal bool RegisterAcquired(Weapon weapon, bool presentDiscovery = true)
     {
-        if (!Available || !game.traitService.IsSavingAction || weapon == null) return;
+        if (!Available || !game.traitService.IsSavingAction || weapon == null) return false;
         var entry = Catalog.Find(weapon.Index);
         if (entry == null)
         {
             Debug.LogWarning($"무기 도감에 정의되지 않은 획득 무기 ID: {weapon.Index}");
-            return;
+            return false;
         }
         slot.weaponCodex ??= new WeaponCodexSaveData();
-        if (!WeaponCodexProgress.Register(Data, entry.Id, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())) return;
-        int? score = entry.Hidden ? 0 : Config?.Score(entry.Rarity);
-        game.traitService.PresentAfterSave(() =>
+        if (!WeaponCodexProgress.Register(Data, entry.Id, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())) return false;
+        if (presentDiscovery)
         {
-            discoveries.Enqueue((entry, score));
-            FlushDiscoveries();
-        });
+            int? score = entry.Hidden ? 0 : Config?.Score(entry.Rarity);
+            game.traitService.PresentAfterSave(() =>
+            {
+                discoveries.Enqueue((entry, score));
+                FlushDiscoveries();
+            });
+        }
         if (entry.Hidden)
             game.achievementManager.CheckAchievement(ConditionType.HiddenWeaponDiscovered, entry.Id);
+        return true;
     }
 
     internal void RecordEnhancement(Weapon weapon, CodexEnhancementResult result)

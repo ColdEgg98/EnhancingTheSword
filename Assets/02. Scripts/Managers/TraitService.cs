@@ -111,7 +111,7 @@ public sealed class TraitService
         }
     }
 
-    public void PresentAfterSave(Action presentation) => pendingPresentations.Add(presentation);
+    public void PresentAfterSave(Action presentation) => pendingPresentations.Add(DeferPresentation(presentation));
 
 #if UNITY_EDITOR
     internal bool TryGrantTestPoints(int amount)
@@ -149,11 +149,18 @@ public sealed class TraitService
     }
 
     private List<Action> afterCommit;
+    private ICollection<Action> deferredPresentations;
+
+    private Action DeferPresentation(Action notify)
+    {
+        var target = deferredPresentations;
+        return target == null ? notify : () => target.Add(notify);
+    }
 
     public void PresentResult(Action notify)
     {
         if (afterCommit == null) notify();
-        else afterCommit.Add(notify);
+        else afterCommit.Add(DeferPresentation(notify));
     }
 
     public int RankFor(TraitEffectKind kind)
@@ -200,11 +207,15 @@ public sealed class TraitService
     public bool TrySaveAction(Action action, bool completingEnhancement = false) =>
         SaveAction(action, completingEnhancement, false).GetAwaiter().GetResult();
 
+    internal bool TrySaveWithDeferredPresentation(Action action, ICollection<Action> presentations) =>
+        SaveAction(action, false, false, presentations).GetAwaiter().GetResult();
+
     internal UniTask<bool> TrySaveMiniGameStart(Action action) => SaveAction(action, false, true);
 
-    private async UniTask<bool> SaveAction(Action action, bool completingEnhancement, bool miniGameStart)
+    private async UniTask<bool> SaveAction(Action action, bool completingEnhancement, bool miniGameStart,
+        ICollection<Action> presentations = null)
     {
-        if (slot == null || slot != game.currentData || DeferAutomaticSaves ||
+        if (slot == null || slot != game.currentData || DeferAutomaticSaves || IsSavingAction ||
             game.saveDataManager.IsCommitUncertain(game.activeSaveSlotNum) || slot.traitDataMalformed ||
             slot.pendingEnhancement != null && !completingEnhancement) return false;
         var data = slot;
@@ -217,6 +228,8 @@ public sealed class TraitService
         var pending = data.pendingEnhancement;
         var codex = data.weaponCodex;
         int anvilLevel = data.shopData.anvilLevel, hammerLevel = data.shopData.hammerLevel;
+        int dailyBoxCycle = data.shopData.lastDailyBoxCycle;
+        long dailyBoxUtcTicks = data.shopData.lastDailyBoxUtcTicks;
         bool previewUsed = data.previewData.isUsed;
         var target = game.currentWeapon.Value;
         int selected = game.selectWeaponIndex.Value;
@@ -228,6 +241,7 @@ public sealed class TraitService
         bool committed = false;
         DeferAutomaticSaves = true;
         afterCommit = new List<Action>();
+        deferredPresentations = presentations;
         try
         {
             data.weaponCodex = codex?.Copy();
@@ -252,6 +266,7 @@ public sealed class TraitService
         {
             DeferAutomaticSaves = false;
             afterCommit = null;
+            deferredPresentations = null;
             if (!committed)
             {
                 pendingAwards = awards;
@@ -264,6 +279,8 @@ public sealed class TraitService
                 data.weaponCodex = codex;
                 data.shopData.anvilLevel = anvilLevel;
                 data.shopData.hammerLevel = hammerLevel;
+                data.shopData.lastDailyBoxCycle = dailyBoxCycle;
+                data.shopData.lastDailyBoxUtcTicks = dailyBoxUtcTicks;
                 data.previewData.isUsed = previewUsed;
                 data.chanceBonus = chance;
                 data.addtionalGold = bonusGold;
