@@ -72,6 +72,9 @@ public class TestHelper : MonoBehaviour
         InputFieldsInit();
 #if UNITY_EDITOR
         boxMenu = new TestWeaponBoxMenu(ButtonsTarget.transform, goldAmountInput.textComponent.font);
+        WeaponCodexLayout.Button("무기 전체 삭제", ButtonsTarget.transform, goldAmountInput.textComponent.font,
+            ClearWeaponInventory, out var clearLabel);
+        clearLabel.fontSize = 37;
 #endif
     }
 
@@ -124,6 +127,34 @@ public class TestHelper : MonoBehaviour
     }
 
 #if UNITY_EDITOR
+    private void ClearWeaponInventory()
+    {
+        var game = GameManager.Instance;
+        var data = game.currentData;
+        int count = data?.myWeapons.Count ?? 0;
+        if (count == 0)
+        {
+            game.ShowToast("삭제할 무기가 없습니다.");
+            return;
+        }
+
+        if (!game.traitService.TrySaveAction(() =>
+        {
+            data.soulWeapon?.Clear();
+            data.myWeapons.Clear();
+            game.selectWeaponIndex.Value = -2;
+            game.currentWeapon.Value = null;
+            data.traitRuntime.SelectTarget(null);
+        }))
+        {
+            game.ShowToast("무기 인벤토리 삭제를 저장하지 못했습니다.");
+            return;
+        }
+
+        XButton();
+        game.ShowToast($"무기 {count}개를 삭제했습니다.");
+    }
+
     private void OnSubmitTraitPoints(string input)
     {
         var game = GameManager.Instance;

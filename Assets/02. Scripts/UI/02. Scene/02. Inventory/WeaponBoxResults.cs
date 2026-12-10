@@ -28,11 +28,14 @@ internal readonly struct WeaponBoxGridMode
 internal sealed class WeaponBoxResults
 {
     private const float RevealDuration = 0.15f;
+    private const float PlaybackSpeed = 1.3f;
+    private static readonly int EffectTime = Shader.PropertyToID("_EffectTime");
     private readonly GameManager game;
     private readonly TMP_FontAsset font;
     private readonly RectTransform panel;
     private readonly WeaponCodexDetailView detail;
-    private readonly Material staticGlow, animatedGlow;
+    private readonly WeaponBoxStage visuals;
+    private readonly Dictionary<ERarity, Material> glowMaterials = new();
     private readonly List<(RectTransform Rect, CanvasGroup Reveal, Image Art)> cards = new();
     private WeaponBoxGridMode mode = WeaponBoxGridMode.ForCount(0);
     private float elapsed;
@@ -48,16 +51,9 @@ internal sealed class WeaponBoxResults
         this.game = game;
         this.font = font;
         this.panel = panel;
+        this.visuals = visuals;
         if (game.weaponCodex != null)
             detail = new WeaponCodexDetailView(game.weaponCodex, modalHost, font);
-        if (visuals != null && visuals.BorderShader != null)
-        {
-            staticGlow = new Material(visuals.BorderShader);
-            animatedGlow = new Material(visuals.BorderShader);
-            animatedGlow.EnableKeyword("CARD_GLOW_NOISE");
-            animatedGlow.SetTexture("_NoiseTex", visuals.GlowNoise);
-            animatedGlow.SetFloat("_NoiseStrength", 0.74f);
-        }
 
         WeaponCodexLayout.Column(panel, 8, 6);
         Scroll = WeaponCodexLayout.Scroll("Result Cards", panel, out var viewport, out var content);
@@ -65,8 +61,6 @@ internal sealed class WeaponBoxResults
         WeaponCodexLayout.Size(Scroll, 1, flexibleHeight: true);
         Grid = content.gameObject.AddComponent<GridLayoutGroup>();
         Grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-        Grid.padding = new RectOffset(6, 6, 6, 6);
-        Grid.spacing = new Vector2(10, 11);
         Grid.childAlignment = TextAnchor.UpperCenter;
         var close = WeaponCodexLayout.Button("확인", panel, font, confirm, out _);
         WeaponCodexLayout.Size(close, 44);
@@ -87,9 +81,13 @@ internal sealed class WeaponBoxResults
         Clear();
         mode = WeaponBoxGridMode.ForCount(result.Cards.Count);
         Grid.constraintCount = mode.Columns;
+        int edge = mode.RevealRows ? 6 : 10;
+        Grid.padding = new RectOffset(edge, edge, edge, edge);
+        Grid.spacing = mode.RevealRows ? new Vector2(10, 11) : new Vector2(20, 21);
         Resize(safe);
-        foreach (var card in result.Cards) Add(card);
         elapsed = 0;
+        foreach (var card in result.Cards) Add(card);
+        UpdateGlowTime();
         revealing = true;
         RenderReveal();
         Canvas.ForceUpdateCanvases();
@@ -100,7 +98,7 @@ internal sealed class WeaponBoxResults
     private void Add(WeaponBoxResult.Card card)
     {
         var rarity = card.Weapon.Rarity;
-        var tint = WeaponCodexLayout.RarityColors[(int)rarity];
+        var tint = WeaponBoxPresentation.BeamColor(rarity);
         var border = WeaponCodexLayout.Surface("Weapon Card", Grid.transform, tint, true);
         var frame = border.rectTransform;
         var button = frame.gameObject.AddComponent<Button>();
@@ -151,14 +149,39 @@ internal sealed class WeaponBoxResults
             rect.anchoredPosition = new Vector2(3, -2);
         }
 
-        if (staticGlow != null && WeaponBoxPresentation.IsSpecial(rarity))
+        if (visuals != null && visuals.BorderShader != null && WeaponBoxPresentation.IsSpecial(rarity))
         {
             var rim = TraitScreen.Box("SDF Outer Glow", frame).gameObject.AddComponent<WeaponBoxCardGlow>();
             TraitScreen.Stretch(rim.rectTransform);
-            var glowTint = rarity == ERarity.마스터 ? WeaponBoxPresentation.BeamColor(rarity) : tint;
-            rim.SetAppearance(rarity == ERarity.유니크 ? staticGlow : animatedGlow, glowTint,
-                rarity == ERarity.신화 ? 1.35f : rarity == ERarity.마스터 ? 1.25f : 0.95f);
+            float glowWidth = rarity switch
+            {
+                ERarity.유니크 => 5.5f,
+                ERarity.크로니클 => 8.5f,
+                ERarity.신화 => 9f,
+                _ => 8f
+            };
+            rim.SetAppearance(GetGlowMaterial(rarity), tint, glowWidth * (mode.RevealRows ? 0.5f : 1f));
         }
+    }
+
+    private Material GetGlowMaterial(ERarity rarity)
+    {
+        if (glowMaterials.TryGetValue(rarity, out var material)) return material;
+        material = new Material(visuals.BorderShader);
+        string keyword = rarity switch
+        {
+            ERarity.크로니클 => "CARD_GLOW_CHRONICLE",
+            ERarity.신화 => "CARD_GLOW_MYTH_FLAME",
+            ERarity.마스터 => "CARD_GLOW_MASTER",
+            _ => null
+        };
+        if (keyword != null)
+        {
+            material.EnableKeyword(keyword);
+            material.SetTexture("_NoiseTex", rarity == ERarity.마스터 ? visuals.GlowNoise : visuals.SmoothGlowNoise);
+        }
+        glowMaterials.Add(rarity, material);
+        return material;
     }
 
     private void OpenDetail(Weapon weapon)
@@ -172,33 +195,43 @@ internal sealed class WeaponBoxResults
 
     internal void Update(float delta)
     {
-        if (!revealing || DetailOpen) return;
-        elapsed += delta;
-        RenderReveal();
+        if (cards.Count == 0 || DetailOpen) return;
+        elapsed += delta * PlaybackSpeed;
+        UpdateGlowTime();
+        if (revealing) RenderReveal();
     }
 
-    private void RenderReveal()
+    private void UpdateGlowTime()
+    {
+        foreach (var material in glowMaterials.Values)
+            material.SetFloat(EffectTime, elapsed);
+    }
+
+    private void RenderReveal(bool immediate = false)
     {
         bool pending = false;
+        bool startedReveal = false;
         for (int i = 0; i < cards.Count; i++)
         {
             int order = mode.RevealRows ? i / mode.Columns : i;
-            float fraction = WeaponBoxPresentation.Smooth(elapsed, order * mode.RevealInterval,
+            float fraction = immediate ? 1f : WeaponBoxPresentation.Smooth(elapsed, order * mode.RevealInterval,
                 order * mode.RevealInterval + RevealDuration);
             var card = cards[i];
+            startedReveal |= fraction > 0 && card.Reveal.alpha == 0;
             card.Reveal.alpha = fraction;
             card.Reveal.blocksRaycasts = fraction > 0.05f;
             card.Rect.localScale = Vector3.one * Mathf.Lerp(0.87f, 1f, fraction);
             pending |= fraction < 1;
         }
         revealing = pending;
+        if (!immediate && startedReveal)
+            game.soundManager?.PlayFixedPitchSFX("PickupCard");
     }
 
     private void RevealAll()
     {
         if (!mode.RevealRows || !revealing || DetailOpen) return;
-        elapsed = float.MaxValue;
-        RenderReveal();
+        RenderReveal(immediate: true);
     }
 
     internal void Clear()
@@ -218,7 +251,8 @@ internal sealed class WeaponBoxResults
     internal void Dispose()
     {
         Clear();
-        if (staticGlow != null) UnityEngine.Object.Destroy(staticGlow);
-        if (animatedGlow != null) UnityEngine.Object.Destroy(animatedGlow);
+        foreach (var material in glowMaterials.Values)
+            UnityEngine.Object.Destroy(material);
+        glowMaterials.Clear();
     }
 }

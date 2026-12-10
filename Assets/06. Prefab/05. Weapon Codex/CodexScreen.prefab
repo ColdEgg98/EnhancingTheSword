@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 224001}
   - component: {fileID: 114001}
+  - component: {fileID: 4009584633015738729}
   m_Layer: 5
   m_Name: CodexScreen
   m_TagString: Untagged
@@ -37,6 +38,59 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &4009584633015738729
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18ca844b68c5cc54fa9a1ef064376b05, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  background: {fileID: -8588977219766599498, guid: 28846585a609a7e4ba818d9e22ecee3b, type: 3}
+  headerDecoration: {fileID: -1348622738159096963, guid: f3ceed4844ccc764097d5caefd6ff66c, type: 3}
+  titleBanner: {fileID: 1928894367167922401, guid: fc5b4037d2bc9a64580e81785d2a9147, type: 3}
+  summaryPanel: {fileID: -834747837506345696, guid: 6b6fd6efd42919d478f66d61df88d7ed, type: 3}
+  trophy: {fileID: -7025849256651411265, guid: 406b80477c88d134bb440e980783b9bf, type: 3}
+  selectedTab: {fileID: -2145028742819789380, guid: ad469d114578bf3408847b8f061d62ea, type: 3}
+  unselectedTab: {fileID: -6921744369012474963, guid: 5dd58086f7d44d949b32b76b7e813297, type: 3}
+  listFrame: {fileID: 8410971980788548707, guid: fccefa2f2aa64e047964473ece7bf5da, type: 3}
+  hidden: {fileID: -6060430565980759349, guid: 8a233e36c17f1594ba27d1bf24d7e88d, type: 3}
+  progressTrack: {fileID: -7571129707105191252, guid: a111ebafa1ce9df49ae64449e1a1f6c3, type: 3}
+  progressFill: {fileID: -5287358514832607326, guid: 4cbc08862153f994ea9ae6c93825c4c6, type: 3}
+  gold: {fileID: 9205187020295436947, guid: 4e3f4c9a50a41164f9eba129a18690bd, type: 3}
+  fallback: {fileID: -4509396471751612439, guid: 722189dc974b70d43afcd8a127f90afc, type: 3}
+  bold: {fileID: 11400000, guid: 1751b025f1c21e447847096f81173199, type: 2}
+  semiBold: {fileID: 11400000, guid: ea055f07be1383a4d8b5e77663792744, type: 2}
+  medium: {fileID: 11400000, guid: 35564a9329efb5241988331a3c28a3fa, type: 2}
+  description: {fileID: 11400000, guid: b43ce9a3130c725468beae761f2c35bd, type: 2}
+  date: {fileID: 11400000, guid: 1492ef5188075a040be289b97993447f, type: 2}
+  grayscale: {fileID: 2100000, guid: 46610e76375f87242b63d8471c237a7a, type: 2}
+  cardPrefab: {fileID: 1955920585648047587, guid: bc52e60f9f3cd39409ddf432d0ef33f3, type: 3}
+  icons:
+  - id: Game Start
+    sprite: {fileID: 8663077342332791935, guid: 6f29843364d86f646a9b7e2100929eac, type: 3}
+  - id: Let's Enhance
+    sprite: {fileID: 5982870854723845060, guid: e53f8ea5ab6244e5987d1da78fe6facc, type: 3}
+  - id: Let's Fail
+    sprite: {fileID: 21300000, guid: 07d4fc4314c87f44e9fc3de5b9aea945, type: 3}
+  - id: 100Enhance
+    sprite: {fileID: 21300000, guid: f268cb33a874a9247801ba3389070a13, type: 3}
+  - id: The begger
+    sprite: {fileID: 4233272169560757126, guid: e9f84d5c00e85c247aac0c52c68309ac, type: 3}
+  - id: 100Fail
+    sprite: {fileID: 21300000, guid: e9fb28fde4fc1d348bacfc095fee7b39, type: 3}
+  - id: Lotto
+    sprite: {fileID: 21300000, guid: 04a62ca8aa41e1948a1d08f5d163aef5, type: 3}
+  - id: TheMasterSword
+    sprite: {fileID: 21300000, guid: 415aea808b9e366429d6143ec85c685b, type: 3}
+  - id: Midas touch
+    sprite: {fileID: -3840430050166896011, guid: 9f5eb3417c6218a48a6cecddf48d0b82, type: 3}
+  - id: Three-Sword Style
+    sprite: {fileID: -4195175719736160801, guid: f97fe6bd92541754fa4fc32e3802680d, type: 3}
 --- !u!1 &100002
 GameObject:
   m_ObjectHideFlags: 0
@@ -101,8 +155,8 @@ MonoBehaviour:
   - {fileID: 6731360882347633094, guid: e949492de62e40f44b5a98b161ec78f3, type: 3}
   - {fileID: 186951509186488409, guid: e82a3f87bc47f8d46bb221bc9415bb8c, type: 3}
   - {fileID: 6014940224280490181, guid: cb7e44aeee979924fb1d85e8c6cb30d2, type: 3}
-  - {fileID: 2972597650478084542, guid: ac0784352e13a18429ee919cd9e0e92c, type: 3}
   - {fileID: 4063032410823998377, guid: 790f04d81684d8e47b67684dced0a104, type: 3}
+  - {fileID: 2972597650478084542, guid: ac0784352e13a18429ee919cd9e0e92c, type: 3}
   - {fileID: -8109940073997365411, guid: 31dee86f2bf388844b5f20f7ce0914e7, type: 3}
   - {fileID: -2196762937685973361, guid: ae99bcb7dce5e744f87bd789f60e2b6a, type: 3}
   - {fileID: -2247689064659447828, guid: 218f784fd969eb4478812e4b7a9a23e5, type: 3}

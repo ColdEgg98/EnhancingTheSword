@@ -7,7 +7,7 @@ internal sealed class WeaponBoxStage : MonoBehaviour
 {
     [SerializeField] private Texture2D floor, outerRunes, innerRunes, seal, groundGlow;
     [SerializeField] private Texture2D beamCore, beamOuter, streak, spark, lightning, flash, shockwave;
-    [SerializeField] private Texture2D glowNoise;
+    [SerializeField] private Texture2D glowNoise, chronicleGlowNoise;
     [SerializeField] private Shader beamShader, additiveShader, borderShader;
 
     private static readonly Vector2 Center = new Vector2(0.5f, 0.34f);
@@ -30,6 +30,7 @@ internal sealed class WeaponBoxStage : MonoBehaviour
     internal Image Silhouette { get; private set; }
     internal Shader BorderShader => borderShader;
     internal Texture2D GlowNoise => glowNoise;
+    internal Texture2D SmoothGlowNoise => chronicleGlowNoise;
 
     internal void Build()
     {
@@ -112,11 +113,13 @@ internal sealed class WeaponBoxStage : MonoBehaviour
         world.anchoredPosition = new Vector2(Mathf.Sin(spring * 29) * shake, Mathf.Sin(spring * 39) * shake * 0.55f);
         outer.rectTransform.localRotation = Quaternion.Euler(0, 0, -34 * gather);
         inner.rectTransform.localRotation = Quaternion.Euler(0, 0, 22 * gather);
-        Show(outer, RuneColor, start * Mathf.Lerp(0.47f + gather * 0.22f, 0.28f, 1 - fade));
-        Show(inner, RuneColor, start * Mathf.Lerp(0.40f + gather * 0.24f, 0.24f, 1 - fade));
-        Show(emblem, RuneColor, start * Mathf.Lerp(0.60f, 0.34f, 1 - fade));
+        bool rarityRevealed = time >= DropStart;
+        var hue = rarityRevealed ? rarityColor : Color.white;
+        var runeTint = Color.Lerp(rarityRevealed ? rarityColor : RuneColor, RuneColor, 1 - fade);
+        Show(outer, runeTint, start * Mathf.Lerp(0.47f + gather * 0.22f, 0.28f, 1 - fade));
+        Show(inner, runeTint, start * Mathf.Lerp(0.40f + gather * 0.24f, 0.24f, 1 - fade));
+        Show(emblem, runeTint, start * Mathf.Lerp(0.60f, 0.34f, 1 - fade));
 
-        var hue = Color.Lerp(Color.white, rarityColor, Smooth(time, DropStart, Impact));
         float beamAlpha = Smooth(time, BeamStart, BeamStart + 0.16f) * fade;
         Show(ground, hue, beamAlpha * (special ? 0.62f : 0.44f));
         SetVisible(beam, beamAlpha > 0);
@@ -134,7 +137,7 @@ internal sealed class WeaponBoxStage : MonoBehaviour
         TrackBladeTip();
         weaponRect.anchoredPosition = Vector2.up * weaponLift - normalizedTip * (diameter * 0.48f);
         weaponRect.localRotation = Quaternion.Euler(0, 0, bladeRotation);
-        Silhouette.enabled = time >= DropStart && time < 1.83f && Silhouette.sprite != null;
+        Silhouette.enabled = rarityRevealed && time < 1.83f && Silhouette.sprite != null;
         Show(bolt, hue, Mathf.Sin(drop * Mathf.PI) * 0.86f);
 
         float burst = Range(time, Impact, 1.53f);

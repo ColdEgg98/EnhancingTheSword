@@ -222,6 +222,7 @@ public sealed class TraitService
         var inventory = data.myWeapons.ToList();
         var protection = inventory.Select(w => w.IsAntiDestruction).ToArray();
         var achievements = data.myAchievementRefs.ToList();
+        var achievementCompletions = new Dictionary<string, AchievementCompletion>(data.achievementCompletions, StringComparer.Ordinal);
         var materials = data.materials.ToList();
         var soul = data.soulWeapon?.Copy();
         var runtime = data.traitRuntime.Copy();
@@ -273,6 +274,7 @@ public sealed class TraitService
                 if (pendingPresentations.Count > queued)
                     pendingPresentations.RemoveRange(queued, pendingPresentations.Count - queued);
                 data.myAchievementRefs = achievements;
+                data.achievementCompletions = achievementCompletions;
                 data.soulWeapon = soul;
                 data.traitRuntime = runtime;
                 data.pendingEnhancement = pending;

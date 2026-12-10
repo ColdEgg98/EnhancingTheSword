@@ -381,6 +381,11 @@ public class WeaponBoxIntegrationTests : TraitGameFixture
         var view = canvas.AddComponent(Type("WeaponBoxView"));
         try
         {
+#if UNITY_EDITOR
+            var stagePrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/06. Prefab/Weapon Box Summon Stage.prefab");
+            Call(view, "ConfigureStage", stagePrefab.GetComponent(Type("WeaponBoxStage")));
+#endif
             Call(view, "Initialize", Game, canvas.transform, TMP_Settings.defaultFontAsset, (Action)(() => { }), null);
             Call(view, "Open", item);
             Assert.That(((TMP_Text)Field(view, "title")).text, Is.EqualTo("15% 신화 무기 랜덤 박스"));
@@ -402,6 +407,12 @@ public class WeaponBoxIntegrationTests : TraitGameFixture
             Assert.That(clock.Elapsed.TotalSeconds, Is.InRange(1.8, 2.5));
             var grid = (GridLayoutGroup)Property(Field(view, "resultView"), "Grid");
             Assert.That(grid.transform.childCount, Is.EqualTo(4));
+#if UNITY_EDITOR
+            var mythGlow = grid.transform.GetChild(2).Find("SDF Outer Glow").GetComponent<Graphic>().material;
+            Assert.That(mythGlow.IsKeywordEnabled("CARD_GLOW_MYTH_FLAME"), Is.True);
+            Assert.That(mythGlow.GetTexture("_NoiseTex").name, Is.EqualTo("T_Summon_ChronicleFlowNoise"));
+            Assert.That(grid.transform.GetChild(3).Find("SDF Outer Glow").GetComponent<Graphic>().material, Is.SameAs(mythGlow));
+#endif
             Assert.That(Field(presentation, "playing"), Is.Null);
             Assert.That(Materials, Is.Empty);
             Assert.That(Weapons, Has.Count.EqualTo(4));
@@ -424,11 +435,14 @@ public class WeaponBoxIntegrationTests : TraitGameFixture
             Call(view, "SetQuantity", 20);
             Call(view, "Submit");
             Call(view, "CompleteSummon", Field(view, "result"));
+            var resultView = Field(view, "resultView");
+            var grid = (GridLayoutGroup)Property(resultView, "Grid");
+            Call(resultView, "Update", 0.125f);
+            Assert.That(grid.transform.GetChild(0).GetComponent<CanvasGroup>().alpha, Is.EqualTo(1));
+            Assert.That(grid.transform.GetChild(5).GetComponent<CanvasGroup>().alpha, Is.GreaterThan(0));
             yield return null;
             var scroll = (ScrollRect)Property(Field(view, "resultView"), "Scroll");
             Assert.That(scroll.content.childCount, Is.EqualTo(20));
-            var resultView = Field(view, "resultView");
-            var grid = (GridLayoutGroup)Property(resultView, "Grid");
             Assert.That(grid.constraintCount, Is.EqualTo(5));
             Assert.That(grid.cellSize.x, Is.EqualTo(grid.cellSize.y).Within(0.001));
             Assert.That(grid.transform.GetChild(0).Find("Card Background/Weapon Name"), Is.Null);
@@ -446,8 +460,10 @@ public class WeaponBoxIntegrationTests : TraitGameFixture
             blank.OnPointerClick(pointer);
             Assert.That(grid.transform.GetChild(19).GetComponent<CanvasGroup>().alpha, Is.Zero);
             pointer.pointerPress = scroll.viewport.gameObject;
+            var animationTime = Field(resultView, "elapsed");
             blank.OnPointerClick(pointer);
             Assert.That(grid.transform.GetChild(19).GetComponent<CanvasGroup>().alpha, Is.EqualTo(1));
+            Assert.That(Field(resultView, "elapsed"), Is.EqualTo(animationTime));
             scroll.verticalNormalizedPosition = 0;
             Canvas.ForceUpdateCanvases();
             var lastCard = scroll.content.GetChild(19);
@@ -534,6 +550,25 @@ public class WeaponBoxIntegrationTests : TraitGameFixture
             Call(view, "SetQuantity", 10);
             Call(view, "Submit");
 
+            var result = Field(view, "result");
+            Assert.That(Convert.ToInt32(Property(result, "HighestRarity")), Is.EqualTo(4));
+            var visuals = (Component)Field(view, "visuals");
+            var world = visuals.transform.Find("Summon World");
+            var beam = world.Find("Beam Quad").GetComponent<RawImage>();
+            var ground = world.Find("Ground Glow").GetComponent<RawImage>();
+            var runes = world.Find("Summoning Circle/Outer Runes").GetComponent<RawImage>();
+            var chronicle = new Color32(255, 196, 119, 255);
+
+            Call(visuals, "Render", 1.19f);
+            Assert.That((Color32)beam.material.GetColor("_BeamTint"), Is.EqualTo((Color32)Color.white));
+            foreach (float phase in new[] { 1.20f, 1.35f })
+            {
+                Call(visuals, "Render", phase);
+                Assert.That((Color32)beam.material.GetColor("_BeamTint"), Is.EqualTo(chronicle));
+                Assert.That((Color32)ground.color, Is.EqualTo(new Color32(255, 196, 119, (byte)Mathf.RoundToInt(0.62f * 255))));
+                Assert.That(runes.color.g, Is.GreaterThan(runes.color.b));
+            }
+
             yield return new WaitForSecondsRealtime(2.9f);
 
             var resultView = Field(view, "resultView");
@@ -545,7 +580,22 @@ public class WeaponBoxIntegrationTests : TraitGameFixture
             var glows = grid.GetComponentsInChildren<MaskableGraphic>().Where(g => g.name == "SDF Outer Glow").ToArray();
             Assert.That(glows, Has.Length.EqualTo(6));
             Assert.That(glows.All(glow => glow.TryGetComponent<CanvasRenderer>(out _)), Is.True);
+            var uniqueCard = grid.transform.GetChild(1);
+            var chronicleCard = grid.transform.GetChild(2);
+            var unique = new Color32(208, 164, 255, 255);
+            Assert.That((Color32)uniqueCard.GetComponent<Image>().color, Is.EqualTo(unique));
+            Assert.That((Color32)uniqueCard.Find("SDF Outer Glow").GetComponent<Graphic>().color, Is.EqualTo(unique));
+            Assert.That((Color32)chronicleCard.GetComponent<Image>().color, Is.EqualTo(chronicle));
+            Assert.That((Color32)chronicleCard.Find("SDF Outer Glow").GetComponent<Graphic>().color, Is.EqualTo(chronicle));
             Assert.That(grid.transform.Cast<Transform>().All(card => card.GetComponent<CanvasGroup>().alpha == 1f), Is.True);
+            var uniqueGlow = uniqueCard.Find("SDF Outer Glow").GetComponent<Graphic>().material;
+            var chronicleGlow = chronicleCard.Find("SDF Outer Glow").GetComponent<Graphic>().material;
+            Assert.That(uniqueGlow.IsKeywordEnabled("CARD_GLOW_CHRONICLE"), Is.False);
+            Assert.That(chronicleGlow.IsKeywordEnabled("CARD_GLOW_CHRONICLE"), Is.True);
+            float glowTime = chronicleGlow.GetFloat("_EffectTime");
+            Call(resultView, "Update", 0.1f);
+            Assert.That(chronicleGlow.GetFloat("_EffectTime"), Is.EqualTo(glowTime + 0.13f).Within(0.0001f));
+            Assert.That(uniqueGlow.GetFloat("_EffectTime"), Is.EqualTo(chronicleGlow.GetFloat("_EffectTime")));
 
             ((RectTransform)Field(view, "results")).Find("확인").GetComponent<Button>().onClick.Invoke();
             Assert.That(Property(view, "IsOpen"), Is.False);
@@ -560,8 +610,8 @@ public class WeaponBoxIntegrationTests : TraitGameFixture
     [UnityTest]
     public IEnumerator TestMenuGrantsTheSelectedRegisteredBox()
     {
-        const string selectedId = "WeaponBox.RareChronicle";
-        const string selectedName = "레어~크로니클 무기 랜덤 박스";
+        const string selectedId = "WeaponBox.TestUniqueMaster";
+        const string selectedName = "[테스트] 유니크~마스터 무기 랜덤 박스";
         var selectedBox = Items[selectedId];
 
         var canvas = new GameObject("Test Canvas", typeof(Canvas));
@@ -582,7 +632,7 @@ public class WeaponBoxIntegrationTests : TraitGameFixture
             Assert.That(selected, Is.GreaterThanOrEqualTo(0));
             Assert.That(dropdown.options.Select(option => option.text), Is.EquivalentTo(new[]
             {
-                "커먼~레어 무기 랜덤 박스", "커먼~유니크 무기 랜덤 박스", selectedName
+                "커먼~레어 무기 랜덤 박스", "커먼~유니크 무기 랜덤 박스", "레어~크로니클 무기 랜덤 박스", selectedName
             }));
             yield return null;
             Canvas.ForceUpdateCanvases();
@@ -598,6 +648,11 @@ public class WeaponBoxIntegrationTests : TraitGameFixture
             Assert.That(Materials.Cast<object>(), Is.EqualTo(new[] { selectedBox }));
             Assert.That(File.ReadAllText(Path.Combine(DirectoryPath, "User Data0.json")), Does.Contain(selectedId));
             Assert.That(Weapons, Is.Empty);
+            Call(Field(Game, "userDataManager"), "GetItems", selectedId, 3);
+            SetRolls(0, 0, 0.25, 0, 0.5, 0, 0.75, 0);
+            var result = Open(Call(Boxes, "Prepare", selectedBox), 4);
+            Assert.That(Cards(result).Select(card => Convert.ToInt32(Property(Field(card, "Weapon"), "Rarity"))),
+                Is.EqualTo(new[] { 3, 4, 5, 6 }));
             yield return null;
         }
         finally { Object.Destroy(canvas); }

@@ -34,7 +34,9 @@ public class AAResourceManager
         string key = viewable.AddressableKey;
         if (viewable is MaterialItem { WeaponBox: not null } box)
         {
-            key = BoxSpriteAddress(box.WeaponBox.MaxRarity);
+            key = string.IsNullOrEmpty(box.SpriteAddress) || box.SpriteAddress == PLACEHOLDER_KEY
+                ? BoxSpriteAddress(box.WeaponBox.MaxRarity)
+                : box.SpriteAddress;
             allowFallback = false;
         }
         if (string.IsNullOrEmpty(key))

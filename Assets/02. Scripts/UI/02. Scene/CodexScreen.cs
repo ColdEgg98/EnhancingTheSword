@@ -19,9 +19,10 @@ public sealed class CodexScreen : MonoBehaviour
     private InputAction cancel;
     private RectTransform screen, safeFrame;
     private Button weaponTab, achievementTab;
-    private GameObject entryAlert, weaponAlert, achievementAlert;
+    private GameObject entryAlert, weaponAlert, achievementAlert, achievementBackground;
     private RectTransform weaponHost, achievementHost;
     private WeaponCodexView weapons;
+    private AchievementCodexView achievements;
     private WeaponCodexDetailView detail;
     private bool opened, achievementUnread;
     private int backFrame = -1;
@@ -84,6 +85,13 @@ public sealed class CodexScreen : MonoBehaviour
         parchment.transform.SetAsFirstSibling();
         TraitScreen.Stretch(parchment.rectTransform);
         WeaponCodexSkin.Apply(parchment, skin.parchment, 2);
+        var achievementSkin = screen.GetComponent<AchievementCodexSkin>();
+        var backdrop = WeaponCodexLayout.Surface("Achievement Background", screen, Color.white);
+        WeaponCodexSkin.Apply(backdrop, achievementSkin.background);
+        TraitScreen.Stretch(backdrop.rectTransform);
+        backdrop.transform.SetSiblingIndex(1);
+        achievementBackground = backdrop.gameObject;
+        achievementBackground.SetActive(false);
         safeFrame = (RectTransform)screen.Find("Safe Area");
         WeaponCodexLayout.Column(safeFrame, spacing: 4);
 
@@ -114,8 +122,7 @@ public sealed class CodexScreen : MonoBehaviour
         achievementHost = TraitScreen.Box("Achievement Tab Host", content);
         TraitScreen.Stretch(weaponHost);
         TraitScreen.Stretch(achievementHost);
-        TraitScreen.Stretch(WeaponCodexLayout.Label("Coming Soon", achievementHost, font,
-            "업적 도감 준비 중", 16, TextAlignmentOptions.Center).rectTransform);
+        achievements = new AchievementCodexView(achievementHost, achievementSkin, GameManager.Instance);
         var modalLayer = TraitScreen.Box("Modal Layer", screen);
         TraitScreen.Stretch(modalLayer);
         detail = new WeaponCodexDetailView(service, modalLayer, font);
@@ -128,9 +135,11 @@ public sealed class CodexScreen : MonoBehaviour
         weapons.CloseMenu();
         weaponHost.gameObject.SetActive(!achievement);
         achievementHost.gameObject.SetActive(achievement);
+        achievementBackground.SetActive(achievement);
         skin.Style(weaponTab, !achievement);
         skin.Style(achievementTab, achievement);
         weapons.SetTabVisible(!achievement);
+        if (achievement) achievements.Show();
     }
 
     private void Refresh()
@@ -147,12 +156,14 @@ public sealed class CodexScreen : MonoBehaviour
         achievementAlert.SetActive(achievementUnread);
         weapons.Render();
         detail.Refresh();
+        achievements.Invalidate();
     }
 
     private void Update()
     {
         if (opened && (lastSafeArea != Screen.safeArea || lastScreenSize.x != Screen.width || lastScreenSize.y != Screen.height))
             PositionSafeArea();
+        if (opened && achievementHost.gameObject.activeSelf) achievements.Refresh();
     }
 
     private void PositionSafeArea()

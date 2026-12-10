@@ -28,6 +28,7 @@ internal sealed class WeaponCodexCatalog
                 ERarity.크로니클 => CodexRarity.Chronicle,
                 ERarity.신화 => CodexRarity.Mythic,
                 ERarity.마스터 => CodexRarity.Master,
+                ERarity.히든 => CodexRarity.Hidden,
                 _ => throw new ArgumentException($"지원하지 않는 무기 희귀도: {weapon.Index}")
             };
         }

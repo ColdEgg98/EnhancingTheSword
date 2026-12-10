@@ -125,6 +125,7 @@ public class SaveDataManager
             selectedWeaponId = overrideSelection ? selectedId : game.currentWeapon.Value?.InstanceId,
             materialRefs = current.materials.Select(item => item.AddressID).ToList(),
             myAchievementRefs = current.myAchievementRefs.ToList(),
+            achievementCompletions = current.achievementCompletions,
             shippingSlotRef = game.shippingSlot.Value,
             shopData = current.shopData,
             traitProgress = traitData,
@@ -391,6 +392,7 @@ public class SaveDataManager
         data.achievementHistoryKnown = !data.achievementHistoryIncomplete && history != null && history.All(id =>
             id.Type == JTokenType.String && !string.IsNullOrWhiteSpace((string)id));
         data.myAchievementRefs ??= new List<string>();
+        data.achievementCompletions = ReadAchievementCompletions(document["achievementCompletions"], data.myAchievementRefs);
         data.myWeaponRefs ??= new List<int>();
         data.materialRefs ??= new List<string>();
         data.shopData ??= new ShopSaveData();
@@ -405,6 +407,24 @@ public class SaveDataManager
                 traits["paidAchievementIds"] is not JArray paid || paid.Any(id => id.Type != JTokenType.String);
         }
         return data;
+    }
+
+    private static Dictionary<string, AchievementCompletion> ReadAchievementCompletions(JToken token, List<string> achieved)
+    {
+        var records = new Dictionary<string, AchievementCompletion>(StringComparer.Ordinal);
+        if (token is not JObject entries) return records;
+        foreach (string id in achieved)
+        {
+            if (string.IsNullOrEmpty(id) || entries[id] is not JObject entry ||
+                entry["utcTicks"]?.Type != JTokenType.Integer ||
+                !long.TryParse(entry["utcTicks"].ToString(), out long ticks) ||
+                ticks <= 0 || ticks > DateTime.MaxValue.Ticks ||
+                entry["awardedTraitPoints"]?.Type != JTokenType.Integer ||
+                !int.TryParse(entry["awardedTraitPoints"].ToString(), out int points) || points < 0)
+                continue;
+            records[id] = new AchievementCompletion { utcTicks = ticks, awardedTraitPoints = points };
+        }
+        return records;
     }
 
     private static bool IsSaveError(Exception error) =>

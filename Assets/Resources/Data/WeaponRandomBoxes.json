@@ -44,6 +44,23 @@
           "크로니클": 5
         }
       }
+    },
+    {
+      "AddressID": "WeaponBox.TestUniqueMaster",
+      "ItemName": "[테스트] 유니크~마스터 무기 랜덤 박스",
+      "Description": "유니크~마스터 무기 중 하나를 획득하는 연출 확인용 상자입니다.",
+      "IsConsumable": true,
+      "SpriteAddress": "MythBox",
+      "WeaponBox": {
+        "MinRarity": "유니크",
+        "MaxRarity": "마스터",
+        "OverrideWeights": {
+          "유니크": 1,
+          "크로니클": 1,
+          "신화": 1,
+          "마스터": 1
+        }
+      }
     }
   ]
 }

@@ -54,7 +54,7 @@ public sealed class WeaponBoxPresentationTests
         Assert.That(stage, Is.Not.Null);
         var serialized = new SerializedObject(stage);
         foreach (string field in new[] { "floor", "outerRunes", "innerRunes", "seal", "groundGlow", "beamCore",
-                     "beamOuter", "streak", "spark", "lightning", "flash", "shockwave", "glowNoise",
+                     "beamOuter", "streak", "spark", "lightning", "flash", "shockwave", "glowNoise", "chronicleGlowNoise",
                      "beamShader", "additiveShader", "borderShader" })
             Assert.That(serialized.FindProperty(field).objectReferenceValue, Is.Not.Null, field);
         Assert.That(serialized.FindProperty("beamCore").objectReferenceValue.name, Is.EqualTo("T_SummonBeam_SoftCoreMask"));
@@ -64,10 +64,15 @@ public sealed class WeaponBoxPresentationTests
         Assert.That(beam, Is.Not.SameAs(glow));
         VerifyShader(beam);
         VerifyShader(glow);
-        VerifyShader(glow, "CARD_GLOW_NOISE");
-        var noise = (TextureImporter)AssetImporter.GetAtPath(Folder + "T_Summon_CardGlowNoise.png");
-        Assert.That(noise.wrapMode, Is.EqualTo(TextureWrapMode.Repeat));
-        Assert.That(noise.sRGBTexture, Is.False);
+        VerifyShader(glow, "CARD_GLOW_CHRONICLE");
+        VerifyShader(glow, "CARD_GLOW_MYTH_FLAME");
+        VerifyShader(glow, "CARD_GLOW_MASTER");
+        foreach (string file in new[] { "T_Summon_CardGlowNoise.png", "T_Summon_ChronicleFlowNoise.png" })
+        {
+            var noise = (TextureImporter)AssetImporter.GetAtPath(Folder + file);
+            Assert.That(noise.wrapMode, Is.EqualTo(TextureWrapMode.Repeat));
+            Assert.That(noise.sRGBTexture, Is.False);
+        }
     }
 
 
@@ -106,12 +111,16 @@ public sealed class WeaponBoxPresentationTests
             var populate = glow.GetType().GetMethod("OnPopulateMesh", Methods, null, new[] { typeof(VertexHelper) }, null);
             populate.Invoke(glow, new object[] { helper });
             Assert.That(helper.currentVertCount, Is.GreaterThan(4));
+            float lastPhase = 0;
             for (int index = 0; index < helper.currentVertCount; index++)
             {
                 var v = new UIVertex();
                 helper.PopulateUIVertex(ref v, index);
                 Assert.That(Mathf.Abs(v.position.x) >= 39.999f || Mathf.Abs(v.position.y) >= 49.999f, Is.True);
+                Assert.That(v.uv1.y, Is.GreaterThanOrEqualTo(lastPhase));
+                lastPhase = v.uv1.y;
             }
+            Assert.That(lastPhase, Is.EqualTo(1));
         }
         finally { UnityEngine.Object.DestroyImmediate(obj); }
     }

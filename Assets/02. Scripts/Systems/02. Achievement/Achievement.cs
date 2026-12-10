@@ -8,6 +8,7 @@ public class Achievement
     public string AchivementID { get; set; }
     public string Name { get; set; }
     public string Description { get; set; }
+    internal int DesignOrder { get; set; } = int.MaxValue;
 
     // Reward
     public RewardType RewardType { get; set; }

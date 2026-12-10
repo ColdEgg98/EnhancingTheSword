@@ -48,6 +48,7 @@ public class UserData
 
     // Achievement
     public List<string> myAchievementRefs;
+    public Dictionary<string, AchievementCompletion> achievementCompletions = new(StringComparer.Ordinal);
     public float chanceBonus; // %p로 적용
     public float addtionalGold;
     public float enhanceGold; // 강화 금액
@@ -67,6 +68,13 @@ public class UserData
 
     // Shop
     public ShopSaveData shopData;
+}
+
+[Serializable]
+public sealed class AchievementCompletion
+{
+    public long utcTicks;
+    public int awardedTraitPoints;
 }
 
 [Serializable]
@@ -221,5 +229,6 @@ public enum ERarity
     유니크,
     크로니클,
     신화,
-    마스터
+    마스터,
+    히든
 }

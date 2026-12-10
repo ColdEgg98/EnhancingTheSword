@@ -56,6 +56,7 @@ MonoBehaviour:
   flash: {fileID: 2800000, guid: 997ce8ba4a4c46ffad867de0dfd0cf2e, type: 3}
   shockwave: {fileID: 2800000, guid: 071e19cbffe145c9b72ef76139ec4ff2, type: 3}
   glowNoise: {fileID: 2800000, guid: bdcaaf95eb944ef08f2774b84408060d, type: 3}
+  chronicleGlowNoise: {fileID: 2800000, guid: 838f0ac6da394f0b980bb847d1bb38fd, type: 3}
   beamShader: {fileID: 4800000, guid: 3a280eb0e56e45b69e8f644c5450f512, type: 3}
   additiveShader: {fileID: 4800000, guid: 7704c0b40beb968468709ae041253e61, type: 3}
   borderShader: {fileID: 4800000, guid: ed39bcea82614e37a82125ba0109d80a, type: 3}

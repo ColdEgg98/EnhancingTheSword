@@ -47,8 +47,12 @@ Shader "EnhancingTheSword/UI/Weapon Summon Beam"
                 half visible = 1 - smoothstep(0, 0.10, i.uv.y - lerp(ground - 0.08, 1, _Reveal));
                 half outer = tex2D(_MainTex, uv).a;
                 half core = tex2D(_CoreTex, uv).a;
-                half3 color = outer * _BeamTint.rgb * 0.67 + core * lerp(_BeamTint.rgb, 1, 0.64) * 0.76;
-                return half4(color * (_BeamPower * edge * visible * i.color.a), 0);
+                half outerLight = outer * 0.67;
+                half coreLight = core * 0.76;
+                half intensity = _BeamPower * edge * visible * i.color.a;
+                half3 color = outerLight * _BeamTint.rgb + coreLight * lerp(_BeamTint.rgb, 1, 0.20);
+                // Scale brightness before any individual channel reaches the display limit.
+                return half4(color * intensity / max(1.0, (outerLight + coreLight) * intensity), 0);
             }
             ENDCG
         }

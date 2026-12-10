@@ -11,7 +11,6 @@ using UnityEngine;
 
 public class AchievementManager
 {
-    private int checkingDepth;
     private readonly HashSet<string> processing = new(StringComparer.Ordinal);
 
     internal void CheckToolUpgradeAchievement()
@@ -25,105 +24,60 @@ public class AchievementManager
     {
         var game = GameManager.Instance;
         var traits = game.traitService;
-        if (!traits.IsSavingAction && game.AchieveByCondition.TryGetValue(cType, out var candidates) &&
-            candidates.Any(a => !game.currentData.myAchievementRefs.Contains(a.AchivementID) &&
-                (a.RewardType == RewardType.Weapon && a.ConditionValue <= value ||
-                 cType == ConditionType.HiddenWeaponDiscovered && a.ConditionValue == value)))
+        if (!game.AchieveByCondition.TryGetValue(cType, out var candidates)) return;
+
+        if (traits.IsSavingAction || traits.DeferAutomaticSaves)
+            CheckConditions(candidates, cType, value);
+        else if (candidates.Any(a => CanComplete(a, cType, value)))
+            traits.TrySaveAction(() => CheckConditions(candidates, cType, value));
+    }
+
+    private void CheckConditions(List<Achievement> candidates, ConditionType cType, long value)
+    {
+        foreach (var achievement in candidates)
         {
-            traits.TrySaveAction(() => CheckAchievement(cType, value));
-            return;
-        }
-        checkingDepth++;
-        try
-        {
-            CheckConditions(cType, value);
-        }
-        finally
-        {
-            checkingDepth--;
-            if (checkingDepth == 0 && traits.HasPendingAwards && !traits.DeferAutomaticSaves)
-                traits.SaveCurrentGame();
+            if (CanComplete(achievement, cType, value))
+                Complete(achievement, achievement.RewardType == RewardType.UnlockFeature &&
+                    (cType == ConditionType.HasItem || achievement.ConditionValue == value));
         }
     }
 
-    private void CheckConditions(ConditionType cType, long value)
+    private bool CanComplete(Achievement achievement, ConditionType condition, long value)
     {
-        Debug.Log($"CheckAchievement Run: {cType}, Value: {value}");
+        var game = GameManager.Instance;
+        if (processing.Contains(achievement.AchivementID) ||
+            game.currentData.myAchievementRefs.Contains(achievement.AchivementID)) return false;
 
-        // 업적 조건 신호가 오면 모든 업적 조건에서 같은 조건 신호만 추려서 리스트 생성
-        if (GameManager.Instance.AchieveByCondition.TryGetValue(cType, out List<Achievement> targetList))
-        {
-            foreach (Achievement a in targetList)
-            {
-                // 이미 업적을 달성했으면 넘김
-                if (processing.Contains(a.AchivementID) ||
-                    GameManager.Instance.currentData.myAchievementRefs.Contains(a.AchivementID))
-                {
-                    continue;
-                }
-
-                if (cType == ConditionType.HiddenWeaponDiscovered)
-                {
-                    if (a.ConditionValue == value && a.TraitPoints == 1 && a.RewardType == RewardType.TraitPointsOnly &&
-                        value > 0 && value <= int.MaxValue &&
-                        GameManager.Instance.weaponCodex?.RegisteredHiddenIds().Contains((int)value) == true)
-                        Complete(a);
-                }
-                else if (cType == ConditionType.HasItem)
-                {
-                    if (HasItemCheck(a)) Complete(a, a.RewardType == RewardType.UnlockFeature);
-                }
-                // 기능 해금 업적
-                else if (a.ConditionValue == value && a.RewardType == RewardType.UnlockFeature)
-                {
-                    Complete(a, unlockFeature: true);
-                }
-
-                // 낮을 업적 조건 확인
-                else if (a.ConditionValue >= value && a.ConditionType == ConditionType.Below)
-                {
-                    Complete(a);
-                }
-
-                // 업적 코드 조건
-                else if (a.ConditionType == ConditionType.AchieveCode)
-                {
-                    if (a.ConditionValue == value) Complete(a);
-                }
-
-                // 일반 업적 조건 확인
-                else if (a.ConditionValue <= value && a.RewardType != RewardType.UnlockFeature)
-                {
-                    Complete(a);
-                }
-            }
-        }
+        if (condition == ConditionType.HiddenWeaponDiscovered)
+            return achievement.ConditionValue == value && achievement.TraitPoints == 1 &&
+                achievement.RewardType == RewardType.TraitPointsOnly && value > 0 && value <= int.MaxValue &&
+                game.weaponCodex?.RegisteredHiddenIds().Contains((int)value) == true;
+        if (condition == ConditionType.HasItem) return HasItemCheck(achievement);
+        if (achievement.RewardType == RewardType.UnlockFeature && achievement.ConditionValue == value) return true;
+        if (achievement.ConditionType == ConditionType.Below && achievement.ConditionValue >= value) return true;
+        if (achievement.ConditionType == ConditionType.AchieveCode) return achievement.ConditionValue == value;
+        return achievement.RewardType != RewardType.UnlockFeature && achievement.ConditionValue <= value;
     }
 
     private void Complete(Achievement achievement, bool unlockFeature = false)
     {
         var game = GameManager.Instance;
-        if (!game.traitService.IsSavingAction && achievement.RewardType == RewardType.Item &&
-            !string.IsNullOrEmpty(achievement.ItemRewardAddress) &&
-            game.allOfItemsDictionary[achievement.ItemRewardAddress] is MaterialItem { WeaponBox: not null })
-        {
-            game.traitService.TrySaveAction(() => Complete(achievement));
-            return;
-        }
         if (!processing.Add(achievement.AchivementID))
             return;
 
         try
         {
+            var data = game.currentData;
+            data.myAchievementRefs.Add(achievement.AchivementID);
+            var completion = new AchievementCompletion { utcTicks = DateTime.UtcNow.Ticks };
+            data.achievementCompletions[achievement.AchivementID] = completion;
             if (unlockFeature)
-            {
                 game.SetFeautureCode((int)achievement.ConditionValue);
-                game.currentData.myAchievementRefs.Add(achievement.AchivementID);
-            }
             else
                 ProcessReward(achievement);
 
             int awarded = game.traitService.QueueAward(achievement);
+            completion.awardedTraitPoints = awarded;
             void Present()
             {
                 var factory = game.uiManager?.UIFactory;
@@ -174,7 +128,6 @@ public class AchievementManager
 
     private void ProcessReward(Achievement a)
     {
-        GameManager.Instance.currentData.myAchievementRefs.Add(a.AchivementID);
         RewardType type = a.RewardType;
         float value = a.Value;
 

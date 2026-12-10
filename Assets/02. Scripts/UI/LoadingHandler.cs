@@ -145,6 +145,7 @@ public class LoadingHandler : MonoBehaviour
 
             if (a.TraitPoints < 0)
                 Debug.LogError($"음수 특성 포인트 지급량: {a.AchivementID}");
+            a.DesignOrder = i;
             if (!allOfAchivementDictionary.ContainsKey(a.AchivementID))
                 allOfAchivementDictionary.Add(a.AchivementID, a);
 
