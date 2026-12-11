@@ -1,0 +1,531 @@
+fileFormatVersion: 2
+guid: 7682cb51cc333424faf0bbab94aa044f
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8186312859157828764
+    second: CaptainAttack_0
+  - first:
+      213: 7183891676741943264
+    second: CaptainAttack_1
+  - first:
+      213: -8033377627139228817
+    second: CaptainAttack_2
+  - first:
+      213: -3646113911220701947
+    second: CaptainAttack_3
+  - first:
+      213: -1378978620770932062
+    second: CaptainAttack_4
+  - first:
+      213: -8685509718268060577
+    second: CaptainAttack_5
+  - first:
+      213: -5375125885018374574
+    second: CaptainAttack_6
+  - first:
+      213: -8499808112736275330
+    second: CaptainAttack_7
+  - first:
+      213: 8636656440053898863
+    second: CaptainAttack_8
+  - first:
+      213: 6855042168662566687
+    second: CaptainAttack_9
+  - first:
+      213: -4173984545713790599
+    second: CaptainAttack_10
+  - first:
+      213: -4303710729268248259
+    second: CaptainAttack_11
+  - first:
+      213: 9087200476111537442
+    second: CaptainAttack_12
+  - first:
+      213: 7963692144043601519
+    second: CaptainAttack_13
+  - first:
+      213: -5264641566368166249
+    second: CaptainAttack_14
+  - first:
+      213: -6145660817287604875
+    second: CaptainAttack_15
+  - first:
+      213: -6601772258279767085
+    second: CaptainAttack_16
+  - first:
+      213: -1391851621380258952
+    second: CaptainAttack_17
+  - first:
+      213: 5325107261823972496
+    second: CaptainAttack_18
+  - first:
+      213: -1121267033272138254
+    second: CaptainAttack_19
+  - first:
+      213: 928764717239788805
+    second: CaptainAttack_20
+  - first:
+      213: 8382325599637482290
+    second: CaptainAttack_21
+  - first:
+      213: 8872015642782792379
+    second: CaptainAttack_22
+  - first:
+      213: 3199660737482916439
+    second: CaptainAttack_23
+  - first:
+      213: -9174514653736371139
+    second: CaptainAttack_24
+  - first:
+      213: -1710647353389677267
+    second: CaptainAttack_25
+  - first:
+      213: -5504567600025335151
+    second: CaptainAttack_26
+  - first:
+      213: 5073035997203955418
+    second: CaptainAttack_27
+  - first:
+      213: -4074762988117525202
+    second: CaptainAttack_28
+  - first:
+      213: -292831531139047066
+    second: CaptainAttack_29
+  - first:
+      213: -1952491174233263548
+    second: CaptainAttack_30
+  - first:
+      213: 1795577667770546530
+    second: CaptainAttack_31
+  - first:
+      213: 3064155053182068568
+    second: CaptainAttack_32
+  - first:
+      213: -4966296237239042196
+    second: CaptainAttack_33
+  - first:
+      213: -8158108329460110910
+    second: CaptainAttack_34
+  - first:
+      213: 3590377933235570881
+    second: CaptainAttack_35
+  - first:
+      213: 4754467344579016441
+    second: CaptainAttack_36
+  - first:
+      213: 1366246803415679011
+    second: CaptainAttack_37
+  - first:
+      213: 227563647854156658
+    second: CaptainAttack_38
+  - first:
+      213: -1042950332333939345
+    second: CaptainAttack_39
+  - first:
+      213: 4681335214153364665
+    second: CaptainAttack_40
+  - first:
+      213: -2861126268718225450
+    second: CaptainAttack_41
+  - first:
+      213: -5674850136786828922
+    second: CaptainAttack_42
+  - first:
+      213: 9068166487867676747
+    second: CaptainAttack_43
+  - first:
+      213: -7549825540568428551
+    second: CaptainAttack_44
+  - first:
+      213: -6258256328811933720
+    second: CaptainAttack_45
+  - first:
+      213: 3833137195505732098
+    second: CaptainAttack_46
+  - first:
+      213: -1718161880781943831
+    second: CaptainAttack_47
+  - first:
+      213: 8702044315638220915
+    second: CaptainAttack_48
+  - first:
+      213: -4419668253490421660
+    second: CaptainAttack_49
+  - first:
+      213: 8433290320904996217
+    second: CaptainAttack_50
+  - first:
+      213: -5026120024217585161
+    second: CaptainAttack_51
+  - first:
+      213: 7430451893129394288
+    second: CaptainAttack_52
+  - first:
+      213: 8354254579366053394
+    second: CaptainAttack_53
+  - first:
+      213: -6986699509963411566
+    second: CaptainAttack_54
+  - first:
+      213: -2219138147648441798
+    second: CaptainAttack_55
+  - first:
+      213: -6129460730308135940
+    second: CaptainAttack_56
+  - first:
+      213: 688806127930229799
+    second: CaptainAttack_57
+  - first:
+      213: -2843979597727404741
+    second: CaptainAttack_58
+  - first:
+      213: 3134260798753423048
+    second: CaptainAttack_59
+  - first:
+      213: 188612839789798827
+    second: CaptainAttack_60
+  - first:
+      213: 1918099978852890731
+    second: CaptainAttack_61
+  - first:
+      213: 4583082171515066105
+    second: CaptainAttack_62
+  - first:
+      213: -8825930255740213784
+    second: CaptainAttack_63
+  - first:
+      213: 8049341678664738942
+    second: CaptainAttack_64
+  - first:
+      213: 4883581758337798640
+    second: CaptainAttack_65
+  - first:
+      213: 8465208357148559387
+    second: CaptainAttack_66
+  - first:
+      213: 6810012767378434961
+    second: CaptainAttack_67
+  - first:
+      213: -6073789937347763698
+    second: CaptainAttack_68
+  - first:
+      213: 9173942829864256069
+    second: CaptainAttack_69
+  - first:
+      213: -3639111892445569181
+    second: CaptainAttack_70
+  - first:
+      213: -7213752981703434783
+    second: CaptainAttack_71
+  - first:
+      213: -1580458214123924951
+    second: CaptainAttack_72
+  - first:
+      213: 1169299966620372687
+    second: CaptainAttack_73
+  - first:
+      213: -678183816968582878
+    second: CaptainAttack_74
+  - first:
+      213: -1454409358621724671
+    second: CaptainAttack_75
+  - first:
+      213: -5562164075104237195
+    second: CaptainAttack_76
+  - first:
+      213: -8770973752355433768
+    second: CaptainAttack_77
+  - first:
+      213: 2193575560531353879
+    second: CaptainAttack_78
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 280
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: CaptainIdle
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 512
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.57421875, y: 0.22265625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: adedb14dc9ef84d48aced06abc36db83
+      internalID: 1694679245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CaptainPrepare
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 512
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5234375, y: 0.22265625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eefa580dc84dfa643a97ec55b8208d7e
+      internalID: -97855306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CaptainRaise
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 512
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.48828125, y: 0.22265625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3d9507e2abfea6f4c97c23ac8b07f320
+      internalID: -501616503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CaptainStrike
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.44921875, y: 0.29101562}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7d242530976994f4ea63c8b2fdce6384
+      internalID: 827937707
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CaptainFollowThrough
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.4296875, y: 0.29101562}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dabf03491a206d445b119bbb760540db
+      internalID: -2129773890
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CaptainRecover
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 0
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5078125, y: 0.29101562}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3a5cba05b256e8499f4e08a3011e86f
+      internalID: 72704872
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 10659fa96a9d5be4aa7efee98dd5a958
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      CaptainFollowThrough: -2129773890
+      CaptainIdle: 1694679245
+      CaptainPrepare: -97855306
+      CaptainRaise: -501616503
+      CaptainRecover: 72704872
+      CaptainStrike: 827937707
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

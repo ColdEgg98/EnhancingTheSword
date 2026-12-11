@@ -21,7 +21,8 @@ public class SetStartScene
     private static void SetForScene(Scene scene)
     {
         // Unity Test Runner creates and saves its own Play Mode bootstrap scene.
-        if (scene.path.StartsWith("Assets/InitTestScene", StringComparison.Ordinal) ||
+        if (scene.path == "Assets/01. Scenes/Expedition Test Scene.unity" ||
+            scene.path.StartsWith("Assets/InitTestScene", StringComparison.Ordinal) ||
             Array.IndexOf(Environment.GetCommandLineArgs(), "-runTests") >= 0)
         {
             EditorSceneManager.playModeStartScene = null;
