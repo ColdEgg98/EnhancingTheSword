@@ -36,6 +36,7 @@ internal sealed class EnhancementProbabilityView : MonoBehaviour
     private long displayedSecond = long.MinValue;
     private float panelWidth, panelCenterX;
     private Rect lastSafeArea;
+    private Vector2 lastScreenSize;
 
     internal void Initialize(TextMeshProUGUI oldLabel, TraitNodeView prefab)
     {
@@ -133,13 +134,15 @@ internal sealed class EnhancementProbabilityView : MonoBehaviour
         if (overlay != null && overlay.gameObject.activeSelf && Keyboard.current?.escapeKey.wasPressedThisFrame == true)
             CloseDetails();
 
-        Rect safe = Screen.safeArea;
-        if (lastSafeArea != safe && Screen.width > 0 && Screen.height > 0)
+        Rect safe = PhoneLayout.ContentArea(Screen.safeArea);
+        var size = new Vector2(Screen.width, Screen.height);
+        if ((lastSafeArea != safe || lastScreenSize != size) && safe.width > 0 && safe.height > 0)
         {
             lastSafeArea = safe;
-            panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Clamp(safe.width - 16, 1, panelWidth));
+            lastScreenSize = size;
+            panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Min(panelWidth, safe.width / canvas.rootCanvas.scaleFactor - 16));
             var position = panel.anchoredPosition;
-            position.x = panelCenterX + safe.center.x - Screen.width * 0.5f;
+            position.x = panelCenterX;
             panel.anchoredPosition = position;
             LayoutDetails();
             if (shown != null)
@@ -256,8 +259,9 @@ internal sealed class EnhancementProbabilityView : MonoBehaviour
 
     private void LayoutDialog(RectTransform dialog)
     {
+        float scale = canvas.rootCanvas.scaleFactor;
         dialog.sizeDelta = lastSafeArea.width > 0 && lastSafeArea.height > 0
-            ? new Vector2(Mathf.Clamp(lastSafeArea.width - 20, 1, 462), Mathf.Clamp(lastSafeArea.height - 24, 1, 510))
+            ? new Vector2(Mathf.Clamp(lastSafeArea.width / scale - 20, 1, 462), Mathf.Clamp(lastSafeArea.height / scale - 24, 1, 510))
             : new Vector2(462, 510);
     }
 

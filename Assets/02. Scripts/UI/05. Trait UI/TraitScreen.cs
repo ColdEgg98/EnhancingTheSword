@@ -99,7 +99,7 @@ public sealed class TraitScreen : MonoBehaviour
     {
         if (safeFrame == null)
             return;
-        Rect safe = Screen.safeArea;
+        Rect safe = PhoneLayout.ContentArea(Screen.safeArea);
         var size = new Vector2(Screen.width, Screen.height);
         if (safe != lastSafe || size != lastScreenSize)
         {
@@ -123,7 +123,9 @@ public sealed class TraitScreen : MonoBehaviour
         frame.anchorMin = frame.anchorMax = new Vector2(safe.center.x / screenSize.x, safe.center.y / screenSize.y);
         frame.sizeDelta = safe.size / scale;
         frame.anchoredPosition = Vector2.zero;
-        frame.localScale = new Vector3(scale, scale, 1);
+        Canvas.ForceUpdateCanvases();
+        var parent = (RectTransform)frame.parent;
+        frame.localScale = new Vector3(scale * parent.rect.width / screenSize.x, scale * parent.rect.height / screenSize.y, 1);
     }
 
     public void Open()
@@ -157,7 +159,7 @@ public sealed class TraitScreen : MonoBehaviour
         screen.gameObject.AddComponent<GraphicRaycaster>();
         screen.gameObject.AddComponent<Image>().color = Surface;
         safeFrame = (RectTransform)screen.Find("Safe Area");
-        LayoutSafeFrame(safeFrame, Screen.safeArea, new Vector2(Screen.width, Screen.height));
+        LayoutSafeFrame(safeFrame, PhoneLayout.ContentArea(Screen.safeArea), new Vector2(Screen.width, Screen.height));
 
         var header = (RectTransform)safeFrame.Find("Header");
         Band(header, top: true, 0, 60);
@@ -262,7 +264,7 @@ public sealed class TraitScreen : MonoBehaviour
         Stretch(root);
         root.gameObject.AddComponent<Image>().color = new Color(0.03f, 0.05f, 0.07f, 0.8f);
         modalFrame = Box("Safe confirmation area", root);
-        LayoutSafeFrame(modalFrame, Screen.safeArea, new Vector2(Screen.width, Screen.height));
+        LayoutSafeFrame(modalFrame, PhoneLayout.ContentArea(Screen.safeArea), new Vector2(Screen.width, Screen.height));
         var card = Box("Confirmation card", modalFrame);
         card.sizeDelta = new Vector2(366, 152);
         card.gameObject.AddComponent<Image>().color = Panel;

@@ -161,14 +161,14 @@ public sealed class CodexScreen : MonoBehaviour
 
     private void Update()
     {
-        if (opened && (lastSafeArea != Screen.safeArea || lastScreenSize.x != Screen.width || lastScreenSize.y != Screen.height))
+        if (opened && (lastSafeArea != PhoneLayout.ContentArea(Screen.safeArea) || lastScreenSize.x != Screen.width || lastScreenSize.y != Screen.height))
             PositionSafeArea();
         if (opened && achievementHost.gameObject.activeSelf) achievements.Refresh();
     }
 
     private void PositionSafeArea()
     {
-        var safe = Screen.safeArea;
+        var safe = PhoneLayout.ContentArea(Screen.safeArea);
         var size = new Vector2Int(Screen.width, Screen.height);
         if (size.x <= 0 || size.y <= 0 || safe.width <= 0 || safe.height <= 0) return;
         Canvas.ForceUpdateCanvases();

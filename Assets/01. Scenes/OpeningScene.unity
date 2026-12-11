@@ -743,6 +743,7 @@ GameObject:
   - component: {fileID: 1069256566}
   - component: {fileID: 1069256565}
   - component: {fileID: 1069256564}
+  - component: {fileID: 9069256567}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -779,11 +780,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_UiScaleMode: 0
+  m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 800, y: 600}
-  m_ScreenMatchMode: 0
+  m_ReferenceResolution: {x: 1206, y: 2144}
+  m_ScreenMatchMode: 1
   m_MatchWidthOrHeight: 0
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
@@ -813,6 +814,24 @@ Canvas:
   m_SortingLayerID: 0
   m_SortingOrder: 0
   m_TargetDisplay: 0
+--- !u!114 &9069256567
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1069256563}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 102df9c3d3129d848955591df04aa6e9, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  controls:
+  - {fileID: 829311860}
+  - {fileID: 359712877}
+  background: {fileID: 557557104}
+  anvil: {fileID: 0}
+  shopList: {fileID: 0}
 --- !u!224 &1069256567
 RectTransform:
   m_ObjectHideFlags: 0

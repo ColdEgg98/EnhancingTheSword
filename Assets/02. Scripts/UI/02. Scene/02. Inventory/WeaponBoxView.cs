@@ -222,7 +222,7 @@ internal sealed class WeaponBoxView : MonoBehaviour
 
     private void PositionSafeArea()
     {
-        var area = Screen.safeArea;
+        var area = PhoneLayout.ContentArea(Screen.safeArea);
         var size = new Vector2Int(Screen.width, Screen.height);
         if (area == lastSafeArea && size == lastScreenSize) return;
         if (size.x < 1 || size.y < 1 || area.width <= 0 || area.height <= 0) return;
