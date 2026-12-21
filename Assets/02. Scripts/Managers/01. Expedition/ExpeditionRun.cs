@@ -1,0 +1,232 @@
+using System;
+using System.Collections.Generic;
+using Newtonsoft.Json;
+
+namespace Expedition
+{
+    public enum Phase { Fighting, Defeated, ClosingGap, Walking, Appearing, Dying, Victory, Finished }
+
+    // Store time in 60 Hz combat ticks. No Animator, scene objects or global random state.
+    public sealed class ExpeditionRun
+    {
+        public const int Hz = 60, Capacity = 8 * 3600 * Hz;
+        public const int WalkTicks = 97, GapTicks = 22, VictoryTicks = 91;
+        public sealed class Fighter
+        {
+            public CharacterStatus stats;
+            public int period, contact, initial, gold;
+            public string item;
+            public int cooldown, strike, age;
+            internal Fighter Copy() => (Fighter)MemberwiseClone();
+            internal void Elapse(int ticks)
+            {
+                if (age >= 0) age += ticks;
+                if (strike > 0) strike -= ticks;
+                cooldown -= ticks;
+            }
+            public void Ready(int delay)
+            {
+                cooldown = delay;
+                strike = 0;
+                age = -1;
+            }
+            internal int Next => strike > 0 ? Math.Min(cooldown, strike) : cooldown;
+        }
+
+        public string level;
+        public Fighter hero;
+        public Fighter[] allies = Array.Empty<Fighter>();
+        [JsonIgnore] public Action<int, double> SupportHit;
+        [JsonIgnore] public Action<int> Guard;
+        public Fighter[][] waves;
+        public int entrance, death, heal;
+        public int wave, front, remaining, elapsed, storedTicks, clears;
+        public long pending, earned, played, utc;
+        public uint seed;
+        public Phase phase;
+        public Dictionary<string,int> drops = new();
+        [JsonIgnore] public Fighter[] Members => waves[wave];
+        [JsonIgnore] public bool Boss => entrance > 0 && wave == waves.Length - 1;
+        [JsonIgnore] public bool Full => storedTicks >= Capacity;
+        [JsonIgnore] public bool GodMode;
+        [JsonIgnore] public Action<int> Swing;
+        [JsonIgnore] public Action<int,double,bool> Hit;
+        [JsonIgnore] public Action<Fighter> Kill;
+        [JsonIgnore] public Action<Phase> Transition;
+
+        // Match the original 60 fps countdown rounding once when preparing the level.
+        internal static int Countdown(float seconds)
+        {
+            int ticks = 0;
+            do { seconds -= 1f / Hz; ticks++; } while (seconds > 0);
+            return ticks;
+        }
+
+        public void Restart(bool walking = false)
+        {
+            hero.stats.Restore();
+            foreach (var ally in allies) ally.stats.Restore();
+            wave = 0;
+            EnterWave(walking);
+        }
+
+        private void EnterWave(bool walking)
+        {
+            front = 0;
+            hero.Ready(24);
+            foreach (var ally in allies) ally.Ready(ally.initial);
+            foreach (var enemy in Members)
+            {
+                enemy.stats.Restore();
+                enemy.Ready(Boss ? 33 : enemy.initial);
+            }
+            if (walking) Change(Phase.Walking, WalkTicks);
+            else Engage();
+        }
+
+        private void Engage()
+        {
+            if (Boss) Change(Phase.Appearing, entrance);
+            else Change(Phase.Fighting);
+        }
+
+        private void Change(Phase next, int duration = 0)
+        {
+            phase = next;
+            elapsed = 0;
+            remaining = duration;
+            Transition?.Invoke(next);
+        }
+
+        public void Settle(long now)
+        {
+            if (utc <= 0) { utc = now; return; }
+            if (now <= utc) return;
+            long diff = now - utc;
+            long ticks = Math.Min(diff, TimeSpan.TicksPerHour * 8) * Hz / TimeSpan.TicksPerSecond;
+            if (ticks == 0) return;
+            Advance((int)ticks);
+            utc = Full || phase == Phase.Finished || diff >= TimeSpan.TicksPerHour * 8
+                ? now : utc + ticks * TimeSpan.TicksPerSecond / Hz;
+        }
+
+        public void Advance(int ticks)
+        {
+            ticks = Math.Min(ticks, Capacity - storedTicks);
+            while (ticks > 0 && phase != Phase.Finished)
+            {
+                int step = ticks;
+                if (phase == Phase.Fighting)
+                {
+                    step = Math.Min(step, hero.Next);
+                    foreach (var ally in allies)
+                        if (ally.stats.CurrentHP > 0) step = Math.Min(step, ally.Next);
+                    for (int i = front; i < Members.Length; i++)
+                        step = Math.Min(step, Members[i].Next);
+                }
+                else step = Math.Min(step, remaining);
+                if (step <= 0) throw new InvalidOperationException("Invalid expedition event time");
+                ticks -= step;
+                played += step;
+                storedTicks += step;
+                elapsed += step;
+                if (phase == Phase.Fighting) Fight(step);
+                else if ((remaining -= step) == 0) CompletePhase();
+            }
+        }
+
+        private void Fight(int step)
+        {
+            var enemy = Members[front];
+            Act(hero, enemy, -1, step);
+            for (int i = 0; i < allies.Length && enemy.stats.CurrentHP > 0; i++)
+                if (allies[i].stats.CurrentHP > 0) Act(allies[i], enemy, -2 - i, step);
+            if (enemy.stats.CurrentHP <= 0)
+            {
+                // The captain acts first on the lethal tick. Everyone still lived through
+                // the preceding idle ticks, including enemies with a pending swing.
+                for (int i = front; i < Members.Length; i++) Members[i].Elapse(step - 1);
+                pending += enemy.gold;
+                earned += enemy.gold;
+                if (!string.IsNullOrEmpty(enemy.item))
+                {
+                    drops.TryGetValue(enemy.item, out int count);
+                    drops[enemy.item] = count + 1;
+                }
+                Kill?.Invoke(enemy);
+                Change(Boss ? Phase.Dying : Phase.Defeated, Boss ? death : 49);
+                return;
+            }
+            for (int i = front; i < Members.Length; i++)
+            {
+                int guard = -1;
+                for (int j = 0; j < allies.Length; j++)
+                    if (allies[j].stats.CurrentHP > 0) { guard = j; break; }
+                Act(Members[i], guard < 0 ? hero : allies[guard], i - front, step, guard);
+                if (hero.stats.CurrentHP <= 0)
+                {
+                    for (int j = i + 1; j < Members.Length; j++) Members[j].Elapse(step - 1);
+                    Change(Phase.Defeated, 78);
+                    return;
+                }
+            }
+        }
+
+        private void Act(Fighter actor, Fighter target, int index, int step, int guard = -1)
+        {
+            actor.Elapse(step);
+            if (actor.cooldown == 0)
+            {
+                actor.cooldown = actor.period;
+                actor.age = 1;
+                actor.strike = actor.contact - 1;
+                if (index >= -1) Swing?.Invoke(index);
+            }
+            if (actor.strike != 0 || actor.age != actor.contact) return;
+            seed = unchecked(1664525u * seed + 1013904223u);
+            bool critical = seed / 4294967296d < actor.stats.criticalChance;
+            double before = target.stats.CurrentHP;
+            if (!GodMode) target.stats.TakeDamage(actor.stats.attackPower * (critical ? actor.stats.criticalDamage : 1));
+            else if (index < 0) target.stats.TakeFixedDamage(target.stats.maxHP);
+            if (index < -1) SupportHit?.Invoke(-2 - index, before - target.stats.CurrentHP);
+            else if (guard >= 0) Guard?.Invoke(guard);
+            else Hit?.Invoke(index, before - target.stats.CurrentHP, critical);
+        }
+
+        private void CompletePhase()
+        {
+            switch (phase)
+            {
+                case Phase.Appearing:
+                case Phase.ClosingGap: Change(Phase.Fighting); break;
+                case Phase.Walking: Engage(); break;
+                case Phase.Dying: Change(Phase.Victory, VictoryTicks); break;
+                case Phase.Victory: clears++; Restart(walking: true); break;
+                case Phase.Defeated:
+                    if (hero.stats.CurrentHP <= 0) Change(Phase.Finished);
+                    else if (front + 1 < Members.Length)
+                    {
+                        front++;
+                        // The original survivors finish lunges during the fall, then pause for the walk.
+                        for (int i = front; i < Members.Length; i++)
+                        {
+                            var member = Members[i];
+                            member.Ready(Math.Max(1, member.cooldown - 50));
+                        }
+                        hero.Ready(10);
+                        foreach (var ally in allies) ally.Ready(ally.initial);
+                        Change(Phase.ClosingGap, GapTicks);
+                    }
+                    else if (wave + 1 < waves.Length)
+                    {
+                        wave++;
+                        hero.stats.Heal(heal);
+                        foreach (var ally in allies) if (ally.stats.CurrentHP > 0) ally.stats.Heal(heal);
+                        EnterWave(true);
+                    }
+                    else { clears++; Restart(walking: true); }
+                    break;
+            }
+        }
+    }
+}

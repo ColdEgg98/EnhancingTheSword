@@ -18,6 +18,7 @@ internal sealed class EnhancementProbabilityView : MonoBehaviour
 
     private readonly RectTransform[] segments = new RectTransform[4];
     private readonly TMP_Text[] percentages = new TMP_Text[4];
+    private readonly TMP_Text[] outcomes = new TMP_Text[4];
     private readonly IconChip[,] chips = new IconChip[4, 2];
     private readonly Button[] more = new Button[4];
     private readonly TMP_Text[] moreLabels = new TMP_Text[4];
@@ -34,7 +35,8 @@ internal sealed class EnhancementProbabilityView : MonoBehaviour
     private TraitNodeView cardPrefab;
     private InputActions input;
     private long displayedSecond = long.MinValue;
-    private float panelWidth, panelCenterX;
+    private float panelWidth, panelBottom, lastScale;
+    private bool compact;
     private Rect lastSafeArea;
     private Vector2 lastScreenSize;
 
@@ -45,7 +47,7 @@ internal sealed class EnhancementProbabilityView : MonoBehaviour
         oldLabel.enabled = false;
         panel = (RectTransform)oldLabel.transform.parent;
         panelWidth = panel.sizeDelta.x;
-        panelCenterX = panel.anchoredPosition.x;
+        panelBottom = panel.anchoredPosition.y - panel.sizeDelta.y * panel.pivot.y;
         panel.anchoredPosition += Vector2.up * (144 - panel.sizeDelta.y) / 2;
         panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 144);
         canvas = panel.GetComponentInParent<Canvas>();
@@ -72,6 +74,7 @@ internal sealed class EnhancementProbabilityView : MonoBehaviour
             more[i] = MakeButton(iconRow, "More Effects", "+", OpenDetails, out moreLabels[i]);
             Place(more[i].GetComponent<RectTransform>(), 0.79f, 0, 29, 28);
             var name = Label(Row(column, "Outcome Label", 47, 21), ResultNames[i], 17);
+            outcomes[i] = name;
             name.color = ResultColors[i];
             percentages[i] = Label(Row(column, "Percentage", 68, 24), "", 17);
             percentages[i].color = ResultColors[i];
@@ -136,14 +139,31 @@ internal sealed class EnhancementProbabilityView : MonoBehaviour
 
         Rect safe = PhoneLayout.ContentArea(Screen.safeArea);
         var size = new Vector2(Screen.width, Screen.height);
-        if ((lastSafeArea != safe || lastScreenSize != size) && safe.width > 0 && safe.height > 0)
+        float scale = canvas.rootCanvas.scaleFactor;
+        if ((lastSafeArea != safe || lastScreenSize != size || !Mathf.Approximately(lastScale, scale))
+            && safe.width > 0 && safe.height > 0 && scale > 0)
         {
+            lastScale = scale;
             lastSafeArea = safe;
             lastScreenSize = size;
-            panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Min(panelWidth, safe.width / canvas.rootCanvas.scaleFactor - 16));
-            var position = panel.anchoredPosition;
-            position.x = panelCenterX;
-            panel.anchoredPosition = position;
+            bool small = PhoneLayout.CompactText;
+            if (compact != small)
+            {
+                compact = small;
+                float height = small ? 174 : 144;
+                panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+                panel.anchoredPosition = new Vector2(panel.anchoredPosition.x, panelBottom + height * panel.pivot.y);
+                for (int i = 0; i < outcomes.Length; i++)
+                {
+                    ResizeRow(outcomes[i], 47, small ? 29 : 21, small ? 26 : 17);
+                    ResizeRow(percentages[i], small ? 76 : 68, small ? 32 : 24, small ? 26 : 17);
+                }
+                ResizeRow(note, small ? 109 : 93, small ? 24 : 16, small ? 20 : 13);
+                ResizeRow(status, small ? 133 : 110, small ? 24 : 16, small ? 20 : 13);
+                unavailable.fontSizeMax = small ? 28 : 19;
+            }
+            panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
+                Mathf.Clamp(safe.width / scale - 16, 1, panelWidth));
             LayoutDetails();
             if (shown != null)
                 displayedSecond = long.MinValue;
@@ -152,6 +172,14 @@ internal sealed class EnhancementProbabilityView : MonoBehaviour
         long now = System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         if (displayedSecond != now / 1000)
             RefreshLabels(now);
+    }
+
+    private static void ResizeRow(TMP_Text text, float top, float height, float size)
+    {
+        var row = (RectTransform)text.transform.parent;
+        row.offsetMin = new Vector2(0, -top - height);
+        row.offsetMax = new Vector2(0, -top);
+        text.fontSize = size;
     }
 
     private void RefreshLabels(long now)

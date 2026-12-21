@@ -31,6 +31,8 @@ public class SceneHandler : MonoBehaviour
     private UserData attemptData;
     private long nextProbabilityBoundary;
     private bool refreshPending;
+    private bool compactInfo;
+    private string cost, materials, resale;
 
     private void Awake()
     {
@@ -83,6 +85,13 @@ public class SceneHandler : MonoBehaviour
     private void LateUpdate()
     {
         if (weapon == null) return;
+        bool small = PhoneLayout.CompactText;
+        if (small != compactInfo)
+        {
+            compactInfo = small;
+            InfoText.fontSizeMax = small ? 32 : 25;
+            if (cost != null) DisplayCosts(cost, materials, resale);
+        }
         long now = System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         if (refreshPending || shownWithProtection != weapon.IsAntiDestruction || now >= nextProbabilityBoundary)
             UpdateWeaponInfo(weapon);
@@ -228,23 +237,19 @@ public class SceneHandler : MonoBehaviour
         if (weapon.Index >= 20)
         {
             probabilityView.ShowUnavailable("마지막 단계에 도달했습니다.");
-            InfoText.text = $"무기 강화 금액\n\t-\n" +
-                            $"필요 아이템\n\t-\n" +
-                            $"무기 판매 가격\n\t{StrUtiity.ToWonFormat(salePrice)}";
+            DisplayCosts("-", "-", StrUtiity.ToWonFormat(salePrice));
             return;
         }
         else if (weapon.Index >= GameManager.Instance.currentData.shopData.anvilLevel * 4)
         {
             probabilityView.ShowUnavailable("모루 레벨이 부족합니다!\n상점에서 모루를 강화하세요.");
-            InfoText.text = $"무기 강화 금액\n\t-\n" +
-                            $"필요 아이템\n\t-\n" +
-                            $"무기 판매 가격\n\t{StrUtiity.ToWonFormat(salePrice)}";
+            DisplayCosts("-", "-", StrUtiity.ToWonFormat(salePrice));
             return;
         }
         else if (game.currentData.soulWeapon?.waiting == true && game.selectWeaponIndex.Value == 0)
         {
             probabilityView.ShowUnavailable("영혼 무기가 부활을 기다리고 있습니다.");
-            InfoText.text = "무기 강화 금액\n\t-\n필요 아이템\n\t-\n무기 판매 가격\n\t-";
+            DisplayCosts("-", "-", "-");
             return;
         }
 
@@ -255,10 +260,16 @@ public class SceneHandler : MonoBehaviour
             ? attemptProbability : null;
         probabilityView.Show(currentAttempt ?? previewProbability, previewProbability);
 
-        string tempFormat = $"무기 강화 금액\n\t{StrUtiity.ToWonFormat(price, colorCode)}\n" +
-                            $"필요 아이템\n\t{ListToString(weapon.NeedItems)}\n" +
-                            $"무기 판매 가격\n\t{StrUtiity.ToWonFormat(salePrice)}";
-        InfoText.text = tempFormat;
+        DisplayCosts(StrUtiity.ToWonFormat(price, colorCode), ListToString(weapon.NeedItems),
+            StrUtiity.ToWonFormat(salePrice));
+    }
+
+    private void DisplayCosts(string price, string items, string sale)
+    {
+        (cost, materials, resale) = (price, items, sale);
+        InfoText.text = compactInfo
+            ? $"강화  {price}\n재료  {items}\n판매  {sale}"
+            : $"무기 강화 금액\n\t{price}\n필요 아이템\n\t{items}\n무기 판매 가격\n\t{sale}";
     }
 
     private string ListToString(List<int> list)

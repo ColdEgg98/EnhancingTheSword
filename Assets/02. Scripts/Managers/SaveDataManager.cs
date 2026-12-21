@@ -108,6 +108,8 @@ public class SaveDataManager
         var snapshot = new UserData
         {
             previewData = preview,
+            expedition = current.expedition,
+            guild = current.guild,
             chanceBonus = current.chanceBonus,
             addtionalGold = current.addtionalGold,
             enhanceGold = current.enhanceGold,
@@ -262,6 +264,7 @@ public class SaveDataManager
         game.activeSaveSlotNum = index;
         uncertain.Remove(index);
         game.currentData = data;
+        data.expedition?.Settle(DateTime.UtcNow.Ticks);
         game.gold.Value = data.previewData.goldRef;
         game.shippingSlot.Value = data.shippingSlotRef;
         if (game.currentWeapon != null)
@@ -344,6 +347,10 @@ public class SaveDataManager
         var codex = WeaponCodexSaveData.Read(document["weaponCodex"]);
         var data = JsonUtility.FromJson<UserData>(json);
         data.weaponCodex = codex;
+        // JsonUtility cannot restore jagged waves, dictionaries or private HP setters.
+        data.guild = document["guild"]?.ToObject<Expedition.GuildState>() ?? new Expedition.GuildState();
+        data.expedition = document["expedition"]?.ToObject<Expedition.ExpeditionRun>();
+        data.guild.Validate(data.expedition);
         var commit = document["commitId"];
         if (commit != null && commit.Type != JTokenType.Null &&
             (commit.Type != JTokenType.String || !Guid.TryParseExact((string)commit, "N", out _)))

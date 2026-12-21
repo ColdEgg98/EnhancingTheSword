@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -6,7 +8,7 @@ using UnityEngine.UI;
 [RequireComponent(typeof(CanvasScaler))]
 public sealed class PhoneLayout : MonoBehaviour
 {
-    [SerializeField] private RectTransform[] controls;
+    [SerializeField] private RectTransform[] controls = System.Array.Empty<RectTransform>();
     [SerializeField] private Image background;
     [SerializeField] private RectTransform anvil;
     [SerializeField] private RectTransform shopList;
@@ -16,7 +18,9 @@ public sealed class PhoneLayout : MonoBehaviour
     private Rect safe;
     private float listHeight;
     private Image wideBackdrop;
+    private readonly List<TextMeshProUGUI> visibleLabels = new();
     private const float Width = 1206f, MinHeight = 2144f;
+    public static bool CompactText => ContentArea(Screen.safeArea).width < 720f;
 
     public static Rect ContentArea(Rect area)
     {
@@ -56,6 +60,17 @@ public sealed class PhoneLayout : MonoBehaviour
         safe = area;
         if (area.width <= 0 || area.height <= 0) area = new Rect(Vector2.zero, size);
         Apply(size, ContentArea(area));
+        RefreshText();
+    }
+
+    private void RefreshText()
+    {
+        // Rebuild SDF UVs from the new overlay scale, including fixed-size labels
+        // whose local RectTransform did not resize with the Game view.
+        GetComponentsInChildren(false, visibleLabels);
+        foreach (var label in visibleLabels)
+            if (label.isActiveAndEnabled) label.havePropertiesChanged = true;
+        visibleLabels.Clear();
     }
 
     private void Apply(Vector2 size, Rect frame)

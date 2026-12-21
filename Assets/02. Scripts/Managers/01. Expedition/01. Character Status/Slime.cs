@@ -1,8 +1,14 @@
 namespace Expedition
 {
-    public sealed class Slime : Character
+    public sealed class Slime : Enemy
     {
         protected override float Reach => -0.85f;
+
+        protected override float JumpHeight(float phase)
+        {
+            float t = UnityEngine.Mathf.InverseLerp(0.12f, 0.76f, phase);
+            return 0.14f * 4 * t * (1 - t);
+        }
 
         private void Reset()
         {

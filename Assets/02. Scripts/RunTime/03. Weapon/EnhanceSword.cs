@@ -65,6 +65,11 @@ public class EnhanceSword : MonoBehaviour
             var data = game.currentData;
             int slot = game.selectWeaponIndex.Value;
             Weapon weapon = game.currentWeapon.Value;
+            if (data.guild?.Equipped(weapon) == true)
+            {
+                game.ShowNotice("모험단 장비창에서 무기를 먼저 해제하세요.");
+                return;
+            }
             var pending = data.pendingEnhancement;
             if (!IsValid(weapon, slot, out long price, out Weapon nextWeapon, out Weapon previousWeapon))
                 return;

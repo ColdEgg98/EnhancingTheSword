@@ -10,12 +10,21 @@ namespace Expedition
         public bool Alive => status.CurrentHP > 0;
 
         protected Animator animator;
-        private SpriteRenderer body;
-        private Vector3 origin;
-        private float cooldown;
-        private float elapsed;
-        private float duration;
-        private bool struck;
+        protected SpriteRenderer body;
+        public float GroundLift { get; protected set; }
+        public Vector3 Home => origin;
+        protected virtual float JumpHeight(float phase) => 0;
+        public float ExtraReach { get; set; }
+        protected bool Attacking => duration > 0;
+        protected virtual float AttackLength => 0.5f;
+        protected virtual float Contact => 0.56f;
+        protected virtual float AttackOffset(float phase) =>
+            (Reach + ExtraReach) * Mathf.SmoothStep(0, 1, 1 - Mathf.Abs(phase * 2 - 1));
+        private Vector3 origin, spawn;
+        private static readonly int WalkState = Animator.StringToHash("Base Layer.Walk");
+        private float duration, recoilTime, distance, lunge;
+        private float hitPose, resumeSpeed;
+        public event System.Action<Character, SpriteRenderer, double, bool, float> Hit;
 
         protected abstract float Reach { get; }
 
@@ -23,56 +32,125 @@ namespace Expedition
         {
             animator = GetComponent<Animator>();
             body = GetComponent<SpriteRenderer>();
-            origin = transform.localPosition;
+            spawn = transform.localPosition;
         }
 
-        public void ResetRound(float delay)
+        public virtual void ResetRound(float delay)
         {
             status.Restore();
-            cooldown = delay;
+            StandAt(spawn, delay);
+        }
+
+        public void Walk()
+        {
+            hitPose = 0;
+            animator.speed = 1;
+            if (animator.HasState(0, WalkState)) animator.Play(WalkState, 0, 0);
+        }
+
+        public void StandAt(Vector3 position, float delay)
+        {
+            origin = position;
+            hitPose = recoilTime = lunge = 0;
             duration = 0;
+            GroundLift = 0;
             transform.localPosition = origin;
             body.color = Color.white;
             animator.speed = 1;
             animator.Play("Idle", 0, 0);
         }
 
-        public void Tick(Character target)
+        internal ExpeditionRun.Fighter CreateFighter(float delay)
         {
-            cooldown -= Time.deltaTime;
-            if (cooldown <= 0 && Alive && target.Alive)
+            float interval = (float)(1 / status.attackSpeed);
+            float length = Mathf.Min(AttackLength, interval);
+            var enemy = this as Enemy;
+            return new ExpeditionRun.Fighter
             {
-                cooldown = (float)(1 / status.attackSpeed);
-                duration = Mathf.Min(0.5f, cooldown);
-                elapsed = 0;
-                struck = false;
-                animator.speed = 0.5f / duration;
-                animator.Play("Attack", 0, 0);
-            }
+                stats = status.Copy(), initial = ExpeditionRun.Countdown(delay),
+                period = ExpeditionRun.Countdown(interval),
+                contact = Mathf.Max(1, Mathf.CeilToInt(length * Contact * ExpeditionRun.Hz - 0.00001f)),
+                gold = enemy ? enemy.Gold : 0, item = enemy ? enemy.ItemId : null
+            };
+        }
 
-            if (duration <= 0) return;
-            elapsed += Time.deltaTime;
-            float phase = Mathf.Clamp01(elapsed / duration);
-            float offset = Mathf.SmoothStep(0, 1, 1 - Mathf.Abs(phase * 2 - 1));
-            transform.localPosition = origin + Vector3.right * (Reach * offset);
-            if (!struck && phase >= 0.56f && Alive && target.Alive)
+        internal void Swing(float normalized = 0)
+        {
+            hitPose = 0;
+            duration = Mathf.Min(AttackLength, (float)(1 / status.attackSpeed));
+            animator.speed = AttackLength / duration;
+            animator.Play("Attack", 0, normalized);
+        }
+
+        internal void Present(ExpeditionRun.Fighter actor, bool restore = false)
+        {
+            status.Sync(actor.stats);
+            if (hitPose > 0)
             {
-                struck = true;
-                double power = status.attackPower;
-                if (Random.value < status.criticalChance) power *= status.criticalDamage;
-                target.status.TakeDamage(power);
-                target.OnHit();
+                hitPose -= Time.deltaTime;
+                if (hitPose <= 0) animator.speed = resumeSpeed;
             }
+            recoilTime = Mathf.Max(0, recoilTime - Time.deltaTime);
+            float length = Mathf.Min(AttackLength, (float)(1 / status.attackSpeed));
+            float phase = actor.age < 0 ? 1 : Mathf.Clamp01(actor.age / (length * ExpeditionRun.Hz));
+            if (restore && phase < 1) Swing(phase);
             if (phase >= 1) duration = 0;
+            lunge = AttackOffset(phase);
+            GroundLift = JumpHeight(phase);
+            ApplyPosition();
         }
 
-        protected virtual void OnHit()
+        internal void Recover(float time)
         {
-            body.color = new Color(1, 0.4f, 0.4f);
-            CancelInvoke(nameof(ClearFlash));
-            Invoke(nameof(ClearFlash), 0.12f);
+            if (hitPose > 0)
+            {
+                hitPose = 0;
+                animator.speed = resumeSpeed;
+            }
+            float t = Mathf.Clamp01(time / .22f);
+            if (t >= 1) duration = 0;
+            transform.localPosition = Vector3.Lerp(transform.localPosition, origin, t);
         }
 
-        private void ClearFlash() => body.color = Color.white;
+        internal void Strike(Character target, double damage, bool critical)
+        {
+            if (hitPose > 0)
+            {
+                hitPose = 0;
+                animator.speed = resumeSpeed;
+            }
+            OnStrike();
+            target.ReceiveHit(this, damage, critical, Mathf.Sign(Reach));
+        }
+
+        private void ApplyPosition()
+        {
+            float recoil = distance * Mathf.Pow(recoilTime / 0.22f, 2);
+            transform.localPosition = origin + Vector3.right * (lunge + recoil) + Vector3.up * GroundLift;
+        }
+
+        private void ReceiveHit(Character attacker, double damage, bool heavy, float direction)
+        {
+            if (damage == 0)
+            {
+                Hit?.Invoke(attacker, body, 0, false, direction);
+                return;
+            }
+            // Recoil is visual only. The next strike stays on the combat clock.
+            distance = direction * (heavy ? 0.24f : 0.11f);
+            recoilTime = 0.22f;
+            OnHit();
+            if (Alive)
+            {
+                if (hitPose <= 0) resumeSpeed = animator.speed;
+                hitPose = heavy ? .078f : .045f;
+                animator.speed = 0;
+            }
+            else animator.speed = 1;
+            Hit?.Invoke(attacker, body, damage, heavy, direction);
+        }
+
+        protected virtual void OnStrike() { }
+        protected virtual void OnHit() { }
     }
 }

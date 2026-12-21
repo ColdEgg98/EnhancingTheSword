@@ -1,0 +1,3744 @@
+fileFormatVersion: 2
+guid: 46628af379d1807439c9dd5b77a87d74
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8196941495188769858
+    second: GuildIcons_0
+  - first:
+      213: -3485410976188835521
+    second: GuildIcons_1
+  - first:
+      213: -1537870710489854273
+    second: GuildIcons_2
+  - first:
+      213: 3214138271052888046
+    second: GuildIcons_3
+  - first:
+      213: 4083077923588951505
+    second: GuildIcons_4
+  - first:
+      213: 1467618551179744718
+    second: GuildIcons_5
+  - first:
+      213: 2719789683128719309
+    second: GuildIcons_6
+  - first:
+      213: 3074464676565317937
+    second: GuildIcons_7
+  - first:
+      213: -1875751368839995983
+    second: GuildIcons_8
+  - first:
+      213: -9200158555965117969
+    second: GuildIcons_9
+  - first:
+      213: -8288363105564101961
+    second: GuildIcons_10
+  - first:
+      213: -2977147622876454585
+    second: GuildIcons_11
+  - first:
+      213: 8875403801045113227
+    second: GuildIcons_12
+  - first:
+      213: 4119471481181166288
+    second: GuildIcons_13
+  - first:
+      213: -1460161996642574592
+    second: GuildIcons_14
+  - first:
+      213: -1495710707281210662
+    second: GuildIcons_15
+  - first:
+      213: -820029513962941832
+    second: GuildIcons_16
+  - first:
+      213: -7728247244782235854
+    second: GuildIcons_17
+  - first:
+      213: -4807189427034385855
+    second: GuildIcons_18
+  - first:
+      213: -8066762589658676367
+    second: GuildIcons_19
+  - first:
+      213: 7439356277421802063
+    second: GuildIcons_20
+  - first:
+      213: 7576109430418362152
+    second: GuildIcons_21
+  - first:
+      213: 6347057813806980859
+    second: GuildIcons_22
+  - first:
+      213: 1474781110059966779
+    second: GuildIcons_23
+  - first:
+      213: -6254970626706708622
+    second: GuildIcons_24
+  - first:
+      213: -1120373165108686174
+    second: GuildIcons_25
+  - first:
+      213: 7447739476182185319
+    second: GuildIcons_26
+  - first:
+      213: -1933128940180628928
+    second: GuildIcons_27
+  - first:
+      213: 7981205043953562403
+    second: GuildIcons_28
+  - first:
+      213: -8646565698946595716
+    second: GuildIcons_29
+  - first:
+      213: 6150787154027989262
+    second: GuildIcons_30
+  - first:
+      213: -4424426104120453923
+    second: GuildIcons_31
+  - first:
+      213: -5481836691710031243
+    second: GuildIcons_32
+  - first:
+      213: -120818382998517602
+    second: GuildIcons_33
+  - first:
+      213: -2481828368468733326
+    second: GuildIcons_34
+  - first:
+      213: 6326270580078464525
+    second: GuildIcons_35
+  - first:
+      213: -7051801064637499037
+    second: GuildIcons_36
+  - first:
+      213: -6612230281536801415
+    second: GuildIcons_37
+  - first:
+      213: -276851981175558511
+    second: GuildIcons_38
+  - first:
+      213: -6896908047562093313
+    second: GuildIcons_39
+  - first:
+      213: 6367192946236535289
+    second: GuildIcons_40
+  - first:
+      213: -8094767171687241245
+    second: GuildIcons_41
+  - first:
+      213: 8922045615731019608
+    second: GuildIcons_42
+  - first:
+      213: 8980667518900503202
+    second: GuildIcons_43
+  - first:
+      213: 5947711613432959254
+    second: GuildIcons_44
+  - first:
+      213: 4670721140080592650
+    second: GuildIcons_45
+  - first:
+      213: -647172307163272523
+    second: GuildIcons_46
+  - first:
+      213: 1194072028883767795
+    second: GuildIcons_47
+  - first:
+      213: -9026344350686838612
+    second: GuildIcons_48
+  - first:
+      213: 5411663370180805804
+    second: GuildIcons_49
+  - first:
+      213: 2484789309640233754
+    second: GuildIcons_50
+  - first:
+      213: -5815409687821537913
+    second: GuildIcons_51
+  - first:
+      213: 7053181354181212405
+    second: GuildIcons_52
+  - first:
+      213: -6399638221222893646
+    second: GuildIcons_53
+  - first:
+      213: -4807899729378331647
+    second: GuildIcons_54
+  - first:
+      213: -7989270893961834438
+    second: GuildIcons_55
+  - first:
+      213: -387556926491127313
+    second: GuildIcons_56
+  - first:
+      213: 599206747108880955
+    second: GuildIcons_57
+  - first:
+      213: -2145454055096978967
+    second: GuildIcons_58
+  - first:
+      213: 4021744740453914881
+    second: GuildIcons_59
+  - first:
+      213: -2466621472706492692
+    second: GuildIcons_60
+  - first:
+      213: -957821175810098680
+    second: GuildIcons_61
+  - first:
+      213: -6641423392082420709
+    second: GuildIcons_62
+  - first:
+      213: -61263943259592933
+    second: GuildIcons_63
+  - first:
+      213: 7035436143911987650
+    second: GuildIcons_64
+  - first:
+      213: -5184195152625867020
+    second: GuildIcons_65
+  - first:
+      213: 3644629382908116661
+    second: GuildIcons_66
+  - first:
+      213: -2406883786655330404
+    second: GuildIcons_67
+  - first:
+      213: 4028859185985793304
+    second: GuildIcons_68
+  - first:
+      213: -3063650236268432528
+    second: GuildIcons_69
+  - first:
+      213: 4818015397426774453
+    second: GuildIcons_70
+  - first:
+      213: 2607104022231603185
+    second: GuildIcons_71
+  - first:
+      213: -2078663712300084860
+    second: GuildIcons_72
+  - first:
+      213: 2462285406719872741
+    second: GuildIcons_73
+  - first:
+      213: 7229283909113747556
+    second: GuildIcons_74
+  - first:
+      213: 319596289512234131
+    second: GuildIcons_75
+  - first:
+      213: 8348542340765729693
+    second: GuildIcons_76
+  - first:
+      213: 6832107890105333629
+    second: GuildIcons_77
+  - first:
+      213: -3684132866041500086
+    second: GuildIcons_78
+  - first:
+      213: -4418849622766065896
+    second: GuildIcons_79
+  - first:
+      213: 2383073026494017030
+    second: GuildIcons_80
+  - first:
+      213: 8331312711802915245
+    second: GuildIcons_81
+  - first:
+      213: 58208359603293581
+    second: GuildIcons_82
+  - first:
+      213: -6005999497745002875
+    second: GuildIcons_83
+  - first:
+      213: -2119862942321958757
+    second: GuildIcons_84
+  - first:
+      213: 7019109013939563236
+    second: GuildIcons_85
+  - first:
+      213: 2112892465451030952
+    second: GuildIcons_86
+  - first:
+      213: 3670527932018295862
+    second: GuildIcons_87
+  - first:
+      213: -8704271403749576907
+    second: GuildIcons_88
+  - first:
+      213: -6456878653099868707
+    second: GuildIcons_89
+  - first:
+      213: -1956609120105750294
+    second: GuildIcons_90
+  - first:
+      213: -7251561643630213946
+    second: GuildIcons_91
+  - first:
+      213: 1690076526202618182
+    second: GuildIcons_92
+  - first:
+      213: 3402829983897507016
+    second: GuildIcons_93
+  - first:
+      213: -6429372627486489745
+    second: GuildIcons_94
+  - first:
+      213: -7156653566369107892
+    second: GuildIcons_95
+  - first:
+      213: 5325934643681730474
+    second: GuildIcons_96
+  - first:
+      213: -193380218135307210
+    second: GuildIcons_97
+  - first:
+      213: 778863066190408143
+    second: GuildIcons_98
+  - first:
+      213: 2952935916892431127
+    second: GuildIcons_99
+  - first:
+      213: 8777613295868528976
+    second: GuildIcons_100
+  - first:
+      213: 9073758292445226108
+    second: GuildIcons_101
+  - first:
+      213: -4500637567410208610
+    second: GuildIcons_102
+  - first:
+      213: -5894544508852373943
+    second: GuildIcons_103
+  - first:
+      213: 4407041596262239215
+    second: GuildIcons_104
+  - first:
+      213: -3817794278706084546
+    second: GuildIcons_105
+  - first:
+      213: -3241280863190886258
+    second: GuildIcons_106
+  - first:
+      213: 5488675447732036031
+    second: GuildIcons_107
+  - first:
+      213: 5344999999194950601
+    second: GuildIcons_108
+  - first:
+      213: -638862343134240935
+    second: GuildIcons_109
+  - first:
+      213: -1112912690648770552
+    second: GuildIcons_110
+  - first:
+      213: -1062625776029254156
+    second: GuildIcons_111
+  - first:
+      213: 6496209767218828241
+    second: GuildIcons_112
+  - first:
+      213: -628704648556913620
+    second: GuildIcons_113
+  - first:
+      213: -1792771326392229412
+    second: GuildIcons_114
+  - first:
+      213: 8917841722328284552
+    second: GuildIcons_115
+  - first:
+      213: 6214692037002380071
+    second: GuildIcons_116
+  - first:
+      213: -6869556281517352199
+    second: GuildIcons_117
+  - first:
+      213: 3604469072204864048
+    second: GuildIcons_118
+  - first:
+      213: 3540369441734731014
+    second: GuildIcons_119
+  - first:
+      213: 1632047169928667350
+    second: GuildIcons_120
+  - first:
+      213: -2353046572597377087
+    second: GuildIcons_121
+  - first:
+      213: -604976906474901082
+    second: GuildIcons_122
+  - first:
+      213: -5644604714976848814
+    second: GuildIcons_123
+  - first:
+      213: 5003893615824369240
+    second: GuildIcons_124
+  - first:
+      213: -2484508905666296442
+    second: GuildIcons_125
+  - first:
+      213: -2459045150182341662
+    second: GuildIcons_126
+  - first:
+      213: -948976446699185735
+    second: GuildIcons_127
+  - first:
+      213: 3689635633398050690
+    second: GuildIcons_128
+  - first:
+      213: -5584005619860665968
+    second: GuildIcons_129
+  - first:
+      213: -4945700025965425356
+    second: GuildIcons_130
+  - first:
+      213: 3804083679576118729
+    second: GuildIcons_131
+  - first:
+      213: -6752764278545665216
+    second: GuildIcons_132
+  - first:
+      213: 2851875038786870000
+    second: GuildIcons_133
+  - first:
+      213: 4150789735268849614
+    second: GuildIcons_134
+  - first:
+      213: 7992456407210833945
+    second: GuildIcons_135
+  - first:
+      213: -4207335686275736787
+    second: GuildIcons_136
+  - first:
+      213: -3959059748890404030
+    second: GuildIcons_137
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: GuildIcons_0
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 1221
+        width: 21
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24cc2615cd261c170800000000000000
+      internalID: 8196941495188769858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_1
+      rect:
+        serializedVersion: 2
+        x: 315
+        y: 1200
+        width: 40
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3954040f2551afc0800000000000000
+      internalID: -3485410976188835521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_2
+      rect:
+        serializedVersion: 2
+        x: 410
+        y: 1213
+        width: 9
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fbe46ce9cb268aae0800000000000000
+      internalID: -1537870710489854273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_3
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 833
+        width: 385
+        height: 401
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee778117ab9ea9c20800000000000000
+      internalID: 3214138271052888046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_4
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 1162
+        width: 57
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1dd42c90db10aa830800000000000000
+      internalID: 4083077923588951505
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_5
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 789
+        width: 435
+        height: 447
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec597d8eb470e5410800000000000000
+      internalID: 1467618551179744718
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_6
+      rect:
+        serializedVersion: 2
+        x: 938
+        y: 1222
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc7d8a68e42aeb520800000000000000
+      internalID: 2719789683128719309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_7
+      rect:
+        serializedVersion: 2
+        x: 946
+        y: 1219
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13979298551baaa20800000000000000
+      internalID: 3074464676565317937
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_8
+      rect:
+        serializedVersion: 2
+        x: 1133
+        y: 1228
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1bdd655711ef7f5e0800000000000000
+      internalID: -1875751368839995983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_9
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 692
+        width: 429
+        height: 531
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe9ad62b988725080800000000000000
+      internalID: -9200158555965117969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_10
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 1197
+        width: 17
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b2f56b4ba1d9fc80800000000000000
+      internalID: -8288363105564101961
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_11
+      rect:
+        serializedVersion: 2
+        x: 534
+        y: 1213
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 741ec86b20c0fa6d0800000000000000
+      internalID: -2977147622876454585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_12
+      rect:
+        serializedVersion: 2
+        x: 545
+        y: 1211
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b89127fabb4cb2b70800000000000000
+      internalID: 8875403801045113227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_13
+      rect:
+        serializedVersion: 2
+        x: 734
+        y: 1208
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0dad72a7c7d4b2930800000000000000
+      internalID: 4119471481181166288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_14
+      rect:
+        serializedVersion: 2
+        x: 1212
+        y: 1162
+        width: 23
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00f189b76667cbbe0800000000000000
+      internalID: -1460161996642574592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_15
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 1068
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad251cd490b2e3be0800000000000000
+      internalID: -1495710707281210662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_16
+      rect:
+        serializedVersion: 2
+        x: 818
+        y: 1076
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87217e2708bae94f0800000000000000
+      internalID: -820029513962941832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_17
+      rect:
+        serializedVersion: 2
+        x: 438
+        y: 1046
+        width: 7
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23f0d5ea310cfb490800000000000000
+      internalID: -7728247244782235854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_18
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 935
+        width: 43
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1421a998fae694db0800000000000000
+      internalID: -4807189427034385855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_19
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 964
+        width: 17
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1730cfb0a2a1d0090800000000000000
+      internalID: -8066762589658676367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_20
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 982
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f428c417e17ed3760800000000000000
+      internalID: 7439356277421802063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_21
+      rect:
+        serializedVersion: 2
+        x: 844
+        y: 986
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82fc293136fb32960800000000000000
+      internalID: 7576109430418362152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_22
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 939
+        width: 33
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bfe15d81477451850800000000000000
+      internalID: 6347057813806980859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_23
+      rect:
+        serializedVersion: 2
+        x: 421
+        y: 901
+        width: 18
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b31a49a1b99777410800000000000000
+      internalID: 1474781110059966779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_24
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 924
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 277e4a2fa51e139a0800000000000000
+      internalID: -6254970626706708622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_25
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 863
+        width: 35
+        height: 53
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a211d5da82a370f0800000000000000
+      internalID: -1120373165108686174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_26
+      rect:
+        serializedVersion: 2
+        x: 780
+        y: 883
+        width: 15
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7653e71089fab5760800000000000000
+      internalID: 7447739476182185319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_27
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 851
+        width: 15
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04a918798752c25e0800000000000000
+      internalID: -1933128940180628928
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_28
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 832
+        width: 53
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 323786483bfe2ce60800000000000000
+      internalID: 7981205043953562403
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_29
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 857
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c74063bee4a310880800000000000000
+      internalID: -8646565698946595716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_30
+      rect:
+        serializedVersion: 2
+        x: 776
+        y: 853
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e09cfdc045cfb5550800000000000000
+      internalID: 6150787154027989262
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_31
+      rect:
+        serializedVersion: 2
+        x: 788
+        y: 847
+        width: 17
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd45fe066e74992c0800000000000000
+      internalID: -4424426104120453923
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_32
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 851
+        width: 7
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 57acbe9a29a9ce3b0800000000000000
+      internalID: -5481836691710031243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_33
+      rect:
+        serializedVersion: 2
+        x: 914
+        y: 845
+        width: 16
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e98490f1254c25ef0800000000000000
+      internalID: -120818382998517602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_34
+      rect:
+        serializedVersion: 2
+        x: 1125
+        y: 857
+        width: 18
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2721fe78f36ce8dd0800000000000000
+      internalID: -2481828368468733326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_35
+      rect:
+        serializedVersion: 2
+        x: 1155
+        y: 859
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0ec496139d6bc750800000000000000
+      internalID: 6326270580078464525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_36
+      rect:
+        serializedVersion: 2
+        x: 466
+        y: 843
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3697f833b48f22e90800000000000000
+      internalID: -7051801064637499037
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_37
+      rect:
+        serializedVersion: 2
+        x: 498
+        y: 837
+        width: 12
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 975faef8793ac34a0800000000000000
+      internalID: -6612230281536801415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_38
+      rect:
+        serializedVersion: 2
+        x: 595
+        y: 837
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19eeaa6079c682cf0800000000000000
+      internalID: -276851981175558511
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_39
+      rect:
+        serializedVersion: 2
+        x: 737
+        y: 839
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffc47801ca24940a0800000000000000
+      internalID: -6896908047562093313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_40
+      rect:
+        serializedVersion: 2
+        x: 744
+        y: 839
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f13dc0ff30dc5850800000000000000
+      internalID: 6367192946236535289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_41
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 850
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e9a610352c99af80800000000000000
+      internalID: -8094767171687241245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_42
+      rect:
+        serializedVersion: 2
+        x: 1077
+        y: 834
+        width: 7
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85f8a7b673971db70800000000000000
+      internalID: 8922045615731019608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_43
+      rect:
+        serializedVersion: 2
+        x: 1083
+        y: 821
+        width: 11
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a204fdd68db1ac70800000000000000
+      internalID: 8980667518900503202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_44
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 429
+        width: 371
+        height: 401
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 611132933348a8250800000000000000
+      internalID: 5947711613432959254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_45
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 827
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a07496f512cb1d040800000000000000
+      internalID: 4670721140080592650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_46
+      rect:
+        serializedVersion: 2
+        x: 163
+        y: 825
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ba201b2738c407f0800000000000000
+      internalID: -647172307163272523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_47
+      rect:
+        serializedVersion: 2
+        x: 199
+        y: 821
+        width: 17
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f1d8dd0f22329010800000000000000
+      internalID: 1194072028883767795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_48
+      rect:
+        serializedVersion: 2
+        x: 215
+        y: 824
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca005fcf2abfbb280800000000000000
+      internalID: -9026344350686838612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_49
+      rect:
+        serializedVersion: 2
+        x: 311
+        y: 819
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca4ce97b9271a1b40800000000000000
+      internalID: 5411663370180805804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_50
+      rect:
+        serializedVersion: 2
+        x: 329
+        y: 830
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a135bce46bebb7220800000000000000
+      internalID: 2484789309640233754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_51
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 440
+        width: 403
+        height: 395
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78d280643b38b4fa0800000000000000
+      internalID: -5815409687821537913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_52
+      rect:
+        serializedVersion: 2
+        x: 414
+        y: 811
+        width: 19
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f83160821fe1e160800000000000000
+      internalID: 7053181354181212405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_53
+      rect:
+        serializedVersion: 2
+        x: 610
+        y: 827
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b72ffcc1faef27a0800000000000000
+      internalID: -6399638221222893646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_54
+      rect:
+        serializedVersion: 2
+        x: 641
+        y: 825
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10435b26ba8e64db0800000000000000
+      internalID: -4807899729378331647
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_55
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 779
+        width: 70
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a30990f6378602190800000000000000
+      internalID: -7989270893961834438
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_56
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 272
+        width: 435
+        height: 559
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe1114a570f1f9af0800000000000000
+      internalID: -387556926491127313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_57
+      rect:
+        serializedVersion: 2
+        x: 876
+        y: 800
+        width: 31
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b32317c9c5fc05800800000000000000
+      internalID: 599206747108880955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_58
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 821
+        width: 12
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e1f50c67e0d932e0800000000000000
+      internalID: -2145454055096978967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_59
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 813
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1091d08888b10d730800000000000000
+      internalID: 4021744740453914881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_60
+      rect:
+        serializedVersion: 2
+        x: 412
+        y: 789
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce68afbd6dcc4cdd0800000000000000
+      internalID: -2466621472706492692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_61
+      rect:
+        serializedVersion: 2
+        x: 802
+        y: 771
+        width: 21
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80afd7127b225b2f0800000000000000
+      internalID: -957821175810098680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_62
+      rect:
+        serializedVersion: 2
+        x: 1206
+        y: 775
+        width: 25
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1c15f7dc9ce4d3a0800000000000000
+      internalID: -6641423392082420709
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_63
+      rect:
+        serializedVersion: 2
+        x: 1228
+        y: 755
+        width: 26
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b17e878a4c8562ff0800000000000000
+      internalID: -61263943259592933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_64
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 753
+        width: 13
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c961d5c5e3e2a160800000000000000
+      internalID: 7035436143911987650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_65
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 759
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f6ee69c9f90e08b0800000000000000
+      internalID: -5184195152625867020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_66
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 761
+        width: 13
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5be703a1d13549230800000000000000
+      internalID: 3644629382908116661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_67
+      rect:
+        serializedVersion: 2
+        x: 838
+        y: 759
+        width: 27
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9f03c0c2f7099ed0800000000000000
+      internalID: -2406883786655330404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_68
+      rect:
+        serializedVersion: 2
+        x: 1206
+        y: 724
+        width: 31
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81da0c6751269e730800000000000000
+      internalID: 4028859185985793304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_69
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 736
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 073bd2f875abb75d0800000000000000
+      internalID: -3063650236268432528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_70
+      rect:
+        serializedVersion: 2
+        x: 794
+        y: 714
+        width: 17
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b14cfd1a770dd240800000000000000
+      internalID: 4818015397426774453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_71
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 712
+        width: 15
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f75b919b4b4e2420800000000000000
+      internalID: 2607104022231603185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_72
+      rect:
+        serializedVersion: 2
+        x: 1212
+        y: 719
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 481dbdced5a1723e0800000000000000
+      internalID: -2078663712300084860
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_73
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 670
+        width: 15
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ee8a2b188bcb2220800000000000000
+      internalID: 2462285406719872741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_74
+      rect:
+        serializedVersion: 2
+        x: 430
+        y: 618
+        width: 45
+        height: 81
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4681c27b963935460800000000000000
+      internalID: 7229283909113747556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_75
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 659
+        width: 19
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39cd8ebc12f6f6400800000000000000
+      internalID: 319596289512234131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_76
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 642
+        width: 15
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9346a5c60bfbd370800000000000000
+      internalID: 8348542340765729693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_77
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 600
+        width: 31
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d773fd09de580de50800000000000000
+      internalID: 6832107890105333629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_78
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 628
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4e214e7da45fdcc0800000000000000
+      internalID: -3684132866041500086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_79
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 626
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 817e82f1ea71da2c0800000000000000
+      internalID: -4418849622766065896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_80
+      rect:
+        serializedVersion: 2
+        x: 380
+        y: 598
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60eadf1aa40621120800000000000000
+      internalID: 2383073026494017030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_81
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 570
+        width: 61
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da985bb25c4ce9370800000000000000
+      internalID: 8331312711802915245
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_82
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 570
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8dcc15d13ccec000800000000000000
+      internalID: 58208359603293581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_83
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 471
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58e0cb7274766aca0800000000000000
+      internalID: -6005999497745002875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_84
+      rect:
+        serializedVersion: 2
+        x: 1139
+        y: 439
+        width: 38
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b90a26ea2ebb492e0800000000000000
+      internalID: -2119862942321958757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_85
+      rect:
+        serializedVersion: 2
+        x: 445
+        y: 0
+        width: 440
+        height: 456
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ea2c979572e86160800000000000000
+      internalID: 7019109013939563236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_86
+      rect:
+        serializedVersion: 2
+        x: 738
+        y: 451
+        width: 11
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a9dec3b080825d10800000000000000
+      internalID: 2112892465451030952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_87
+      rect:
+        serializedVersion: 2
+        x: 838
+        y: 455
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6348916f4b550f230800000000000000
+      internalID: 3670527932018295862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_88
+      rect:
+        serializedVersion: 2
+        x: 163
+        y: 433
+        width: 15
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53f6ae68647343780800000000000000
+      internalID: -8704271403749576907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_89
+      rect:
+        serializedVersion: 2
+        x: 179
+        y: 411
+        width: 33
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dddfd24331f8466a0800000000000000
+      internalID: -6456878653099868707
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_90
+      rect:
+        serializedVersion: 2
+        x: 217
+        y: 406
+        width: 27
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae0aecf2f5ab8d4e0800000000000000
+      internalID: -1956609120105750294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_91
+      rect:
+        serializedVersion: 2
+        x: 390
+        y: 431
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c4c2940b174d5b90800000000000000
+      internalID: -7251561643630213946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_92
+      rect:
+        serializedVersion: 2
+        x: 874
+        y: 439
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 641888b65ab547710800000000000000
+      internalID: 1690076526202618182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_93
+      rect:
+        serializedVersion: 2
+        x: 1180
+        y: 440
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c4524567d7493f20800000000000000
+      internalID: 3402829983897507016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_94
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 499
+        height: 435
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f634c0ad8a746c6a0800000000000000
+      internalID: -6429372627486489745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_95
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 398
+        width: 37
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c40790cbf757eac90800000000000000
+      internalID: -7156653566369107892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_96
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 417
+        width: 12
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aaf9895275589e940800000000000000
+      internalID: 5325934643681730474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_97
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 426
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63c157757b9f05df0800000000000000
+      internalID: -193380218135307210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_98
+      rect:
+        serializedVersion: 2
+        x: 946
+        y: 425
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc963f405d31fca00800000000000000
+      internalID: 778863066190408143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_99
+      rect:
+        serializedVersion: 2
+        x: 1137
+        y: 415
+        width: 20
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 713add2329feaf820800000000000000
+      internalID: 2952935916892431127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_100
+      rect:
+        serializedVersion: 2
+        x: 1174
+        y: 422
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0594dfb69c850d970800000000000000
+      internalID: 8777613295868528976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_101
+      rect:
+        serializedVersion: 2
+        x: 1155
+        y: 415
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c74e3f697177ced70800000000000000
+      internalID: 9073758292445226108
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_102
+      rect:
+        serializedVersion: 2
+        x: 818
+        y: 403
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e908cb35af58a81c0800000000000000
+      internalID: -4500637567410208610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_103
+      rect:
+        serializedVersion: 2
+        x: 892
+        y: 0
+        width: 339
+        height: 409
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 946ff15fffe523ea0800000000000000
+      internalID: -5894544508852373943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_104
+      rect:
+        serializedVersion: 2
+        x: 1157
+        y: 316
+        width: 54
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: febc4977bf4f82d30800000000000000
+      internalID: 4407041596262239215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_105
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 296
+        width: 5
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e358430c458740bc0800000000000000
+      internalID: -3817794278706084546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_106
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 248
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e885c3c5a38a403d0800000000000000
+      internalID: -3241280863190886258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_107
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 260
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb1e97d4d31bb2c40800000000000000
+      internalID: 5488675447732036031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_108
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 208
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9cb6a742e214d2a40800000000000000
+      internalID: 5344999999194950601
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_109
+      rect:
+        serializedVersion: 2
+        x: 1155
+        y: 216
+        width: 6
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95f1c11751e4227f0800000000000000
+      internalID: -638862343134240935
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_110
+      rect:
+        serializedVersion: 2
+        x: 818
+        y: 176
+        width: 17
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8081bd7edc32e80f0800000000000000
+      internalID: -1112912690648770552
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_111
+      rect:
+        serializedVersion: 2
+        x: 1155
+        y: 178
+        width: 18
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4fd3a9a9c7bc041f0800000000000000
+      internalID: -1062625776029254156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_112
+      rect:
+        serializedVersion: 2
+        x: 1182
+        y: 167
+        width: 27
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d350896d5c272a50800000000000000
+      internalID: 6496209767218828241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_113
+      rect:
+        serializedVersion: 2
+        x: 1208
+        y: 130
+        width: 31
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2cd02204746647f0800000000000000
+      internalID: -628704648556913620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_114
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 103
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd1a2e62afbce17e0800000000000000
+      internalID: -1792771326392229412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_115
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 17
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88df8863cc982cb70800000000000000
+      internalID: 8917841722328284552
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_116
+      rect:
+        serializedVersion: 2
+        x: 1155
+        y: 98
+        width: 14
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 723c9f51b750f3650800000000000000
+      internalID: 6214692037002380071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_117
+      rect:
+        serializedVersion: 2
+        x: 1180
+        y: 98
+        width: 13
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9fada9b55fe6aa0a0800000000000000
+      internalID: -6869556281517352199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_118
+      rect:
+        serializedVersion: 2
+        x: 1099
+        y: 27
+        width: 48
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03a17ac1685a50230800000000000000
+      internalID: 3604469072204864048
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_119
+      rect:
+        serializedVersion: 2
+        x: 1165
+        y: 87
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6052f34ef3be12130800000000000000
+      internalID: 3540369441734731014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_120
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 23
+        width: 23
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d0a74c014236a610800000000000000
+      internalID: 1632047169928667350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_121
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 17
+        width: 23
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c70264fb9c485fd0800000000000000
+      internalID: -2353046572597377087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_122
+      rect:
+        serializedVersion: 2
+        x: 498
+        y: 17
+        width: 48
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a1bf3875b0ba97f0800000000000000
+      internalID: -604976906474901082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_123
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 33
+        width: 29
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2545f4a0be55aa1b0800000000000000
+      internalID: -5644604714976848814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_124
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 47
+        width: 15
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8567e095bb6617540800000000000000
+      internalID: 5003893615824369240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_125
+      rect:
+        serializedVersion: 2
+        x: 1003
+        y: 23
+        width: 23
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68547745050458dd0800000000000000
+      internalID: -2484508905666296442
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_126
+      rect:
+        serializedVersion: 2
+        x: 1149
+        y: 47
+        width: 24
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e30cb8e677bfddd0800000000000000
+      internalID: -2459045150182341662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_127
+      rect:
+        serializedVersion: 2
+        x: 211
+        y: 17
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b9584a13fe84d2f0800000000000000
+      internalID: -948976446699185735
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_128
+      rect:
+        serializedVersion: 2
+        x: 295
+        y: 30
+        width: 12
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28f605f5f08343330800000000000000
+      internalID: 3689635633398050690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_129
+      rect:
+        serializedVersion: 2
+        x: 463
+        y: 23
+        width: 10
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0998b6c5970a182b0800000000000000
+      internalID: -5584005619860665968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_130
+      rect:
+        serializedVersion: 2
+        x: 555
+        y: 33
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43dc0b2a7085d5bb0800000000000000
+      internalID: -4945700025965425356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_131
+      rect:
+        serializedVersion: 2
+        x: 653
+        y: 25
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c5def0a3f1dac430800000000000000
+      internalID: 3804083679576118729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_132
+      rect:
+        serializedVersion: 2
+        x: 665
+        y: 22
+        width: 13
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 043b6559aac5942a0800000000000000
+      internalID: -6752764278545665216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_133
+      rect:
+        serializedVersion: 2
+        x: 315
+        y: 15
+        width: 22
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0fad1b6ec35e39720800000000000000
+      internalID: 2851875038786870000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_134
+      rect:
+        serializedVersion: 2
+        x: 657
+        y: 21
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec7990cb5419a9930800000000000000
+      internalID: 4150789735268849614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_135
+      rect:
+        serializedVersion: 2
+        x: 689
+        y: 15
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 918b89aa1c8eaee60800000000000000
+      internalID: 7992456407210833945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_136
+      rect:
+        serializedVersion: 2
+        x: 1180
+        y: 16
+        width: 19
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2bd5b81c7a8c95c0800000000000000
+      internalID: -4207335686275736787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildIcons_137
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 10
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24b17d662289e09c0800000000000000
+      internalID: -3959059748890404030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      GuildIcons_0: 8196941495188769858
+      GuildIcons_1: -3485410976188835521
+      GuildIcons_10: -8288363105564101961
+      GuildIcons_100: 8777613295868528976
+      GuildIcons_101: 9073758292445226108
+      GuildIcons_102: -4500637567410208610
+      GuildIcons_103: -5894544508852373943
+      GuildIcons_104: 4407041596262239215
+      GuildIcons_105: -3817794278706084546
+      GuildIcons_106: -3241280863190886258
+      GuildIcons_107: 5488675447732036031
+      GuildIcons_108: 5344999999194950601
+      GuildIcons_109: -638862343134240935
+      GuildIcons_11: -2977147622876454585
+      GuildIcons_110: -1112912690648770552
+      GuildIcons_111: -1062625776029254156
+      GuildIcons_112: 6496209767218828241
+      GuildIcons_113: -628704648556913620
+      GuildIcons_114: -1792771326392229412
+      GuildIcons_115: 8917841722328284552
+      GuildIcons_116: 6214692037002380071
+      GuildIcons_117: -6869556281517352199
+      GuildIcons_118: 3604469072204864048
+      GuildIcons_119: 3540369441734731014
+      GuildIcons_12: 8875403801045113227
+      GuildIcons_120: 1632047169928667350
+      GuildIcons_121: -2353046572597377087
+      GuildIcons_122: -604976906474901082
+      GuildIcons_123: -5644604714976848814
+      GuildIcons_124: 5003893615824369240
+      GuildIcons_125: -2484508905666296442
+      GuildIcons_126: -2459045150182341662
+      GuildIcons_127: -948976446699185735
+      GuildIcons_128: 3689635633398050690
+      GuildIcons_129: -5584005619860665968
+      GuildIcons_13: 4119471481181166288
+      GuildIcons_130: -4945700025965425356
+      GuildIcons_131: 3804083679576118729
+      GuildIcons_132: -6752764278545665216
+      GuildIcons_133: 2851875038786870000
+      GuildIcons_134: 4150789735268849614
+      GuildIcons_135: 7992456407210833945
+      GuildIcons_136: -4207335686275736787
+      GuildIcons_137: -3959059748890404030
+      GuildIcons_14: -1460161996642574592
+      GuildIcons_15: -1495710707281210662
+      GuildIcons_16: -820029513962941832
+      GuildIcons_17: -7728247244782235854
+      GuildIcons_18: -4807189427034385855
+      GuildIcons_19: -8066762589658676367
+      GuildIcons_2: -1537870710489854273
+      GuildIcons_20: 7439356277421802063
+      GuildIcons_21: 7576109430418362152
+      GuildIcons_22: 6347057813806980859
+      GuildIcons_23: 1474781110059966779
+      GuildIcons_24: -6254970626706708622
+      GuildIcons_25: -1120373165108686174
+      GuildIcons_26: 7447739476182185319
+      GuildIcons_27: -1933128940180628928
+      GuildIcons_28: 7981205043953562403
+      GuildIcons_29: -8646565698946595716
+      GuildIcons_3: 3214138271052888046
+      GuildIcons_30: 6150787154027989262
+      GuildIcons_31: -4424426104120453923
+      GuildIcons_32: -5481836691710031243
+      GuildIcons_33: -120818382998517602
+      GuildIcons_34: -2481828368468733326
+      GuildIcons_35: 6326270580078464525
+      GuildIcons_36: -7051801064637499037
+      GuildIcons_37: -6612230281536801415
+      GuildIcons_38: -276851981175558511
+      GuildIcons_39: -6896908047562093313
+      GuildIcons_4: 4083077923588951505
+      GuildIcons_40: 6367192946236535289
+      GuildIcons_41: -8094767171687241245
+      GuildIcons_42: 8922045615731019608
+      GuildIcons_43: 8980667518900503202
+      GuildIcons_44: 5947711613432959254
+      GuildIcons_45: 4670721140080592650
+      GuildIcons_46: -647172307163272523
+      GuildIcons_47: 1194072028883767795
+      GuildIcons_48: -9026344350686838612
+      GuildIcons_49: 5411663370180805804
+      GuildIcons_5: 1467618551179744718
+      GuildIcons_50: 2484789309640233754
+      GuildIcons_51: -5815409687821537913
+      GuildIcons_52: 7053181354181212405
+      GuildIcons_53: -6399638221222893646
+      GuildIcons_54: -4807899729378331647
+      GuildIcons_55: -7989270893961834438
+      GuildIcons_56: -387556926491127313
+      GuildIcons_57: 599206747108880955
+      GuildIcons_58: -2145454055096978967
+      GuildIcons_59: 4021744740453914881
+      GuildIcons_6: 2719789683128719309
+      GuildIcons_60: -2466621472706492692
+      GuildIcons_61: -957821175810098680
+      GuildIcons_62: -6641423392082420709
+      GuildIcons_63: -61263943259592933
+      GuildIcons_64: 7035436143911987650
+      GuildIcons_65: -5184195152625867020
+      GuildIcons_66: 3644629382908116661
+      GuildIcons_67: -2406883786655330404
+      GuildIcons_68: 4028859185985793304
+      GuildIcons_69: -3063650236268432528
+      GuildIcons_7: 3074464676565317937
+      GuildIcons_70: 4818015397426774453
+      GuildIcons_71: 2607104022231603185
+      GuildIcons_72: -2078663712300084860
+      GuildIcons_73: 2462285406719872741
+      GuildIcons_74: 7229283909113747556
+      GuildIcons_75: 319596289512234131
+      GuildIcons_76: 8348542340765729693
+      GuildIcons_77: 6832107890105333629
+      GuildIcons_78: -3684132866041500086
+      GuildIcons_79: -4418849622766065896
+      GuildIcons_8: -1875751368839995983
+      GuildIcons_80: 2383073026494017030
+      GuildIcons_81: 8331312711802915245
+      GuildIcons_82: 58208359603293581
+      GuildIcons_83: -6005999497745002875
+      GuildIcons_84: -2119862942321958757
+      GuildIcons_85: 7019109013939563236
+      GuildIcons_86: 2112892465451030952
+      GuildIcons_87: 3670527932018295862
+      GuildIcons_88: -8704271403749576907
+      GuildIcons_89: -6456878653099868707
+      GuildIcons_9: -9200158555965117969
+      GuildIcons_90: -1956609120105750294
+      GuildIcons_91: -7251561643630213946
+      GuildIcons_92: 1690076526202618182
+      GuildIcons_93: 3402829983897507016
+      GuildIcons_94: -6429372627486489745
+      GuildIcons_95: -7156653566369107892
+      GuildIcons_96: 5325934643681730474
+      GuildIcons_97: -193380218135307210
+      GuildIcons_98: 778863066190408143
+      GuildIcons_99: 2952935916892431127
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

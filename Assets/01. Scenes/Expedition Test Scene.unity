@@ -93,7 +93,7 @@ LightmapSettings:
     m_ExportTrainingData: 0
     m_TrainingDataDestination: TrainingData
     m_LightProbeSampleCountMultiplier: 4
-  m_LightingDataAsset: {fileID: 20201, guid: 0000000000000000f000000000000000, type: 0}
+  m_LightingDataAsset: {fileID: 112000000, guid: df1d77e0ed31f14459822fe51eb9702b, type: 2}
   m_LightingSettings: {fileID: 0}
 --- !u!196 &4
 NavMeshSettings:
@@ -129,6 +129,8 @@ GameObject:
   m_Component:
   - component: {fileID: 477016646}
   - component: {fileID: 477016645}
+  - component: {fileID: 477016647}
+  - component: {fileID: 477016648}
   m_Layer: 0
   m_Name: Expedition Battle
   m_TagString: Untagged
@@ -148,12 +150,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c0c83ad864e0e84b9c15e29c4a5f4e5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  levels:
+  - {fileID: 11400000, guid: 057ae495c0c63b54fa21e16a22bf94aa, type: 2}
+  - {fileID: 11400000, guid: b5654fa8addc1a943ae53c39aacd70ae, type: 2}
+  - {fileID: 11400000, guid: 4188e896107d5564eb32a13fa9d00596, type: 2}
+  initialLevelIndex: 0
+  showLevelSelector: 1
+  bossFont: {fileID: 12800000, guid: 29bb0f05fe07ab549abc7bd00035b752, type: 3}
+  godMode: 0
   captain: {fileID: 1232344231}
-  slime: {fileID: 1013390579}
   captainHealth: {fileID: 1792142566}
-  slimeHealth: {fileID: 670773889}
+  enemyHealth: {fileID: 670773889}
   background: {fileID: 628052100}
+  trailSprite: {fileID: 21300000, guid: fc8e1778c7f34a6e9cf054fe07041eb5, type: 3}
+  forestSpeed: 2.4
   battleCamera: {fileID: 1501862834}
+  impactShader: {fileID: 4800000, guid: 1fe3b7df70a94380ab28152391c5d9d5, type: 3}
 --- !u!4 &477016646
 Transform:
   m_ObjectHideFlags: 0
@@ -169,6 +181,36 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &477016647
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 477016644}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aef75a398173f7144932c55ffb690f9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  placedEnemy: {fileID: 1013390579}
+  placedPrefab: {fileID: 847959830166034110, guid: 732e2050f5f91f3489f453b24b3b019d, type: 3}
+--- !u!114 &477016648
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 477016644}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 97e44fd902f7e46ef9234249184a6eb2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  soundList: {fileID: 11400000, guid: a239e0488f453724cb199ef9a3f747b0, type: 2}
+  bgmPlayer: {fileID: 0}
+  sfxPlayer: {fileID: 0}
+  envPlayer: {fileID: 0}
 --- !u!1 &628052099
 GameObject:
   m_ObjectHideFlags: 0
@@ -230,7 +272,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -10
-  m_Sprite: {fileID: 21300000, guid: 3470b8b807698be47a9dcfd2de6b77e8, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 78cf8d555e0a4a4aa6699d23ca7f0060, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

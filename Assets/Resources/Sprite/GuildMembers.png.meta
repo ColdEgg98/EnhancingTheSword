@@ -1,0 +1,1794 @@
+fileFormatVersion: 2
+guid: 98ddfddaa5dcd8c4da794aa05fd7c328
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -382295233224580732
+    second: GuildMembers_0
+  - first:
+      213: -145245455145053579
+    second: GuildMembers_1
+  - first:
+      213: 6733366315265459792
+    second: GuildMembers_2
+  - first:
+      213: -7717850199583736825
+    second: GuildMembers_3
+  - first:
+      213: -2729927063743518272
+    second: GuildMembers_4
+  - first:
+      213: -2190328451806762332
+    second: GuildMembers_5
+  - first:
+      213: 3954928329996257214
+    second: GuildMembers_6
+  - first:
+      213: -2945697889046840139
+    second: GuildMembers_7
+  - first:
+      213: -6731452337765466157
+    second: GuildMembers_8
+  - first:
+      213: 5530524374814000374
+    second: GuildMembers_9
+  - first:
+      213: -2608199511445169223
+    second: GuildMembers_10
+  - first:
+      213: -1712316215284551131
+    second: GuildMembers_11
+  - first:
+      213: 2827973322234872585
+    second: GuildMembers_12
+  - first:
+      213: -7094336036344825538
+    second: GuildMembers_13
+  - first:
+      213: 6681622923664588858
+    second: GuildMembers_14
+  - first:
+      213: 8123830697088815897
+    second: GuildMembers_15
+  - first:
+      213: -8400557892384991520
+    second: GuildMembers_16
+  - first:
+      213: -6098989948321748595
+    second: GuildMembers_17
+  - first:
+      213: 3967215176187451712
+    second: GuildMembers_18
+  - first:
+      213: 7901775171720344716
+    second: GuildMembers_19
+  - first:
+      213: 7626547653772367213
+    second: GuildMembers_20
+  - first:
+      213: 7476649908625945435
+    second: GuildMembers_21
+  - first:
+      213: 2945101300339115602
+    second: GuildMembers_22
+  - first:
+      213: 5945001909713174379
+    second: GuildMembers_23
+  - first:
+      213: 8651971951654523304
+    second: GuildMembers_24
+  - first:
+      213: -9193737958388236791
+    second: GuildMembers_25
+  - first:
+      213: -1736488160073170178
+    second: GuildMembers_26
+  - first:
+      213: 7082266620113957884
+    second: GuildMembers_27
+  - first:
+      213: -3042137309236132927
+    second: GuildMembers_28
+  - first:
+      213: -5452746662827253693
+    second: GuildMembers_29
+  - first:
+      213: 1539961424982050199
+    second: GuildMembers_30
+  - first:
+      213: 7732018842794220433
+    second: GuildMembers_31
+  - first:
+      213: 1800058402142291209
+    second: GuildMembers_32
+  - first:
+      213: -5983646265213030939
+    second: GuildMembers_33
+  - first:
+      213: -3567433963844230250
+    second: GuildMembers_34
+  - first:
+      213: -7516764759768081616
+    second: GuildMembers_35
+  - first:
+      213: -4137896457297998110
+    second: GuildMembers_36
+  - first:
+      213: -2346840992143055588
+    second: GuildMembers_37
+  - first:
+      213: 6625058138679180493
+    second: GuildMembers_38
+  - first:
+      213: -2159937911083773717
+    second: GuildMembers_39
+  - first:
+      213: -4547844957457513478
+    second: GuildMembers_40
+  - first:
+      213: -7277180411236705929
+    second: GuildMembers_41
+  - first:
+      213: -480844844837552144
+    second: GuildMembers_42
+  - first:
+      213: 2891037366258026969
+    second: GuildMembers_43
+  - first:
+      213: -7311940344892636072
+    second: GuildMembers_44
+  - first:
+      213: -7829984875596687487
+    second: GuildMembers_45
+  - first:
+      213: -7377791637456424151
+    second: GuildMembers_46
+  - first:
+      213: -6385620454050496013
+    second: GuildMembers_47
+  - first:
+      213: 1772537531617655318
+    second: GuildMembers_48
+  - first:
+      213: -7876505313313779582
+    second: GuildMembers_49
+  - first:
+      213: 5858908630784933156
+    second: GuildMembers_50
+  - first:
+      213: -1359426296338578067
+    second: GuildMembers_51
+  - first:
+      213: -6316751887690638973
+    second: GuildMembers_52
+  - first:
+      213: 3074527099509498437
+    second: GuildMembers_53
+  - first:
+      213: 3991902027353295433
+    second: GuildMembers_54
+  - first:
+      213: -5949175361055802449
+    second: GuildMembers_55
+  - first:
+      213: -8946922748908996822
+    second: GuildMembers_56
+  - first:
+      213: -4143044060650574368
+    second: GuildMembers_57
+  - first:
+      213: -621480299612690378
+    second: GuildMembers_58
+  - first:
+      213: 3318307620837979306
+    second: GuildMembers_59
+  - first:
+      213: -5627836865134996969
+    second: GuildMembers_60
+  - first:
+      213: 1598870065461893509
+    second: GuildMembers_61
+  - first:
+      213: -5723476354352407531
+    second: GuildMembers_62
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WindowsStoreApps
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: GuildMembers_0
+      rect:
+        serializedVersion: 2
+        x: 173
+        y: 1223
+        width: 21
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 481e258c280d1baf0800000000000000
+      internalID: -382295233224580732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_1
+      rect:
+        serializedVersion: 2
+        x: 1137
+        y: 1243
+        width: 22
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 572d6d0370cfbfdf0800000000000000
+      internalID: -145245455145053579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1175
+        width: 61
+        height: 65
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0568af32df8b17d50800000000000000
+      internalID: 6733366315265459792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 622
+        width: 570
+        height: 616
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70c32286220b4e490800000000000000
+      internalID: -7717850199583736825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_4
+      rect:
+        serializedVersion: 2
+        x: 239
+        y: 1219
+        width: 9
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c9a7de9cc95d1ad0800000000000000
+      internalID: -2729927063743518272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_5
+      rect:
+        serializedVersion: 2
+        x: 247
+        y: 1227
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4aa60a0c0e36a91e0800000000000000
+      internalID: -2190328451806762332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_6
+      rect:
+        serializedVersion: 2
+        x: 571
+        y: 596
+        width: 683
+        height: 638
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb74e8dac5ab2e630800000000000000
+      internalID: 3954928329996257214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_7
+      rect:
+        serializedVersion: 2
+        x: 1133
+        y: 1223
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5bcbebb7067ce17d0800000000000000
+      internalID: -2945697889046840139
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_8
+      rect:
+        serializedVersion: 2
+        x: 502
+        y: 1140
+        width: 78
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3df340973c31592a0800000000000000
+      internalID: -6731452337765466157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_9
+      rect:
+        serializedVersion: 2
+        x: 555
+        y: 1183
+        width: 9
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f48d6eed9e50cc40800000000000000
+      internalID: 5530524374814000374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_10
+      rect:
+        serializedVersion: 2
+        x: 518
+        y: 1114
+        width: 48
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9bb96f8fc50ddcbd0800000000000000
+      internalID: -2608199511445169223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_11
+      rect:
+        serializedVersion: 2
+        x: 557
+        y: 1143
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 522b2d47971ac38e0800000000000000
+      internalID: -1712316215284551131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_12
+      rect:
+        serializedVersion: 2
+        x: 571
+        y: 1126
+        width: 23
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 903471ad0cafe3720800000000000000
+      internalID: 2827973322234872585
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_13
+      rect:
+        serializedVersion: 2
+        x: 643
+        y: 1126
+        width: 23
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e39f96c56fadb8d90800000000000000
+      internalID: -7094336036344825538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_14
+      rect:
+        serializedVersion: 2
+        x: 1218
+        y: 1110
+        width: 25
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a308228f5a4e9bc50800000000000000
+      internalID: 6681622923664588858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_15
+      rect:
+        serializedVersion: 2
+        x: 1242
+        y: 1136
+        width: 12
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91394632af4adb070800000000000000
+      internalID: 8123830697088815897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_16
+      rect:
+        serializedVersion: 2
+        x: 577
+        y: 1068
+        width: 39
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e6d94dda193b6b80800000000000000
+      internalID: -8400557892384991520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_17
+      rect:
+        serializedVersion: 2
+        x: 643
+        y: 1067
+        width: 15
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d89aa91b4f80c5ba0800000000000000
+      internalID: -6098989948321748595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_18
+      rect:
+        serializedVersion: 2
+        x: 641
+        y: 1044
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 049113cfe216e0730800000000000000
+      internalID: 3967215176187451712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_19
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 1016
+        width: 13
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c84746d37aeb8ad60800000000000000
+      internalID: 7901775171720344716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_20
+      rect:
+        serializedVersion: 2
+        x: 553
+        y: 1004
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d65d0b51fa0f6d960800000000000000
+      internalID: 7626547653772367213
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_21
+      rect:
+        serializedVersion: 2
+        x: 569
+        y: 1018
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b533b999a7562c760800000000000000
+      internalID: 7476649908625945435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_22
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 988
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2560142670a1fd820800000000000000
+      internalID: 2945101300339115602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_23
+      rect:
+        serializedVersion: 2
+        x: 661
+        y: 982
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6ff8792db3e08250800000000000000
+      internalID: 5945001909713174379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_24
+      rect:
+        serializedVersion: 2
+        x: 665
+        y: 901
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a1d20166aaf11870800000000000000
+      internalID: 8651971951654523304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_25
+      rect:
+        serializedVersion: 2
+        x: 547
+        y: 851
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90e7e309908496080800000000000000
+      internalID: -9193737958388236791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_26
+      rect:
+        serializedVersion: 2
+        x: 552
+        y: 849
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef2ca2ef731c6e7e0800000000000000
+      internalID: -1736488160073170178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_27
+      rect:
+        serializedVersion: 2
+        x: 555
+        y: 805
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf3bf70b7f3494260800000000000000
+      internalID: 7082266620113957884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_28
+      rect:
+        serializedVersion: 2
+        x: 563
+        y: 803
+        width: 13
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c384053c3828c5d0800000000000000
+      internalID: -3042137309236132927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_29
+      rect:
+        serializedVersion: 2
+        x: 327
+        y: 658
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3402cffccc3f354b0800000000000000
+      internalID: -5452746662827253693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_30
+      rect:
+        serializedVersion: 2
+        x: 681
+        y: 664
+        width: 15
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7950cd7c1ca0f5510800000000000000
+      internalID: 1539961424982050199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_31
+      rect:
+        serializedVersion: 2
+        x: 697
+        y: 638
+        width: 13
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19b5069eb26ad4b60800000000000000
+      internalID: 7732018842794220433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_32
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 624
+        width: 19
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90506a264971bf810800000000000000
+      internalID: 1800058402142291209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_33
+      rect:
+        serializedVersion: 2
+        x: 842
+        y: 634
+        width: 21
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ed626cac61d5fca0800000000000000
+      internalID: -5983646265213030939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_34
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 648
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 693a66106bded7ec0800000000000000
+      internalID: -3567433963844230250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_35
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 648
+        width: 14
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03b59d9c6461fa790800000000000000
+      internalID: -7516764759768081616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_36
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 614
+        width: 58
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2eec769781d3396c0800000000000000
+      internalID: -4137896457297998110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_37
+      rect:
+        serializedVersion: 2
+        x: 964
+        y: 650
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c15ecfe3d885e6fd0800000000000000
+      internalID: -2346840992143055588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_38
+      rect:
+        serializedVersion: 2
+        x: 971
+        y: 648
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dcc784ca64fe0fb50800000000000000
+      internalID: 6625058138679180493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_39
+      rect:
+        serializedVersion: 2
+        x: 1135
+        y: 652
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be0d3f8e9eb5602e0800000000000000
+      internalID: -2159937911083773717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_40
+      rect:
+        serializedVersion: 2
+        x: 106
+        y: 637
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af381315b1fc2e0c0800000000000000
+      internalID: -4547844957457513478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_41
+      rect:
+        serializedVersion: 2
+        x: 743
+        y: 624
+        width: 12
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7791ecdd8f2420b90800000000000000
+      internalID: -7277180411236705929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_42
+      rect:
+        serializedVersion: 2
+        x: 1170
+        y: 610
+        width: 35
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ff31674922b359f0800000000000000
+      internalID: -480844844837552144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_43
+      rect:
+        serializedVersion: 2
+        x: 231
+        y: 618
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d9c030da270f1820800000000000000
+      internalID: 2891037366258026969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_44
+      rect:
+        serializedVersion: 2
+        x: 394
+        y: 606
+        width: 23
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 854c3d32ff4c68a90800000000000000
+      internalID: -7311940344892636072
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_45
+      rect:
+        serializedVersion: 2
+        x: 440
+        y: 614
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 187d06d9d3e465390800000000000000
+      internalID: -7829984875596687487
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_46
+      rect:
+        serializedVersion: 2
+        x: 734
+        y: 620
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 923ff8e4891dc9990800000000000000
+      internalID: -7377791637456424151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_47
+      rect:
+        serializedVersion: 2
+        x: 1165
+        y: 628
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f10add8708b167a0800000000000000
+      internalID: -6385620454050496013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_48
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 0
+        width: 600
+        height: 627
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61a3e136e71599810800000000000000
+      internalID: 1772537531617655318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_49
+      rect:
+        serializedVersion: 2
+        x: 58
+        y: 577
+        width: 56
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2809478262801b290800000000000000
+      internalID: -7876505313313779582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_50
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 594
+        width: 23
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42df76d9b560f4150800000000000000
+      internalID: 5858908630784933156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_51
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 592
+        width: 11
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d650a6c6cf8522de0800000000000000
+      internalID: -1359426296338578067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_52
+      rect:
+        serializedVersion: 2
+        x: 1212
+        y: 610
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 389dbef20a36658a0800000000000000
+      internalID: -6316751887690638973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_53
+      rect:
+        serializedVersion: 2
+        x: 591
+        y: 580
+        width: 21
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54263928b1aeaaa20800000000000000
+      internalID: 3074527099509498437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_54
+      rect:
+        serializedVersion: 2
+        x: 603
+        y: 471
+        width: 45
+        height: 110
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94a0e8e6eb5166730800000000000000
+      internalID: 3991902027353295433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_55
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 0
+        width: 619
+        height: 608
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fab33c97788407da0800000000000000
+      internalID: -5949175361055802449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_56
+      rect:
+        serializedVersion: 2
+        x: 599
+        y: 533
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a27fa66a92526d380800000000000000
+      internalID: -8946922748908996822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_57
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 531
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ed612ca063f086c0800000000000000
+      internalID: -4143044060650574368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_58
+      rect:
+        serializedVersion: 2
+        x: 647
+        y: 527
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 638aea2d5fe0067f0800000000000000
+      internalID: -621480299612690378
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_59
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 345
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa4f483333ffc0e20800000000000000
+      internalID: 3318307620837979306
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_60
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 206
+        width: 124
+        height: 114
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 712d7cf4038e5e1b0800000000000000
+      internalID: -5627836865134996969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_61
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 262
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5899cd57ad3503610800000000000000
+      internalID: 1598870065461893509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildMembers_62
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 259
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51c1a7a74902290b0800000000000000
+      internalID: -5723476354352407531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      GuildMembers_0: -382295233224580732
+      GuildMembers_1: -145245455145053579
+      GuildMembers_10: -2608199511445169223
+      GuildMembers_11: -1712316215284551131
+      GuildMembers_12: 2827973322234872585
+      GuildMembers_13: -7094336036344825538
+      GuildMembers_14: 6681622923664588858
+      GuildMembers_15: 8123830697088815897
+      GuildMembers_16: -8400557892384991520
+      GuildMembers_17: -6098989948321748595
+      GuildMembers_18: 3967215176187451712
+      GuildMembers_19: 7901775171720344716
+      GuildMembers_2: 6733366315265459792
+      GuildMembers_20: 7626547653772367213
+      GuildMembers_21: 7476649908625945435
+      GuildMembers_22: 2945101300339115602
+      GuildMembers_23: 5945001909713174379
+      GuildMembers_24: 8651971951654523304
+      GuildMembers_25: -9193737958388236791
+      GuildMembers_26: -1736488160073170178
+      GuildMembers_27: 7082266620113957884
+      GuildMembers_28: -3042137309236132927
+      GuildMembers_29: -5452746662827253693
+      GuildMembers_3: -7717850199583736825
+      GuildMembers_30: 1539961424982050199
+      GuildMembers_31: 7732018842794220433
+      GuildMembers_32: 1800058402142291209
+      GuildMembers_33: -5983646265213030939
+      GuildMembers_34: -3567433963844230250
+      GuildMembers_35: -7516764759768081616
+      GuildMembers_36: -4137896457297998110
+      GuildMembers_37: -2346840992143055588
+      GuildMembers_38: 6625058138679180493
+      GuildMembers_39: -2159937911083773717
+      GuildMembers_4: -2729927063743518272
+      GuildMembers_40: -4547844957457513478
+      GuildMembers_41: -7277180411236705929
+      GuildMembers_42: -480844844837552144
+      GuildMembers_43: 2891037366258026969
+      GuildMembers_44: -7311940344892636072
+      GuildMembers_45: -7829984875596687487
+      GuildMembers_46: -7377791637456424151
+      GuildMembers_47: -6385620454050496013
+      GuildMembers_48: 1772537531617655318
+      GuildMembers_49: -7876505313313779582
+      GuildMembers_5: -2190328451806762332
+      GuildMembers_50: 5858908630784933156
+      GuildMembers_51: -1359426296338578067
+      GuildMembers_52: -6316751887690638973
+      GuildMembers_53: 3074527099509498437
+      GuildMembers_54: 3991902027353295433
+      GuildMembers_55: -5949175361055802449
+      GuildMembers_56: -8946922748908996822
+      GuildMembers_57: -4143044060650574368
+      GuildMembers_58: -621480299612690378
+      GuildMembers_59: 3318307620837979306
+      GuildMembers_6: 3954928329996257214
+      GuildMembers_60: -5627836865134996969
+      GuildMembers_61: 1598870065461893509
+      GuildMembers_62: -5723476354352407531
+      GuildMembers_7: -2945697889046840139
+      GuildMembers_8: -6731452337765466157
+      GuildMembers_9: 5530524374814000374
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

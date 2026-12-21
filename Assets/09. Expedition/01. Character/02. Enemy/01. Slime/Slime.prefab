@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 7861249320686234237}
   - component: {fileID: 3389032325140691572}
   - component: {fileID: 847959830166034110}
+  - component: {fileID: 7048863907793582183}
   m_Layer: 0
   m_Name: Slime
   m_TagString: Untagged
@@ -131,3 +132,18 @@ MonoBehaviour:
     toughness: 0
     criticalChance: 0
     criticalDamage: 1.5
+  gold: 100
+  itemId: MIron
+--- !u!114 &7048863907793582183
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2869624200973112409}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e92451be6bbcdfd44b451320d21952f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  profile: {fileID: 11400000, guid: d7d947e5b2ee1b446af2097d8d3c73ee, type: 2}

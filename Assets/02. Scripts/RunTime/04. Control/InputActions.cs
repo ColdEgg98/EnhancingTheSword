@@ -13,7 +13,13 @@ public class InputActions : MonoBehaviour
     private bool probabilityDetailsOpen;
     private bool codexOpen;
     private bool weaponBoxOpen;
-    internal bool CanOpenCodex => !traitScreenOpen && !probabilityDetailsOpen && !weaponBoxOpen && !Actions.MiniGame.enabled;
+    private bool guildOpen;
+    internal void SetGuildOpen(bool open)
+    {
+        guildOpen = open;
+        UpdateForgeInput();
+    }
+    internal bool CanOpenCodex => !guildOpen && !traitScreenOpen && !probabilityDetailsOpen && !weaponBoxOpen && !Actions.MiniGame.enabled;
 
     void Awake()
     {
@@ -48,7 +54,7 @@ public class InputActions : MonoBehaviour
     public void SwitchToForgeMap()
     {
         Actions.MiniGame.Disable(); // 미니게임 조작 비활성화
-        if (!traitScreenOpen && !probabilityDetailsOpen && !codexOpen && !weaponBoxOpen)
+        if (!guildOpen && !traitScreenOpen && !probabilityDetailsOpen && !codexOpen && !weaponBoxOpen)
             Actions.Forge.Enable();
         Debug.Log("🔨 조작계 전환: Forge");
     }
@@ -79,7 +85,7 @@ public class InputActions : MonoBehaviour
 
     private void UpdateForgeInput()
     {
-        if (traitScreenOpen || probabilityDetailsOpen || codexOpen || weaponBoxOpen)
+        if (guildOpen || traitScreenOpen || probabilityDetailsOpen || codexOpen || weaponBoxOpen)
             Actions.Forge.Disable();
         else if (isActiveAndEnabled && !Actions.MiniGame.enabled)
             Actions.Forge.Enable();

@@ -6,6 +6,8 @@ using UniRx;
 [Serializable]
 public class UserData
 {
+    public Expedition.ExpeditionRun expedition;
+    public Expedition.GuildState guild = new();
     public UserData()
     {
         SetNew();

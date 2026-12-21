@@ -71,6 +71,11 @@ public class SellWeapon : MonoBehaviour
 
     private bool IsValid()
     {
+        if (GameManager.Instance.currentData.guild?.Equipped(offeredWeapon) == true)
+        {
+            GameManager.Instance.ShowNotice("모험단 장비창에서 무기를 먼저 해제하세요.");
+            return false;
+        }
         if ((GameManager.Instance.currentData.soulWeapon?.waiting == true && offeredSlot == 0) || offeredWeapon == null || offeredSlot < 0 || offeredSlot >= myWeapons.Count ||
             !ReferenceEquals(myWeapons[offeredSlot], offeredWeapon))
         {

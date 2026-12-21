@@ -87,6 +87,13 @@ public class InventoryPresenter : MonoBehaviour
             return;
 
         Active.View.ShowInventory();
+        var guild = FindAnyObjectByType<Expedition.GuildMenu>();
+        if (guild) weaponView.ShowGuildButton(() =>
+        {
+            if (IsEnhancing || BoxOpen || !guild) return;
+            CloseInventory();
+            guild.OpenWeapons();
+        });
 
         // 나머지 탭은 백그라운드 프리로드 → 첫 전환도 즉시
         for (int i = 0; i < tabs.Length; i++)

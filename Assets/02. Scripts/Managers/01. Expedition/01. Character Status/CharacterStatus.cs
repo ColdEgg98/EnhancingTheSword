@@ -12,9 +12,16 @@ namespace Expedition
         [Min(0)] public double toughness;
         [Range(0, 1)] public float criticalChance = 0.05f;
         [Min(1)] public double criticalDamage = 1.5;
-        public double CurrentHP { get; private set; }
+        [Newtonsoft.Json.JsonProperty] public double CurrentHP { get; private set; }
 
+        internal CharacterStatus Copy() => (CharacterStatus)MemberwiseClone();
+        internal void Sync(CharacterStatus source) => CurrentHP = source.CurrentHP;
+        internal void KeepHealth(CharacterStatus previous) =>
+            CurrentHP = System.Math.Min(maxHP, previous.CurrentHP);
         public void Restore() => CurrentHP = maxHP;
+
+        public void Heal(double amount) => CurrentHP = System.Math.Min(maxHP, CurrentHP + amount);
+        public void TakeFixedDamage(double amount) => CurrentHP = System.Math.Max(0, CurrentHP - amount);
 
         public void TakeDamage(double power)
         {

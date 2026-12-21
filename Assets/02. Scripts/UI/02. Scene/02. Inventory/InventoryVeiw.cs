@@ -85,6 +85,19 @@ public class InventoryView : MonoBehaviour
     private Button previousPage, nextPage;
     private TextMeshProUGUI pageLabel;
 
+    private Button guildButton;
+    internal void ShowGuildButton(Action open)
+    {
+        if (guildButton) return;
+        guildButton = WeaponCodexLayout.Button("모험단 무기 장착",inventoryPanel.transform,
+            soulSlotFont,open,out var text);
+        var rect = (RectTransform)guildButton.transform;
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f,.5f);
+        rect.anchoredPosition = new Vector2(0,-490);
+        rect.sizeDelta = new Vector2(380,76);
+        text.fontSizeMax = 31;
+    }
+
     internal void SetBoxCount(int index, int quantity)
     {
         if (!stackLabels.TryGetValue(index, out var label))

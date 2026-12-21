@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 5721011809469773167}
   - component: {fileID: 2823863703827321742}
   - component: {fileID: 3511122732255605621}
+  - component: {fileID: 7005080196989510359}
   m_Layer: 0
   m_Name: Captain
   m_TagString: Untagged
@@ -131,3 +132,16 @@ MonoBehaviour:
     toughness: 0
     criticalChance: 0.05
     criticalDamage: 1.5
+--- !u!114 &7005080196989510359
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5761162754451671748}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e92451be6bbcdfd44b451320d21952f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  profile: {fileID: 11400000, guid: 7300c07b1bdfd8d46ae0d8817751dd4d, type: 2}

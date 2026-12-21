@@ -118,3 +118,43 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 4b95c452b703bbc45b82d7eb828b3645, type: 3}
     volume: 0.65
     pitchVariance: 0
+  - soundName: CaptainCommonAttack
+    type: 1
+    clip: {fileID: 8300000, guid: e3151f9ab56a0d84f963997bb5c71ad2, type: 3}
+    volume: 0.76
+    pitchVariance: 0
+  - soundName: GoblinAttack
+    type: 1
+    clip: {fileID: 8300000, guid: 33b133f355438a440be606b259672334, type: 3}
+    volume: 0.43
+    pitchVariance: 0
+  - soundName: GoblinRiderAppear
+    type: 1
+    clip: {fileID: 8300000, guid: 5dd07ee5505ea3449aa8cc38b1caa384, type: 3}
+    volume: 0.32
+    pitchVariance: 0
+  - soundName: GoblinRiderAttack
+    type: 1
+    clip: {fileID: 8300000, guid: 43cb060d7e4abaa4385932c7a4e74681, type: 3}
+    volume: 0.34
+    pitchVariance: 0
+  - soundName: SlimeAttack
+    type: 1
+    clip: {fileID: 8300000, guid: 10e3019e6647a7f4794f0688c89036ba, type: 3}
+    volume: 0.65
+    pitchVariance: 0
+  - soundName: GoblinRiderThrottle
+    type: 1
+    clip: {fileID: 8300000, guid: fe6ebb608732b8f438962efba8e04cc5, type: 3}
+    volume: 0.36
+    pitchVariance: 0
+  - soundName: LevelVictory
+    type: 1
+    clip: {fileID: 8300000, guid: fc2c4e24319c421783faefe066f424f6, type: 3}
+    volume: 0.65
+    pitchVariance: 0
+  - soundName: BossDissolve
+    type: 1
+    clip: {fileID: 8300000, guid: ae3ec317a4674b19aa3d4296d3fd70f0, type: 3}
+    volume: 0.58
+    pitchVariance: 0

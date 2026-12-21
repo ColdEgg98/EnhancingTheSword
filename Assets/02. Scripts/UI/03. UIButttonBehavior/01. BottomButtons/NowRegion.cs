@@ -42,6 +42,8 @@ public class NowRegion : MonoBehaviour
         game = GameManager.Instance;
         if (game == null) return;
 
+        if (gameObject.scene.name == "MainScene" && transform.Find("GoForge"))
+            gameObject.AddComponent<Expedition.GuildMenu>();
         game.traitService.Changed += RefreshIcons;
         RefreshIcons();
         var shopButton = shopIcon?.GetComponentInChildren<GoRegion>(true);
