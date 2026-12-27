@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Expedition
 {
     [RequireComponent(typeof(EnemySpawner))]
-    public sealed class ExpeditionBattle : MonoBehaviour
+    public sealed partial class ExpeditionBattle : MonoBehaviour
     {
         [SerializeField] private ExpeditionLevel[] levels;
         [SerializeField, Min(0)] private int initialLevelIndex;
@@ -57,6 +57,68 @@ namespace Expedition
         private readonly List<BrassHealthBar> enemyBars = new();
 
         internal bool Integrated, Covered;
+        internal readonly List<CombatHit> recent = new(6);
+        internal double dealt, recovered;
+        internal int kills;
+
+        void OnResolved(CombatHit hit)
+        {
+            if (recent.Count == 6) recent.RemoveAt(0);
+            recent.Add(hit);
+            if (hit.source < 0)
+            {
+                dealt += hit.damage;
+                if (hit.killed) kills++;
+            }
+            if ((hit.dodged ? hit.target : hit.source) < 0) recovered += hit.recovered;
+            if(hit.recovered>0 || hit.dodged){
+                int who=hit.dodged?hit.target:hit.source;
+                var body=who<0?captain.GetComponent<SpriteRenderer>():spawner.Active[who-run.front].GetComponent<SpriteRenderer>();
+                effects.Notice(body.bounds.center,hit.recovered,hit.dodged);
+            }
+            if(hit.killed && hit.target>=0)effects.Cue(29);
+            if(hit.dodged){effects.Cue(13);return;}
+            if(hit.target<0)effects.Cue(hit.target==-1?14:15);
+            if(hit.kind is AttackKind.Normal or AttackKind.Additional)
+            {
+                if(hit.source==-1){
+                    var body=enemy.GetComponent<SpriteRenderer>();
+                    effects.StrikeFx(hit.kind,body.bounds.center,hit.critical);
+                    if(hit.kind==AttackKind.Additional)effects.Tint(body,new Color(1,.64f,.38f));
+                }
+                else if(hit.target==-1)effects.Tint(captain.GetComponent<SpriteRenderer>(),new Color(1,.35f,.34f));
+                return;
+            }
+            if (hit.target < 0)
+            {
+                captain.Status.Sync(run.hero.stats);
+                if (!captain.Alive) captain.GetComponent<Animator>().Play("Die",0,0);
+                effects.Play(captain.GetComponent<SpriteRenderer>(),hit.damage,false,-1);
+                return;
+            }
+            int offset = hit.target-run.front;
+            var victim = spawner.Active[offset];
+            victim.Status.Sync(run.Members[hit.target].stats);
+            var sprite=victim.GetComponent<SpriteRenderer>();
+            effects.StrikeFx(hit.kind,sprite.bounds.center,hit.critical);
+            if(hit.kind is AttackKind.Thrust or AttackKind.Storm or AttackKind.Lightning)
+                effects.Thunder(hit.kind,sprite.bounds.center,offset,run.swordsman.four>0);
+            if (hit.kind is AttackKind.Flash or AttackKind.GreatFlash)
+            {
+                effects.Beam(sprite.bounds.center,hit.kind==AttackKind.GreatFlash);
+                effects.Play(sprite,hit.damage,hit.critical,1,offset);
+                effects.Tint(sprite,new Color(1,.87f,.37f));
+            }
+            else effects.Play(sprite,hit.damage,hit.critical,1,offset);
+            if(hit.kind is AttackKind.Thrust or AttackKind.Storm or AttackKind.Lightning)effects.Tint(sprite,new Color(.38f,1,1));
+            if(hit.kind is AttackKind.Explosion or AttackKind.Corpse or AttackKind.Masterpiece)effects.Tint(sprite,new Color(1,.54f,.19f));
+            if (hit.killed && offset > 0)
+            {
+                victim.gameObject.SetActive(false);
+                enemyBars[offset].Anchor.gameObject.SetActive(false);
+            }
+        }
+
         internal Font Font => bossFont;
         internal ExpeditionRun Run => run;
         internal ExpeditionLevel[] Levels => levels;
@@ -77,19 +139,20 @@ namespace Expedition
                 audioManager.Init();
 
             effects.Initialize(impactShader, captain.GetComponent<SpriteRenderer>());
+            effects.Backdrop=background;
             hitHandler = ShowHit;
             captain.Hit += hitHandler;
             captainStart = captain.transform.localPosition;
             enemyBar = enemyHealth.parent.parent;
             spawner = GetComponent<EnemySpawner>();
-            if (!GameManager.IsInstance || GameManager.Instance.currentData == null)
+            LoadRun();
+            if (owner == preview)
             {
                 var data = Resources.Load<TextAsset>("Data/ItemData");
                 var items = JsonConvert.DeserializeObject<DataWrapper<MaterialItem>>(data.text);
                 previewItems = new Dictionary<string, MaterialItem>(items.items.Count);
                 foreach (var item in items.items) previewItems.Add(item.AddressID, item);
             }
-            LoadRun();
             if (Integrated && run != null) ApplyEquipment();
             if (SelectedLevel) SelectLevel(SelectedLevel);
             else if (!SelectLevel(initialLevelIndex))
@@ -123,8 +186,14 @@ namespace Expedition
             if (!resume)
             {
                 if (run != null) DeliverDrops();
+                recent.Clear();
+                dealt = recovered = kills = 0;
                 owner.expedition = run = CreateRun();
-                if (Integrated) ApplyEquipment();
+                if (Integrated) ApplyEquipment(fresh: true);
+#if UNITY_EDITOR
+                if(LabScene && level==gauntlet) { labActive=true; GodMode=false; }
+                if (LabScene && labActive) ConfigureLab();
+#endif
             }
             fractionalTicks = 0;
             Connect();
@@ -157,6 +226,15 @@ namespace Expedition
 
         private void LoadRun()
         {
+#if UNITY_EDITOR
+            if (LabScene)
+            {
+                owner = preview;
+                gauntlet=UnityEditor.AssetDatabase.LoadAssetAtPath<ExpeditionLevel>("Assets/09. Expedition/03. Levels/Set Gauntlet.asset");
+                if(gauntlet) levels=levels.Append(gauntlet).ToArray();
+                return;
+            }
+#endif
             owner = GameManager.IsInstance ? GameManager.Instance.currentData : null;
             if (owner == null)
             {
@@ -187,6 +265,9 @@ namespace Expedition
 
         private void SaveRun()
         {
+#if UNITY_EDITOR
+            if (LabScene) return;
+#endif
             if (run == null || Application.isBatchMode) return;
             if (owner == preview)
             {
@@ -214,7 +295,13 @@ namespace Expedition
                 }
             }
             var final = SelectedLevel.FinalBoss;
-            if (final) waves.Add(new[] { final.CreateFighter(.55f) });
+            if (final)
+            {
+                var party=new ExpeditionRun.Fighter[1+SelectedLevel.EscortCount];
+                party[0]=final.CreateFighter(.55f);
+                for(int j=1;j<party.Length;j++) party[j]=SelectedLevel.Escort.CreateFighter(.9f+.25f*j);
+                waves.Add(party);
+            }
             var next = new ExpeditionRun
             {
                 level = SelectedLevel.name, hero = captain.CreateFighter(.4f), waves = waves.ToArray(),
@@ -231,15 +318,16 @@ namespace Expedition
 
         internal void RestoreSpeed() => captain.Status.attackSpeed = run.hero.stats.attackSpeed;
 
-        internal void ApplyEquipment()
+        internal void ApplyEquipment(bool fresh = false)
         {
             var guild = owner.guild;
             var weapon = owner.myWeapons.FirstOrDefault(guild.Equipped);
             var stats = guild.Stats(BaseStats, weapon);
-            stats.KeepHealth(run.hero.stats);
+            if (!fresh) stats.KeepHealth(run.hero.stats);
             // Keep the old attack in flight. The next swing uses the new period.
             run.hero.stats = stats;
-            run.hero.period = ExpeditionRun.Countdown((float)(1 / stats.attackSpeed));
+            run.EquipSets(guild);
+            run.hero.SetSpeed(stats.attackSpeed);
             captain.Status.attackSpeed = stats.attackSpeed;
             run.hero.contact = captain.CreateFighter(.4f).contact;
             System.Array.Resize(ref run.allies, guild.levels.Length);
@@ -254,7 +342,7 @@ namespace Expedition
                 }
                 else member.KeepHealth(ally.stats);
                 ally.stats = member;
-                ally.period = ExpeditionRun.Countdown((float)(1 / (member.attackSpeed * (.8 + .04 * i))));
+                ally.SetSpeed(member.attackSpeed * (.8 + .04 * i));
                 ally.contact = 8;
             }
         }
@@ -291,9 +379,21 @@ namespace Expedition
             }
         }
 
+        // Follow horizontal attack and recoil, keeping the marker on the path during jumps.
+        Vector3 TargetGround => enemy
+            ? enemy.transform.position - Vector3.up * enemy.GroundLift
+            : captain.transform.position + Vector3.right * .75f;
+
         private void Connect()
         {
             run.GodMode = godMode;
+            run.Resolved = OnResolved;
+            run.Ignite = _ => effects.Fuse();
+            run.ArtistBlast = (index,corpse) =>
+            {
+                if(index<0) { effects.Fire(TargetGround,cloud:true); shake=.14f; }
+                else effects.Fire(spawner.Active[index-run.front].transform.position+Vector3.up*.25f,corpse);
+            };
             run.Swing = i => Actor(i).Swing();
             run.SupportHit = (i, damage) =>
             {
@@ -328,6 +428,9 @@ namespace Expedition
         private void Disconnect()
         {
             if (run == null) return;
+            run.Resolved = null;
+            run.Ignite = null;
+            run.ArtistBlast = null;
             run.Swing = null;
             run.Guard = null;
             run.SupportHit = null;
@@ -341,6 +444,11 @@ namespace Expedition
 
         private void DeliverDrops()
         {
+            if (Integrated && run.stoneDrops > 0)
+            {
+                owner.guild.stones = checked(owner.guild.stones + run.stoneDrops);
+                run.stoneDrops = 0;
+            }
             if (run.drops.Count == 0) return;
             foreach (var drop in run.drops)
             {
@@ -417,7 +525,7 @@ namespace Expedition
             bossFill = 0;
             bossBar.Set(0, true);
             foreach (var member in spawner.Active) member.Hit += hitHandler;
-            BindBars();
+            if(run.front==0) BindBars();
         }
 
         private void BindBars()
@@ -425,19 +533,19 @@ namespace Expedition
             for (int i = 0; i < enemyBars.Count; i++)
             {
                 var bar = enemyBars[i].Anchor;
-                bool visible = !boss && i < spawner.Active.Count;
+                bool visible = (!boss || i>0) && i < spawner.Active.Count && spawner.Active[i].gameObject.activeSelf;
                 bar.gameObject.SetActive(visible);
                 if (visible)
                 {
                     bar.SetParent(spawner.Active[i].transform, false);
-                    enemyBars[i].Set(Ratio(spawner.Active[i].Status), true);
+                    enemyBars[i].Set(Ratio(run.Members[run.front+i].stats), true);
                 }
             }
         }
 
         private Vector3 Formation(int index)
         {
-            float x = Travel * encounterIndex + (boss ? 0.19f : index * 0.51f);
+            float x = Travel * encounterIndex + (boss && index==0 ? 0.19f : index * 0.51f + (run.Boss && index>0 ? .55f : 0));
             return enemyStart + new Vector3(x, index % 2 * 0.14f, 0);
         }
 
@@ -462,6 +570,7 @@ namespace Expedition
                 spawner.ReleaseFront();
                 enemy = spawner.Active[0];
             }
+            boss=enemy as BossEnemy;
             BindBars();
             PositionWave();
             if (phase == Phase.Walking || phase == Phase.ClosingGap)
@@ -487,6 +596,11 @@ namespace Expedition
                 member.ExtraReach = -.51f * i;
                 member.StandAt(Formation(run.front + i), 0);
                 member.Status.Sync(run.Members[run.front + i].stats);
+                if (i > 0 && !member.Alive)
+                {
+                    member.gameObject.SetActive(false);
+                    enemyBars[i].Anchor.gameObject.SetActive(false);
+                }
             }
         }
 
@@ -514,9 +628,13 @@ namespace Expedition
             else if (next == Phase.ClosingGap)
             {
                 walkFrom = captain.transform.localPosition;
-                enemy.Hit -= hitHandler;
-                spawner.ReleaseFront();
+                while (spawner.Active.Count > run.Members.Length - run.front)
+                {
+                    spawner.Active[0].Hit -= hitHandler;
+                    spawner.ReleaseFront();
+                }
                 enemy = spawner.Active[0];
+                boss=enemy as BossEnemy;
                 BindBars();
                 StartMoving();
             }
@@ -553,6 +671,7 @@ namespace Expedition
             else if (next == Phase.Victory)
             {
                 effects.Clear();
+                effects.Cue(30);
                 ReleaseEnemy();
                 captain.Celebrate();
             }
@@ -612,8 +731,8 @@ namespace Expedition
             {
                 captain.Present(run.hero, restoring);
                 for (int i = 0; i < spawner.Active.Count; i++)
-                    spawner.Active[i].Present(run.Members[run.front + i], restoring);
-                if (boss) bossFill = Ratio(boss.Status);
+                    if (spawner.Active[i].gameObject.activeSelf) spawner.Active[i].Present(run.Members[run.front + i], restoring);
+                if (boss) bossFill = Ratio(run.Members[0].stats);
                 if (boss is RiderGoblin rider)
                 {
                     bool charging = rider.Charge > 0;
@@ -630,9 +749,12 @@ namespace Expedition
             float aspect = battleCamera.aspect;
             if (Mathf.Approximately(aspect, lastAspect)) return;
             lastAspect = aspect;
-            float width = spawner.Capacity > 1 || SelectedLevel.FinalBoss ? 4.65f : 3.5f;
+            const float forestWidth = 4.65f;
+            float width = spawner.Capacity>=5 ? 7.8f : spawner.Capacity > 1 || SelectedLevel.FinalBoss ? forestWidth : 3.5f;
             float height = Mathf.Max(4.8f, width / aspect);
             restSize = height / 2;
+            // Match Forest's apparent effect size when the camera pulls back for escorts.
+            effects.FxScale = 1.1f * Mathf.Max(1, height / Mathf.Max(4.8f, forestWidth / aspect));
             // Both sprites share a path center at 69% from the top. Allow for camera shake.
             float artHeight = height + 0.1f;
             cameraRest.y = artHeight * 0.19f - 0.9f;
@@ -696,6 +818,12 @@ namespace Expedition
             run.GodMode = godMode;
             // A test or recording can drive the presentation with a fixed capture clock.
             float seconds = Time.captureFramerate > 0 ? Time.deltaTime : Time.unscaledDeltaTime;
+#if UNITY_EDITOR
+            if (LabScene) { seconds *= labSpeed; effects.speed=labSpeed; }
+#endif
+            effects.heroTier=run.heroSet.two;
+            effects.artTier=run.artist.two;
+            effects.swordTier=run.swordsman.two;
             fractionalTicks += seconds * (double)ExpeditionRun.Hz;
             int ticks = (int)fractionalTicks;
             fractionalTicks -= ticks;
@@ -712,17 +840,22 @@ namespace Expedition
             }
             RenderPhase();
             if (Integrated) DrawFormation();
+#if UNITY_EDITOR
+            if (LabScene && labActive) DrawFormation();
+#endif
             ScrollLayer(background, forestSpeed);
             ScrollLayer(trail, 1f);
-            shake = Mathf.Max(0, shake - Time.deltaTime);
-            float strength = shake / 0.14f;
+            shake = Mathf.Max(0, shake - seconds);
+            float strength = effects.shakeOn ? shake / 0.14f : 0;
             battleCamera.transform.position = BossFraming() + new Vector3(
                 Mathf.Sin(shake * 155), Mathf.Cos(shake * 103) * 0.45f, 0) * (strength * 0.034f);
-            captainBar.Set(Ratio(captain.Status));
+            effects.TargetFrame(run, TargetGround, enemy ? enemy.GetComponent<SpriteRenderer>().bounds.center : TargetGround);
+            effects.SetStorm(run.swordsman.boltsLeft>0);
+            effects.WhiteNight(run.heroSet.until>run.fightingTicks && run.hero.stats.CurrentHP>0);
+            captainBar.Set(Ratio(run.hero.stats));
             if (boss) bossBar.Set(bossFill);
-            if (!boss)
-                for (int i = 0; i < spawner.Active.Count; i++)
-                    enemyBars[i].Set(Ratio(spawner.Active[i].Status));
+            for (int i = boss ? 1 : 0; i < spawner.Active.Count; i++)
+                    enemyBars[i].Set(Ratio(run.Members[run.front+i].stats));
         }
 
         internal void Collect()
@@ -823,9 +956,8 @@ namespace Expedition
             if (Event.current.type == EventType.Repaint && captainBar != null)
             {
                 captainBar.DrawOverhead(battleCamera);
-                if (!boss)
-                    foreach (var bar in enemyBars) bar.DrawOverhead(battleCamera);
-                else if (phase != Phase.Walking && phase != Phase.Finished)
+                foreach (var bar in enemyBars) bar.DrawOverhead(battleCamera);
+                if (boss && phase != Phase.Walking && phase != Phase.Finished)
                     bossBar.DrawBoss(boss.DisplayName, bossFont);
             }
             if (Integrated) return;
@@ -853,6 +985,10 @@ namespace Expedition
                     GodMode = !GodMode;
                 GUI.backgroundColor = Color.white;
             }
+#if UNITY_EDITOR
+            if (LabScene && GUI.Button(new Rect(10,56+36*(levels.Length+1),110,34),"Battle Lab"))
+                OpenLab();
+#endif
             float width = Mathf.Min(screenWidth, 320);
             if (Time.time < rewardUntil)
                 GUI.Box(new Rect((screenWidth - width) / 2, 12, width, 30), reward);

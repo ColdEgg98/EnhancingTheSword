@@ -58,6 +58,11 @@ namespace Expedition
                 if (group.companion) Reserve(group.companion, group.companion == group.prefab ? count + 1 : 1);
                 Capacity = Mathf.Max(Capacity, count + (group.companion ? 1 : 0));
             }
+            if(level.EscortCount>0)
+            {
+                Reserve(level.Escort,level.EscortCount);
+                Capacity=Mathf.Max(Capacity,level.EscortCount+1);
+            }
             if (level.FinalBoss) Reserve(level.FinalBoss, 1);
             foreach (var entry in pool)
             {
@@ -84,6 +89,7 @@ namespace Expedition
             if (groupIndex == CurrentLevel.GroupCount)
             {
                 Spawn(CurrentLevel.FinalBoss, 0, delay);
+                for(int i=0;i<CurrentLevel.EscortCount;i++) Spawn(CurrentLevel.Escort,i,delay);
                 groupIndex++;
             }
             else

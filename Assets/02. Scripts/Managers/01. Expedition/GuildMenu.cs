@@ -102,7 +102,8 @@ namespace Expedition
             opening = false;
             if (!battle || Run == null || game.currentData != data) { Close(); yield break; }
             Unlock();
-            if (weapons) Show(1,4); else Show(0);
+            if (State.pendingRoll != null) Show(1);
+            else if (weapons) Show(1,4); else Show(0);
         }
 
         void Fit()
@@ -159,9 +160,11 @@ namespace Expedition
             meter.localScale = new Vector3((float)Run.storedTicks / ExpeditionRun.Capacity,1,1);
             income.text = $"{Run.pending:N0} G    ·    " + (Run.Full ? "8시간 가득 참" :
                 $"시간당 {(Run.played == 0 ? 0 : Run.earned * 216000d / Run.played):N0} G");
+            SetDisplay();
+            latestHit.text = battle.recent.Count == 0 ? "첫 교전 준비 중" : Describe(battle.recent[battle.recent.Count-1]);
             wave.text = Run.phase == Phase.Finished ? "패배  ·  재도전하세요" :
                 $"전투 {Run.wave + 1} / {Run.waves.Length}     ·     {Run.clears:N0}회 돌파";
-            formation.text = $"단장  {Run.hero.stats.CurrentHP:N0} HP";
+            formation.text = $"단장  {Run.hero.stats.CurrentHP:N0} / {Run.hero.stats.maxHP:N0} HP";
             for (int i=0; i<Run.allies.Length; i++)
                 formation.text += $"     {Names[i]}  {Run.allies[i].stats.CurrentHP:N0}";
         }
@@ -173,16 +176,20 @@ namespace Expedition
             if (report) report.text = message;
         }
 
-        bool Commit(long cost, Action<GuildState> change, bool update = false)
+        bool Commit(long cost, Action<GuildState> change, bool update = false, long growthUid = 0)
         {
             if (game.currentData != data || cost < 0 || game.gold.Value < cost)
             { Notify("골드가 부족합니다."); return false; }
             var old = State;
-            var next = old.Copy();
+            var next = growthUid == 0 ? old.Copy() : old.GrowthCopy(growthUid);
             change(next);
             var hero = Run.hero;
             var oldStats = hero.stats;
+            var oldArtist = Run.artist;
+            var oldSwordSet = Run.swordsman;
+            var oldSet = Run.heroSet;
             int period = hero.period, contact = hero.contact;
+            double fraction = hero.fraction;
             var allies = Run.allies;
             bool ok = false;
             try
@@ -203,8 +210,12 @@ namespace Expedition
                 if (!ok)
                 {
                     data.guild = old;
+                    Run.swordsman = oldSwordSet;
+                    Run.artist = oldArtist;
+                    Run.heroSet = oldSet;
                     hero.stats = oldStats;
                     hero.period = period;
+                    hero.fraction = fraction;
                     hero.contact = contact;
                     Run.allies = allies;
                     battle.RestoreSpeed();
@@ -262,14 +273,16 @@ namespace Expedition
             var button = face.gameObject.AddComponent<Button>();
             button.targetGraphic = face;
             button.interactable = active;
-            button.onClick.AddListener(() => click());
+            button.onClick.AddListener(() => { if (button.isActiveAndEnabled && button.interactable) click(); });
             Box(face.transform,0,h-3,w,3,primary ? Hex("B37B3C") : Rim);
             var caption = Label(title,7,0,w-14,h,25,!active ? Muted : primary ? Ink : White);
             caption.rectTransform.SetParent(face.transform,false);
             return face.gameObject;
         }
 
-        void Show(int index, int part=-1, int offset=0)
+        void Show(int index, int part=-1, int offset=0) => DrawPage(index,part,offset,null);
+
+        void DrawPage(int index, int part, int offset, Action growth)
         {
             if (page) { page.gameObject.SetActive(false); Destroy(page.gameObject); }
             lights.Clear();
@@ -284,7 +297,13 @@ namespace Expedition
             ButtonAt("복귀",578,20,122,68,Close);
             Box(page,0,108,720,2,Gold);
             if (tab == 0) BattlePage();
-            if (tab == 1) { if (slot < 0) Equipment(); else Detail(); }
+            if (tab == 1)
+            {
+                if (State.pendingRoll != null) CompareRoll();
+                else if (growth != null) growth();
+                else if (slot < 0) Equipment();
+                else Detail();
+            }
             if (tab == 2) Roster();
             if (tab == 3) Shop();
             Box(page,0,1090,720,190,Ink);
