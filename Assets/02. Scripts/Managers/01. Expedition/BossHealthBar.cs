@@ -125,7 +125,7 @@ namespace Expedition
             var previous = GUI.color;
             float w = Mathf.Round(Mathf.Min(Screen.width*0.8f,1260));
             float x = Mathf.Round((Screen.width-w)/2);
-            float y = Mathf.Round(Screen.height*0.84f);
+            float y = Mathf.Round(Screen.height*0.20f);
             int h = Mathf.Clamp(Mathf.RoundToInt(Mathf.Min(w/48,Screen.height*0.028f)),12,22);
             int unit = h >= 17 ? 2 : 1;
             Gauge(x,y,w,h,unit,true);

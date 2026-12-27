@@ -38,11 +38,229 @@ public class GuildIntegrationTests : TraitGameFixture
     [TearDown]
     public void Cleanup() { if (host) Object.DestroyImmediate(host); }
 
+    bool Buy(bool daily,int count)
+    {
+        var service=Field(Game,"weaponBoxes");
+        var req=Call(service,"Prepare",(object)null);
+        SetField(req,"Equipment",true);
+        SetField(req,"Daily",daily);
+        return (bool)Call(service,"TryOpen",req,count,null,null);
+    }
+
+    [UnityTest]
+    public IEnumerator EquipmentUsesWeaponBoxStageAndSkip()
+    {
+        var canvas = new GameObject("Shop",typeof(RectTransform),typeof(Canvas));
+        canvas.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
+        try
+        {
+            var boxes = canvas.AddComponent(Type("WeaponBoxView"));
+#if UNITY_EDITOR
+            var prefab=UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/06. Prefab/Weapon Box Summon Stage.prefab");
+            Call(boxes,"ConfigureStage",prefab.GetComponent(Type("WeaponBoxStage")));
+#endif
+            Call(boxes,"Initialize",Game,canvas.transform,TMPro.TMP_Settings.defaultFontAsset,(System.Action)(()=>{}),null);
+            Call(boxes,"OpenEquipment",false);
+            ((Button)Field(boxes,"increment")).onClick.Invoke();
+            ((Button)Field(boxes,"use")).onClick.Invoke();
+            Assert.AreEqual("Summoning",Field(boxes,"stage").ToString());
+            yield return null;
+            canvas.GetComponentsInChildren<Button>().First(b=>b.name=="SKIP").onClick.Invoke();
+            Assert.AreEqual("Results",Field(boxes,"stage").ToString());
+            Assert.AreEqual(2,((int[])Field(Guild,"owned")).Sum());
+            Assert.AreEqual(1950000,Gold.Value);
+            canvas.GetComponentsInChildren<Button>().First(b=>b.name=="확인").onClick.Invoke();
+            Assert.AreEqual(false,Property(boxes,"IsOpen"));
+        }
+        finally { Object.DestroyImmediate(canvas); }
+    }
+
+    [UnityTest]
+    public IEnumerator ShopListOffersBothEquipmentProducts()
+    {
+        var canvas = new GameObject("Main shop",typeof(RectTransform),typeof(Canvas));
+        canvas.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;
+        try
+        {
+            var list=new GameObject("Products",typeof(RectTransform),typeof(VerticalLayoutGroup));
+            list.transform.SetParent(canvas.transform,false);
+            var shop=canvas.AddComponent(Type("GuildShop"));
+            Call(shop,"Initialize",Game,(RectTransform)list.transform);
+            Assert.AreEqual(2,list.transform.childCount);
+            var boxes=Field(shop,"boxes");
+            list.transform.Find("Daily Equipment").GetComponentInChildren<Button>().onClick.Invoke();
+            Assert.AreEqual(true,Field(Field(boxes,"request"),"Daily"));
+            Call(boxes,"Close");
+            list.transform.Find("Equipment Boxes").GetComponentInChildren<Button>().onClick.Invoke();
+            Assert.AreEqual(false,Field(Field(boxes,"request"),"Daily"));
+            Call(boxes,"Close");
+            yield return null;
+        }
+        finally { Object.DestroyImmediate(canvas); }
+    }
+
+    [UnityTest]
+    public IEnumerator EquipmentGridSelectFuseEquipAndRemove()
+    {
+        var stock=(int[])Field(Guild,"owned");
+        stock[7]=5;
+        stock[8]=1;
+        stock[9]=3;
+        stock[10]=2;
+        stock[11]=1;
+        yield return null;
+        host.GetComponentInChildren<Button>().onClick.Invoke();
+        yield return null;
+        yield return null;
+        Call(menu,"Show",1,1,0);
+        Press("장비 레어");
+        if (System.Environment.GetCommandLineArgs().Contains("-guildPreview"))
+            yield return Capture("선택");
+        Press("합성");
+        Assert.AreEqual(0,((int[])Field(Guild,"owned"))[9]);
+        Assert.AreEqual(3,((int[])Field(Guild,"owned"))[10]);
+        Press("장비 유니크");
+        Press("장착");
+        Assert.AreEqual(4,((int[])Field(Guild,"worn"))[1]);
+        Call(menu,"Show",1,1,0);
+        Press("해제");
+        Assert.AreEqual(0,((int[])Field(Guild,"worn"))[1]);
+        Press("복귀");
+        yield return null;
+    }
+
+    [UnityTest]
+    public IEnumerator BossHudAndStageSelectorStayOutsideRewards()
+    {
+        SetField(Guild,"unlocked",2);
+        yield return null;
+        host.GetComponentInChildren<Button>().onClick.Invoke();
+        yield return null;
+        yield return null;
+        Press("숲길 · 변경");
+        Press("3   고블린 기수");
+        var battle=Field(menu,"battle");
+        Assert.AreEqual(2,Property(battle,"LevelIndex"));
+        Call(battle,"Disconnect");
+        SetField(Run,"wave",((System.Array)Field(Run,"waves")).Length-1);
+        Call(Run,"EnterWave",false);
+        Call(battle,"Connect");
+        Call(Run,"Advance", (int)Field(Run,"entrance"));
+        yield return null;
+        Assert.IsTrue((bool)Property(battle,"BossVisible"));
+        Assert.IsFalse((bool)Field(battle,"Transitioning"));
+        var root=(GameObject)Field(menu,"overlay");
+        Assert.IsFalse(root.GetComponentsInChildren<Button>().Any(b=>b.name=="3   고블린 기수"));
+        Assert.IsFalse(root.GetComponentsInChildren<Text>().Any(label=>label.text.Contains("돌파") && label.text.Contains("회")));
+        if(System.Environment.GetCommandLineArgs().Contains("-guildPreview"))
+            yield return Capture("강적");
+        Press("복귀");
+        yield return null;
+    }
+
+#if UNITY_EDITOR
+    [UnityTest]
+    public IEnumerator FirstAllyContactHasItsOwnSoundChannel()
+    {
+        var sound=Owner.AddComponent(Type("SoundManager"));
+        SetField(sound,"soundList",UnityEditor.AssetDatabase.LoadAssetAtPath<Object>("Assets/08. Sound/SoundLibrary.asset"));
+        Call(sound,"Init");
+        SetField(Game,"soundManager",sound);
+        SetField(Guild,"levels",new[]{1});
+        yield return null;
+        host.GetComponentInChildren<Button>().onClick.Invoke();
+        yield return null;
+        yield return null;
+        var battle=Field(menu,"battle");
+        // The batch editor has no focused game window. Exercise both focus callbacks.
+        Call(battle,"OnApplicationFocus",false);
+        ((System.Delegate)Field(Run,"SupportHit")).DynamicInvoke(0,5d);
+        Assert.AreNotEqual(Time.frameCount,Field(battle,"impactFrame"));
+        Call(battle,"OnApplicationFocus",true);
+        SetField(battle,"catchingUp",true);
+        SetField(battle,"firstImpact",true);
+        SetField(battle,"nextImpact",Time.unscaledTime+1);
+        ((System.Delegate)Field(Run,"SupportHit")).DynamicInvoke(0,5d);
+        var source=(AudioSource)Field(battle,"impactAudio");
+        Assert.IsNotNull(source,$"audible={Property(battle,"Audible")}");
+        Assert.IsNotNull(source.clip);
+        Assert.AreEqual(Time.frameCount,Field(battle,"impactFrame"));
+        Press("장비");
+        Assert.IsFalse(source.isPlaying);
+        Press("복귀");
+        yield return null;
+    }
+#endif
+
+    [UnityTest]
+    public IEnumerator RangeAndStaggerControlTheAttackClock()
+    {
+        yield return null;
+        host.GetComponentInChildren<Button>().onClick.Invoke();
+        yield return null;
+        yield return null;
+        var hero=Field(Run,"hero");
+        var enemy=((System.Array)Property(Run,"Members")).GetValue(0);
+        SetField(hero,"x",-600);
+        SetField(hero,"range",500);
+        SetField(enemy,"x",1200);
+        SetField(enemy,"range",500);
+        Call(hero,"Ready",1);
+        Call(enemy,"Ready",1);
+        Call(Run,"Advance",10);
+        Assert.AreEqual(-1,Field(hero,"age"));
+        Assert.Greater((int)Field(hero,"x"),-600);
+        SetField(hero,"x",700);
+        SetField(enemy,"x",1100);
+        SetField(Field(hero,"stats"),"criticalChance",1f);
+        SetField(hero,"contact",1);
+        Call(Run,"Advance",1);
+        Assert.Greater((int)Field(enemy,"x"),1100);
+        Assert.Greater((int)Field(enemy,"stagger"),0);
+        Assert.AreEqual(-1,Field(enemy,"age"));
+        Press("복귀");
+        yield return null;
+    }
+
+    [Test]
+    public void MultipleEquipmentBoxesCommitOnce()
+    {
+        Assert.IsTrue(Buy(false,30));
+        Assert.AreEqual(1250000,Gold.Value);
+        Assert.AreEqual(30,((int[])Field(Guild,"owned")).Sum());
+        Assert.IsFalse(Buy(false,31));
+        Assert.IsTrue(Buy(true,1));
+        Assert.IsFalse(Buy(true,1));
+        Assert.IsTrue(LoadSlot());
+        Assert.AreEqual(1249000,Gold.Value);
+        Assert.AreEqual(31,((int[])Field(Guild,"owned")).Sum());
+    }
+
     void Press(string title)
     {
         var root = (GameObject)Field(menu,"overlay");
         var button = root.GetComponentsInChildren<Button>().First(b=>b.name==title && b.interactable);
         button.onClick.Invoke();
+    }
+
+    [UnityTest]
+    public IEnumerator RewardConfirmationOnlyCollectsDisplayedEarnings()
+    {
+        yield return null;
+        host.GetComponentInChildren<Button>().onClick.Invoke();
+        yield return null;
+        yield return null;
+        SetField(Run,"pending",750L);
+        SetField(Run,"storedTicks",800);
+        Press("보상 상자");
+        SetField(Run,"pending",825L);
+        SetField(Run,"storedTicks",900);
+        Press("수령");
+        Assert.AreEqual(2000750,Gold.Value);
+        Assert.AreEqual(75L,Field(Run,"pending"));
+        Assert.AreEqual(100,Field(Run,"storedTicks"));
+        Press("복귀");
+        yield return null;
     }
 
     [UnityTest]
@@ -58,15 +276,21 @@ public class GuildIntegrationTests : TraitGameFixture
         yield return null;
         yield return null;
         Assert.IsNotNull(Run);
-        Press("상점");
-        Press("구매   1,000 G");
-        Press("확인");
+        Assert.IsTrue(Buy(true,1));
         Assert.AreEqual(1999000, Gold.Value);
         Assert.AreEqual(1,((int[])Field(Guild,"owned")).Sum());
         Press("장비");
         if (System.Environment.GetCommandLineArgs().Contains("-guildPreview"))
-            yield return Capture("장비","전투","상점","단원");
-        Call(menu,"Show",1,4,0);
+            yield return Capture("장비","전투","단원");
+        Press("장비");
+        var overview = (GameObject)Field(menu,"overlay");
+        var labels = overview.GetComponentsInChildren<Text>().Select(t => t.text).ToArray();
+        foreach (var key in new[] {"장비 관리","최대 HP","방어력","강인함","사정거리","공격력","공격 속도","치명타 확률","치명타 피해"})
+            CollectionAssert.Contains(labels, key);
+        Assert.AreEqual(5, overview.GetComponentsInChildren<Image>().Count(i => i.name == "SlotPaper"));
+        Press("무기");
+        var grid=((GameObject)Field(menu,"overlay")).GetComponentsInChildren<Button>();
+        grid.First(b=>b.name.StartsWith("장비 ")).onClick.Invoke();
         Press("장착");
         Assert.AreEqual(Property(sword,"InstanceId"),Field(Guild,"sword"));
         Press("단원");
@@ -78,7 +302,11 @@ public class GuildIntegrationTests : TraitGameFixture
         Press("전투");
         long beforeClaim=(long)Field(Run,"earned");
         SetField(Run,"pending",123L);
-        Press("수령");
+        Press("보상 상자");
+        Press("취소");
+        Assert.AreEqual(989000,Gold.Value);
+        Assert.AreEqual(123L,Field(Run,"pending"));
+        Press("보상 상자");
         Press("수령");
         Assert.AreEqual(989123,Gold.Value);
         Assert.AreEqual(0L,Field(Run,"pending"));
@@ -111,7 +339,7 @@ public class GuildIntegrationTests : TraitGameFixture
             sheet.anchoredPosition=Vector2.zero;
             foreach (string screen in screens)
             {
-                if (screen != "편성") Press(screen);
+                if (screen != "편성" && screen != "선택" && screen != "강적") Press(screen);
                 yield return null;
                 yield return null;
                 var last=RenderTexture.active;
@@ -172,9 +400,8 @@ public class GuildIntegrationTests : TraitGameFixture
         yield return null;
         ReplaceSaveWriter((_,__)=>throw new System.IO.IOException("guild-test"));
         var failure=new System.Text.RegularExpressions.Regex("저장 실패: guild-test");
-        Press("상점");
         LogAssert.Expect(LogType.Error,failure);
-        Press("구매   1,000 G");
+        Assert.IsFalse(Buy(true,1));
         Assert.AreEqual(0,((int[])Field(Guild,"owned")).Sum());
         Assert.AreEqual(2000000,Gold.Value);
         Press("단원");
@@ -186,6 +413,7 @@ public class GuildIntegrationTests : TraitGameFixture
         Press("전투");
         SetField(Run,"pending",333L);
         LogAssert.Expect(LogType.Error,failure);
+        Press("보상 상자");
         Press("수령");
         Assert.AreEqual(333L,Field(Run,"pending"));
         Assert.AreEqual(2000000,Gold.Value);

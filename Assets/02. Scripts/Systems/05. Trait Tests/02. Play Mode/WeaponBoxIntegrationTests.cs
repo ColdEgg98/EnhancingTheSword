@@ -104,7 +104,7 @@ public class WeaponBoxIntegrationTests : TraitGameFixture
         var materialModel = Activator.CreateInstance(Type("MaterialInventoryModel"));
         Call(materialModel, "RefreshItems");
         Assert.That((IList)Property(materialModel, "CurrentItems"), Has.Count.EqualTo(1));
-        Assert.That(Call(materialModel, "BoxQuantity", Box), Is.EqualTo(10));
+        Assert.That(Call(materialModel, "StackQuantity", 0), Is.EqualTo(10));
         FillWeapons(16);
         var request = Prepare();
         Assert.That(Maximum(request), Is.EqualTo(4));
@@ -251,9 +251,20 @@ public class WeaponBoxIntegrationTests : TraitGameFixture
     }
 
     [Test]
+    public void MaterialsSplitAfter999()
+    {
+        for (int i = 0; i < 1000; i++) Materials.Add(Items["LowGrade AD"]);
+        var model = Activator.CreateInstance(Type("MaterialInventoryModel"));
+        Call(model, "RefreshItems");
+        Assert.That(Call(model, "StackQuantity", 0), Is.EqualTo(999));
+        Assert.That(Call(model, "StackQuantity", 1), Is.EqualTo(1));
+        Assert.That(Call(Daily, "GetState", BeforeReset).ToString(), Is.EqualTo("Available"));
+    }
+
+    [Test]
     public void DailyReusesExistingStackAndOnlyRemovesItsOwnAlert()
     {
-        for (int i = 0; i < 20; i++) Materials.Add(Items["LowGrade AD"]);
+        for (int i = 0; i < 20 * 999; i++) Materials.Add(Items["LowGrade AD"]);
         Assert.That(Call(Daily, "GetState", BeforeReset).ToString(), Is.EqualTo("InventoryFull"));
         Give(1);
         Assert.That(Call(Daily, "TryClaim", BeforeReset), Is.True);

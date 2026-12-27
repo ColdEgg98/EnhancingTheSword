@@ -67,6 +67,7 @@ namespace Expedition
             var enemy = this as Enemy;
             return new ExpeditionRun.Fighter
             {
+                preferredRange = this is Goblin ? 820 : this is RiderGoblin ? 1180 : this is Slime ? 900 : 0,
                 stats = status.Copy(), initial = ExpeditionRun.Countdown(delay),
                 period = ExpeditionRun.Countdown(interval),
                 contact = Mathf.Max(1, Mathf.CeilToInt(length * Contact * ExpeditionRun.Hz - 0.00001f)),
@@ -136,8 +137,8 @@ namespace Expedition
                 Hit?.Invoke(attacker, body, 0, false, direction);
                 return;
             }
-            // Recoil is visual only. The next strike stays on the combat clock.
-            distance = direction * (heavy ? 0.24f : 0.11f);
+            // Heavy displacement is part of the simulation. Only add a small hit accent here.
+            distance = direction * (heavy ? 0.045f : 0.08f);
             recoilTime = 0.22f;
             OnHit();
             if (Alive)

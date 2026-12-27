@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9db3d8617c909024e8012b8001b5775e, type: 3}
+  m_Name: GuildEquipmentArt
+  m_EditorClassIdentifier: 
+  captain: {fileID: 2800000, guid: 1487f08d4376fdf449d17f98aca90a3a, type: 3}
+  Header: {fileID: 21300000, guid: 8097103d62ad4190a5d28cd9d8f3d5d1, type: 3}
+  Flag: {fileID: 21300000, guid: 2aab882ff6664455a915602e8100d579, type: 3}
+  Mountain: {fileID: 21300000, guid: db93146cd05c434fb98a45d51beed2cb, type: 3}
+  ReturnFrame: {fileID: 21300000, guid: 31527c28390648f5a1d72a49ccc07e78, type: 3}
+  BackArrow: {fileID: 21300000, guid: 7b4d11095b7c42709cbb29c7bc05b118, type: 3}
+  Valley: {fileID: 21300000, guid: ec0b169c92c1408a99092ce09df5a62b, type: 3}
+  MapPaper: {fileID: 21300000, guid: 68616730331c45a1ae1c1f93c618b5cc, type: 3}
+  Stitch: {fileID: 21300000, guid: 517d7727e2f14d3c9954f3d7346a505e, type: 3}
+  SlotPaper: {fileID: 21300000, guid: 12f85fe0db4b4a74906abb8145061c46, type: 3}
+  RarityOutline: {fileID: 21300000, guid: fdf206d0a8d24f02ae3a0deca7c359da, type: 3}
+  MetalCorners: {fileID: 21300000, guid: 00c184d9c8964fc5b4bd8972491dfe8a, type: 3}
+  Helmet: {fileID: 21300000, guid: 8dfbb91ba3da4b599b944f271c547794, type: 3}
+  Gloves: {fileID: 21300000, guid: 105f2703e46b487896013f5dc678f254, type: 3}
+  Armor: {fileID: 21300000, guid: d660886041334076b0fa49a4be58fadc, type: 3}
+  Boots: {fileID: 21300000, guid: 0a1fd8d2a311438b98825f8014c055cd, type: 3}
+  Panel: {fileID: 21300000, guid: 29c6ca6a874f4e33bed9779163557216, type: 3}
+  StatCell: {fileID: 21300000, guid: 8fd03906a1794d17a741d99eb5269a31, type: 3}
+  Ribbon: {fileID: 21300000, guid: dce0838c35e74e1a8a441237a4e20d59, type: 3}
+  Info: {fileID: 21300000, guid: fe70b1d06e7c4eeeaa410d98d2597362, type: 3}
+  PowerPlate: {fileID: 21300000, guid: 5d38676fa70e4f49afac2d74f390ef96, type: 3}
+  Laurel: {fileID: 21300000, guid: 4d4f819a7f0f49c58fa8ab3bb76ca2a0, type: 3}
+  HP: {fileID: 21300000, guid: fe24b7132133497399976c4ca892e9f2, type: 3}
+  Defense: {fileID: 21300000, guid: 0ae54c3834224eea98d169436a141ea6, type: 3}
+  Toughness: {fileID: 21300000, guid: ac7808ede5004b6eaba1991d68673e74, type: 3}
+  Range: {fileID: 21300000, guid: 18e0dda11c584868ab5b65506ec532d4, type: 3}
+  Attack: {fileID: 21300000, guid: d36e8707d8bc4781b745dbef6e0934e5, type: 3}
+  AttackSpeed: {fileID: 21300000, guid: 6637b20dff25410fb227ecc31205a273, type: 3}
+  CritChance: {fileID: 21300000, guid: 981c57c04f9f42699e5a7924bc64774d, type: 3}
+  CritDamage: {fileID: 21300000, guid: a3391a7d75344330a7d6ffd2aa849632, type: 3}

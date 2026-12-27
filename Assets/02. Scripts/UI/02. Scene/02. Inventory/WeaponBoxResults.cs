@@ -97,13 +97,14 @@ internal sealed class WeaponBoxResults
 
     private void Add(WeaponBoxResult.Card card)
     {
-        var rarity = card.Weapon.Rarity;
+        var rarity = card.Rarity;
         var tint = WeaponBoxPresentation.BeamColor(rarity);
         var border = WeaponCodexLayout.Surface("Weapon Card", Grid.transform, tint, true);
         var frame = border.rectTransform;
         var button = frame.gameObject.AddComponent<Button>();
         button.targetGraphic = border;
-        button.onClick.AddListener(() => OpenDetail(card.Weapon));
+        if (card.Weapon != null) button.onClick.AddListener(() => OpenDetail(card.Weapon));
+        else button.onClick.AddListener(RevealAll);
         var reveal = frame.gameObject.AddComponent<CanvasGroup>();
         cards.Add((frame, reveal, null));
 
@@ -120,7 +121,7 @@ internal sealed class WeaponBoxResults
             var square = image.gameObject.AddComponent<AspectRatioFitter>();
             square.aspectMode = AspectRatioFitter.AspectMode.WidthControlsHeight;
 
-            var name = WeaponCodexLayout.Label("Weapon Name", inside, font, card.Weapon.WeaponName, 13,
+            var name = WeaponCodexLayout.Label("Weapon Name", inside, font, card.Name, 13,
                 TextAlignmentOptions.Center);
             name.rectTransform.anchorMin = Vector2.zero;
             name.rectTransform.anchorMax = new Vector2(1, 0.24f);
@@ -136,7 +137,8 @@ internal sealed class WeaponBoxResults
             TraitScreen.Stretch(image.rectTransform, 3, 3, 3, 3);
 
         image.preserveAspect = true;
-        game.aAResourceManager.SetSpriteAsync(card.Weapon, image).Forget();
+        if (card.Weapon != null) game.aAResourceManager.SetSpriteAsync(card.Weapon, image).Forget();
+        else { image.sprite = GuildShop.Art(card.Part); image.color = Color.white; image.preserveAspect = true; }
         cards[cards.Count - 1] = (frame, reveal, image);
 
         if (card.IsNew)

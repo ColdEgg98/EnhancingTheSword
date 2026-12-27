@@ -50,6 +50,23 @@ internal sealed class WeaponBoxView : MonoBehaviour
         summon = presentation ?? new WeaponBoxSummon(this, game, visuals, summonAudio);
     }
 
+    internal void OpenEquipment(bool daily)
+    {
+        if (IsOpen || game.currentData == null) return;
+        request = new WeaponBoxOpenRequest(game.currentData,null) { Equipment=true, Daily=daily };
+        quantity = 1;
+        title.text = daily ? "오늘의 장비" : "왕실 장비 상자";
+        description.text = daily ? "매일 오전 9시 초기화 (한국 시간) · 커먼 80%, 언커먼 20%" :
+            "커먼 55% · 언커먼 30% · 레어 12%\n유니크 2.7% · 크로니클 0.3%";
+        boxArt.sprite = GuildShop.Art(daily ? 6 : 5);
+        boxArt.color = Color.white;
+        SetStage(Stage.Selecting);
+        PositionSafeArea();
+        RefreshSelection();
+        input?.SetWeaponBoxOpen(true);
+        EventSystem.current?.SetSelectedGameObject(null);
+    }
+
     internal void Open(MaterialItem item)
     {
         if (IsOpen) return;
@@ -167,6 +184,14 @@ internal sealed class WeaponBoxView : MonoBehaviour
         maximum.interactable = increment.interactable = quantity < stock.Maximum;
         use.interactable = !submitting && quantity > 0;
         useLabel.text = quantity > 0 ? $"{quantity}개 사용" : "사용";
+        if (request.Equipment)
+        {
+            counts.text = $"보유 {game.gold.Value:N0} G   ·   개당 {request.Cost:N0} G";
+            useLabel.text = quantity > 0 ? $"{quantity}개 개봉   {quantity*request.Cost:N0} G" : "개봉 불가";
+            reason.text = error ?? (stock.Empty == 0 ? "오늘 구매 완료" : quantity == 0 ? "골드가 부족합니다." :
+                request.Daily ? "하루 1회" : $"최대 30개 · 레어 이상 확정까지 {10-request.Slot.guild.pity}회");
+            return;
+        }
         reason.text = error ?? (stock.Empty == 0 ? "무기 인벤토리에 빈 슬롯이 부족합니다." :
             stock.Owned == 0 ? "보유한 상자가 없습니다." : "");
     }

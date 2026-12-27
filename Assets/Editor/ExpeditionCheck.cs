@@ -58,10 +58,11 @@ public static class ExpeditionCheck
         var rear = (SpriteRenderer)typeof(ExpeditionBattle).GetField("background", flags).GetValue(battle);
         var captain = UnityEngine.Object.FindFirstObjectByType<Captain>();
         var animator = captain.GetComponent<Animator>();
-        // Reference run of the original 60 Hz scene, no gameplay hit stop, seed 12345.
+        // 60 Hz reference with range checks and critical stagger, seed 12345.
+        // In Forest an interrupted enemy strike prevents 10 points of damage.
         int[] expectedFrames = { 4424, 1193, 1526 };
         int[] expectedGold = { 1480, 340, 700 };
-        int[] expectedHP = { 6, 66, 30 };
+        int[] expectedHP = { 16, 66, 30 };
         for (int level = 0; level < 3; level++)
         {
             Require(battle.SelectLevel(level), "Missing level");
@@ -106,10 +107,13 @@ public static class ExpeditionCheck
                     finalHP == expectedHP[level], $"Scene timing or reward changed on {level}: HP={finalHP}");
             Require(live.entrance == 0 || (entranceZoom && deathZoom), "Missing boss zoom");
             Require(live.phase == Phase.Walking && live.wave == 0, "Missing loop walk");
+            long firstRate = live.Hourly;
+            Require(firstRate == (long)(live.earned * 216000d / live.played), "First hourly sample mismatch");
             float startX = camera.transform.position.x;
             float forestX = rear.transform.position.x - startX;
             for (int tick = 0; tick < ExpeditionRun.WalkTicks; tick++) yield return null;
             offline.Advance(ExpeditionRun.WalkTicks);
+            Require(live.Hourly == firstRate, "Income fluctuated between clears");
             Require(live.phase == offline.phase && live.phase == Phase.Fighting &&
                     live.pending == offline.pending && live.wave == 0, "Loop engagement mismatch");
             Require(Mathf.Abs(camera.transform.position.x - startX - 1.6f) < .001f &&

@@ -30,4 +30,4 @@ MonoBehaviour:
     together: 1
     companion: {fileID: 847959830166034110, guid: 732e2050f5f91f3489f453b24b3b019d, type: 3}
   finalBoss: {fileID: 847959830166034110, guid: 7f3d6cd2e79940b980ea4d781e61f790, type: 3}
-  recoveryBetweenWaves: 60
+  recoveryBetweenWaves: 0

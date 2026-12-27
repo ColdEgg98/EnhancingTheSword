@@ -1,4 +1,5 @@
 using System;
+using Cysharp.Threading.Tasks;
 using System.Linq;
 using UnityEngine;
 using static Expedition.GuildState;
@@ -7,28 +8,37 @@ namespace Expedition
 {
     public sealed partial class GuildMenu
     {
+        static string LevelTitle(int index) => index switch
+        {
+            0 => "숲길", 1 => "깊은 숲", 2 => "고블린 기수", _ => $"지역 {index+1}"
+        };
+
+        void SelectStage()
+        {
+            Unlock();
+            var backdrop=Box(page,-4000,-4000,8720,9280,new Color(0,0,0,.7f));
+            backdrop.raycastTarget=true;
+            backdrop.gameObject.AddComponent<UnityEngine.UI.Button>().onClick.AddListener(()=>Show(0));
+            battle.Covered=true;
+            Box(page,70,370,580,540,Ink);
+            Label("스테이지 선택",90,390,540,75,32,Gold);
+            for(int i=0;i<battle.Levels.Length;i++)
+            {
+                int n=i;
+                bool open=n<=State.unlocked;
+                ButtonAt($"{n+1}   {LevelTitle(n)}"+(open ? "" : "   ·   이전 지역 돌파 필요"),
+                    100,480+i*101,520,86,()=>
+                {
+                    if(n!=battle.LevelIndex) battle.SelectLevel(n);
+                    Show(0);
+                },n==battle.LevelIndex,open);
+            }
+            ButtonAt("닫기",230,803,260,76,()=>Show(0));
+        }
+
         void BattlePage()
         {
-            Box(page,0,110,720,182,Ink);
-            for (int i=0; i<battle.Levels.Length; i++)
-            {
-                int n = i;
-                string title = i switch {0=>"숲길",1=>"깊은 숲",2=>"고블린 기수",_=>battle.Levels[i].name};
-                ButtonAt($"{i+1}   {title}",16+232*i,125,224,68,() =>
-                {
-                    Unlock();
-                    if (n > State.unlocked) { Notify("이전 스테이지를 한 번 돌파하세요."); return; }
-                    if (n != battle.LevelIndex && battle.SelectLevel(n)) Show(0);
-                },n == battle.LevelIndex);
-            }
-            wave = Label("",12,200,696,46,24,Gold);
-            formation = Label("",12,244,696,42,22,White);
-            Box(page,0,910,720,180,Ink);
-            Icon(page,6,22,944,88);
-            income = Label("",124,924,376,72,25,Gold,TextAnchor.MiddleLeft);
-            Label("최대 8시간 보관",124,990,350,46,21,Muted,TextAnchor.MiddleLeft);
-            meter = Box(page,24,1054,672,8,Mint).rectTransform;
-            ButtonAt("수령",506,939,188,96,()=>{ if (Run.pending>0) battle.Collect(); else Notify("수령할 골드가 없습니다."); Refresh(); },true);
+            CampRewards();
             retry = ButtonAt("재도전",249,488,222,76,()=>
             {
                 if (Run.phase == Phase.Finished) { battle.SelectLevel(battle.LevelIndex); Show(0); }
@@ -36,40 +46,95 @@ namespace Expedition
             });
         }
 
-        void Equipment()
+        void AskReward()
         {
-            var w = EquippedSword;
-            var s = Run.hero.stats;
-            double score = Rating(s) + Run.allies.Sum(a => Rating(a.stats));
-            Label("단장 장비",18,147,247,64,28,Gold);
-            Label("전원 적용",455,147,247,64,25,Muted);
-            Box(page,0,250,720,452,Gold);
-            var art = Node(page,"Captain",0,252,720,448).gameObject.AddComponent<UnityEngine.UI.RawImage>();
-            art.texture = portrait;
-            art.uvRect = new Rect(0,.03f,1,.94f);
-            art.raycastTarget = false;
-            for (int i=0; i<5; i++)
+            if (confirmation || opening || battle.Covered) return;
+            long amount=Run.pending;
+            int stored=Run.storedTicks;
+            if (amount<=0) { Notify("아직 수령할 골드가 없습니다."); return; }
+
+            var parent=page;
+            page=confirmation=Node(parent,"보상 수령 확인",0,0,720,1280);
+            battle.Covered=true;
+            var shade=Box(page,-4000,-4000,8720,9280,new Color(.025f,.04f,.1f,.78f));
+            shade.raycastTarget=true;
+            shade.gameObject.AddComponent<UnityEngine.UI.Button>().onClick.AddListener(CancelReward);
+            Box(page,62,407,596,438,Gold);
+            Box(page,65,410,590,432,Ink);
+            Label("모험 보상",90,438,540,68,34,White);
+            Label($"{amount:N0} G",86,518,548,84,46,Gold);
+            Label("모험단이 모은 골드를 수령할까요?",80,614,560,60,25,Muted);
+            ButtonAt("취소",96,711,250,91,CancelReward);
+            ButtonAt("수령",374,711,250,91,()=>
             {
-                int n=i, rank=i==4 ? (w==null ? 0 : Mathf.Min(7,(int)w.Rarity+1)) : State.worn[i];
-                int x = i==0 ? 291 : (i==1 || i==4 ? 20 : 562);
-                int y = i==0 ? 121 : i<=2 ? 306 : 514;
-                ButtonAt("",x,y,138,152,()=>Show(1,n));
-                var rim=Box(page,x,y,138,5,Tint(rank));
-                if(rank>=3) lights.Add((rim,Tint(rank),rank));
-                Icon(page,i,x+22,y+6,94,rank==0);
-                Label(rank==0 ? Slots[i] : Grade(rank),x+3,y+99,132,44,22,rank==0 ? Muted : Tint(rank));
-            }
-            Label("모험단 전투력",26,723,322,84,30,White,TextAnchor.MiddleLeft);
-            Label($"{score:N0}",340,723,350,84,43,Gold,TextAnchor.MiddleRight);
-            string[] keys = {"공격력","방어력","공격 속도","강인함","치명타 확률","치명타 피해"};
-            string[] values = {$"{s.attackPower:N0}",$"{s.defense:N0}",$"{s.attackSpeed:0.##}/초",$"{s.toughness:N0}",$"{s.criticalChance*100:0.#}%",$"{s.criticalDamage*100:0.#}%"};
-            for(int i=0;i<6;i++)
+                if (!confirmation) return;
+                CancelReward();
+                if (battle.TryCollect(amount,stored))
+                {
+                    until=0;
+                    openedUntil=Time.unscaledTime+1.25f;
+                    if (coinTarget) StartCoroutine(FlyGold(loot.rectTransform,coinTarget,page));
+                }
+                else Notify("수령하지 못했습니다. 다시 시도해 주세요.");
+                Refresh();
+            },true);
+            page=parent;
+        }
+
+        void CancelReward()
+        {
+            if (!confirmation) return;
+            confirmation.gameObject.SetActive(false);
+            Destroy(confirmation.gameObject);
+            confirmation=null;
+            battle.Covered=false;
+        }
+
+        System.Collections.IEnumerator FlyGold(RectTransform from,UnityEngine.UI.Image target,RectTransform host)
+        {
+            const int count=9;
+            const float duration=.62f, stagger=.074f;
+            var coins=new RectTransform[count];
+            Vector3 start=host.InverseTransformPoint(from.TransformPoint(from.rect.center));
+            var icon=target.rectTransform;
+            var scale=icon.localScale;
+            Vector3 end=host.InverseTransformPoint(icon.TransformPoint(icon.rect.center));
+            for (int i=0;i<count;i++)
             {
-                int x=20+344*(i%2), y=820+84*(i/2);
-                Box(page,x,y,336,76,Panel);
-                Label(keys[i],x+16,y,167,76,23,Muted,TextAnchor.MiddleLeft);
-                Label(values[i],x+184,y,136,76,26,White,TextAnchor.MiddleRight);
+                var coin=Box(host,0,0,42,42,Color.white);
+                coin.name="획득 골드";
+                coin.sprite=target.sprite;
+                coin.preserveAspect=true;
+                coins[i]=coin.rectTransform;
+                coins[i].pivot=Vector2.one*.5f;
+                coin.gameObject.SetActive(false);
             }
+            float elapsed=0;
+            while(host && host.gameObject.activeInHierarchy && target && elapsed < duration+stagger*(count-1)+.18f)
+            {
+                float pulse=0;
+                for (int i=0;i<count;i++)
+                {
+                    float t=(elapsed-i*stagger)/duration;
+                    var coin=coins[i];
+                    coin.gameObject.SetActive(t>=0 && t<1);
+                    if(t>=0 && t<1)
+                    {
+                        float arc=4*t*(1-t);
+                        float spread=90+24*(i%4);
+                        coin.localPosition=Vector3.Lerp(start,end,t)+new Vector3(-spread,75+18*(i%3),0)*arc;
+                        coin.localScale=Vector3.one*(.65f+.55f*arc);
+                        coin.localRotation=Quaternion.Euler(0,0,24*Mathf.Sin(t*6.28f+i));
+                    }
+                    float since=(t-1)*duration;
+                    if(since>=0 && since<.14f) pulse=Mathf.Max(pulse,Mathf.Sin(Mathf.PI*since/.14f));
+                }
+                icon.localScale=scale*(1+.24f*pulse);
+                elapsed+=Time.unscaledDeltaTime;
+                yield return null;
+            }
+            if (target) icon.localScale=scale;
+            foreach(var coin in coins) if(coin) Destroy(coin.gameObject);
         }
 
         string Bonus(int rank) => slot switch
@@ -93,61 +158,79 @@ namespace Expedition
                 if (Commit(0,g=>{ if (weapon) g.sword=null; else g.worn[slot]=0; },true))
                 { Show(1,slot); Notify("장비를 해제했습니다."); }
             },false,has);
-            Icon(page,slot,28,225,109,!has);
+            GearIcon(page,slot,w,!has,28,225,109);
             Label(!has ? "장착한 장비가 없습니다" : weapon ? $"{w.WeaponName}   공격력 +{Power(w)}" :
                 $"{Grade(worn)}   {Bonus(worn)}",154,215,542,118,25,White,TextAnchor.MiddleLeft);
-            Label(weapon ? "보유 무기   ·   장착 중 판매 및 강화 불가" : "같은 등급 3개로 확정 승급  ·  착용 중이면 자동 교체",18,338,684,54,21,Muted);
-            if (weapon) { Weapons(w); return; }
-            for(int rank=7;rank>=1;rank--)
+            Label(weapon ? "보유 무기를 선택하세요" : "같은 등급 3개를 합성하면 다음 등급 1개를 얻습니다",18,335,684,54,22,Muted);
+            var choices = new System.Collections.Generic.List<(int rank,Weapon item)>();
+            if (weapon)
             {
-                int r=rank, y=402+(7-r)*95, count=State.Count(slot,r);
-                Box(page,18,y,684,88,Panel);
-                var delta = Quality[r]-Quality[worn];
-                string diff = slot switch
+                foreach (var item in data.myWeapons.Skip(data.soulWeapon?.waiting == true ? 1 : 0))
+                    if (item != null && !string.IsNullOrEmpty(item.InstanceId))
+                        choices.Add((1+(int)item.Rarity,item));
+            }
+            else
+                for (int rank=7; rank>=1; rank--)
+                    if (State.Count(slot,rank)>0) choices.Add((rank,null));
+
+            const int capacity = 8;
+            int pages = Math.Max(1,(choices.Count+capacity-1)/capacity);
+            if (choices.Count==0) Label(weapon ? "먼저 검을 제작하세요." : "상점에서 장비를 획득하세요.",18,473,684,72,27,Muted);
+            for (int i=0;i<capacity && pageIndex*capacity+i<choices.Count;i++)
+            {
+                var (rank,item) = choices[pageIndex*capacity+i];
+                bool on = weapon ? State.Equipped(item) : worn==rank;
+                int x = 20+(i%4)*172, y = 399+(i/4)*182;
+                string name = weapon ? item.WeaponName : Grade(rank);
+                var tile = ButtonAt("",x,y,164,172,()=>Inspect(rank,item));
+                tile.name = "장비 "+name;
+                Box(page,x,y,164,5,on ? Gold : Tint(rank));
+                if (weapon)
                 {
-                    0 => $"{delta:+0;-0;0}",
-                    1 => $"{delta*1.5:+0.#;-0.#;0}%p",
-                    2 => $"{delta*12:+0;-0;0}",
-                    _ => $"{delta*.05:+0.##;-0.##;0}/초"
-                };
-                Label($"{Grade(r)}   ×{count}     ({diff})",32,y+2,345,40,23,Tint(r),TextAnchor.MiddleLeft);
-                Label(Bonus(r),32,y+42,345,40,20,White,TextAnchor.MiddleLeft);
-                ButtonAt(worn==r ? "착용 중" : "장착",390,y+9,145,68,()=>
+                    var art = Box(page,x+29,y+12,106,106,Color.clear);
+                    art.preserveAspect=true;
+                    game.aAResourceManager.SetSpriteAsync(item,art).Forget();
+                }
+                else
                 {
-                    if(State.Count(slot,r)>0 && Commit(0,g=>g.worn[slot]=r,true))
-                    { Notify($"{Grade(r)} {Slots[slot]} 장착   ·   {Bonus(r)}"); Show(1); }
-                },count>0 && worn!=r,count>0 && worn!=r);
-                ButtonAt(r==7 ? "최고" : "승급",545,y+9,145,68,()=>
-                {
-                    if(State.CanFuse(slot,r) && Commit(0,g=>g.Fuse(slot,r),true))
-                    { Show(1,slot); Notify($"{Grade(r+1)} {Slots[slot]} 승급 성공"); }
-                },false,State.CanFuse(slot,r));
+                    GearIcon(page,slot,null,false,x+31,y+13,102);
+                    Label($"×{State.Count(slot,rank)}",x+85,y+82,74,37,21,White,TextAnchor.MiddleRight);
+                }
+                if (on) Label("착용",x+3,y+5,57,34,18,Gold);
+                Label(name,x+6,y+119,152,47,22,Tint(rank));
+            }
+            if (pages>1)
+            {
+                ButtonAt("이전",20,774,152,62,()=>Show(1,4,pageIndex-1),false,pageIndex>0);
+                Label($"{pageIndex+1} / {pages}",225,774,270,62,23,Muted);
+                ButtonAt("다음",548,774,152,62,()=>Show(1,4,pageIndex+1),false,pageIndex+1<pages);
             }
         }
 
-        void Weapons(Weapon current)
+        RectTransform inspection;
+        void Inspect(int rank,Weapon item)
         {
-            var inventory = data.myWeapons.Skip(data.soulWeapon?.waiting == true ? 1 : 0).Where(w=>w!=null && !string.IsNullOrEmpty(w.InstanceId))
-                .OrderByDescending(Power).ToList();
-            int pages = Math.Max(1,(inventory.Count+4)/5);
-            if(inventory.Count==0) Label("강화 화면에서 먼저 검을 제작하세요.",20,540,680,86,27,Muted);
-            for(int i=0;i<5 && pageIndex*5+i<inventory.Count;i++)
+            if (inspection) { inspection.gameObject.SetActive(false); Destroy(inspection.gameObject); }
+            var parent=page;
+            page=inspection=Node(parent,"장비 상세",0,0,720,1080);
+            bool weapon=slot==4;
+            bool on=weapon ? State.Equipped(item) : State.worn[slot]==rank;
+            int old=weapon ? 0 : State.worn[slot];
+            Box(page,20,852,680,219,Panel);
+            Label(weapon ? item.WeaponName : $"{Grade(rank)} {Slots[slot]}",30,859,660,49,26,Tint(rank));
+            Label(weapon ? $"공격력 +{Power(EquippedSword)}  →  +{Power(item)}" : $"{Bonus(old)}  →  {Bonus(rank)}",28,910,664,49,22,Mint);
+            ButtonAt(on ? "착용 중" : "장착",40,977,weapon ? 640 : 312,76,()=>
             {
-                var choice = inventory[pageIndex*5+i];
-                int y=400+111*i;
-                bool on = State.Equipped(choice);
-                Icon(page,4,18,y+6,84);
-                Label(choice.WeaponName,119,y,386,52,24,Tint(1+(int)choice.Rarity),TextAnchor.MiddleLeft);
-                Label($"공격력 +{Power(choice)}   ({Power(choice)-Power(current):+0;-0;0})",119,y+50,386,44,22,Mint,TextAnchor.MiddleLeft);
-                ButtonAt(on?"착용 중":"장착",519,y+10,174,78,()=>
-                {
-                    if(data.myWeapons.Contains(choice) && Commit(0,g=>g.sword=choice.InstanceId,true))
-                    { Show(1); Notify($"{choice.WeaponName} 장착"); }
-                },!on,!on);
-            }
-            ButtonAt("이전",25,984,175,74,()=>Show(1,4,pageIndex-1),false,pageIndex>0);
-            Label($"{pageIndex+1} / {pages}",236,984,248,74,26,Muted);
-            ButtonAt("다음",520,984,175,74,()=>Show(1,4,pageIndex+1),false,pageIndex+1<pages);
+                if (weapon ? !data.myWeapons.Contains(item) : State.Count(slot,rank)<1) return;
+                if (Commit(0,g=>{ if(weapon) g.sword=item.InstanceId; else g.worn[slot]=rank; },true))
+                { Notify($"{Slots[slot]} 장착 완료"); Show(1); }
+            },true,!on);
+            if (!weapon) ButtonAt(rank==7 ? "최고 등급" : "합성",368,977,312,76,()=>
+            {
+                if(State.CanFuse(slot,rank) && Commit(0,g=>g.Fuse(slot,rank),true))
+                { Show(1,slot); Notify($"{Grade(rank+1)} {Slots[slot]} 합성 성공"); }
+            },false,State.CanFuse(slot,rank));
+            page=parent;
         }
 
         void Roster()
@@ -189,39 +272,5 @@ namespace Expedition
             Label("단원은 순서대로 피해를 받고 다음 원정 시작 시 부활합니다.",18,1004,684,68,21,Muted);
         }
 
-        void Shop()
-        {
-            Label("보급소",20,139,680,80,38,Gold);
-            Label("모자 · 장갑 · 갑옷 · 신발 중 한 부위 지급",16,222,688,48,24,Muted);
-            for(int i=0;i<2;i++)
-            {
-                bool daily = i==0;
-                int y=301+i*341;
-                bool available=!daily || State.daily<Day;
-                Box(page,20,y,680,315,Panel);
-                Icon(page,daily?6:5,39,y+37,146);
-                Label(daily?"오늘의 장비":"왕실 장비 상자",203,y+10,475,76,30,White,TextAnchor.MiddleLeft);
-                Label(daily?"커먼 80%   언커먼 20%\n매일 오전 9시 초기화 (한국 시간)":
-                    "커먼 55%   언커먼 30%   레어 12%\n유니크 2.7%   크로니클 0.3%",202,y+86,474,96,22,Muted,TextAnchor.MiddleLeft);
-                ButtonAt(!available?"구매 완료":daily?"구매   1,000 G":"열기   25,000 G",54,y+201,612,88,()=>DrawBox(daily),available,available);
-            }
-            Label($"레어 이상 확정까지 최대 {10-State.pity}회  ·  왕실 상자 한정",10,980,700,82,24,Mint);
-        }
-
-        void DrawBox(bool daily)
-        {
-            if(daily && State.daily>=Day) return;
-            int part=UnityEngine.Random.Range(0,4), rank=0;
-            if(!Commit(daily?DailyCost:BoxCost,g=>rank=g.Draw(daily,part,UnityEngine.Random.Range(0,10000)))) return;
-            Show(3);
-            var mask=Box(page,-4000,-4000,8720,9280,new Color(.025f,.04f,.1f,.93f));
-            mask.raycastTarget=true;
-            Label("장비 획득",20,240,680,96,42,Gold);
-            Icon(page,part,217,375,286);
-            Label($"{Grade(rank)} {Slots[part]}",20,678,680,94,42,Tint(rank));
-            Label($"보유 수량   {State.Count(part,rank)}",20,781,680,60,26,White);
-            ButtonAt("확인",50,903,290,96,()=>Show(3));
-            ButtonAt("장비 보기",380,903,290,96,()=>Show(1,part),true);
-        }
     }
 }

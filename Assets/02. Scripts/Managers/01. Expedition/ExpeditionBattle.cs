@@ -56,7 +56,60 @@ namespace Expedition
         private BrassHealthBar captainBar;
         private readonly List<BrassHealthBar> enemyBars = new();
 
-        internal bool Integrated, Covered;
+        internal bool Integrated;
+        internal bool BossVisible => boss && !Covered && phase != Phase.Walking && phase != Phase.Finished;
+        internal bool Transitioning;
+        private bool covered, catchingUp, hasFocus;
+        private float nextCue, nextImpact;
+        private AudioSource impactAudio;
+        private bool firstImpact;
+        private int impactFrame = -1;
+
+        private void StopBattleAudio()
+        {
+            if (riderAudio) riderAudio.Stop();
+            if (impactAudio) impactAudio.Stop();
+        }
+
+        private bool Audible => audioManager && !covered && !paused &&
+            battleCamera && battleCamera.isActiveAndEnabled && hasFocus;
+
+        private void Impact(string cue)
+        {
+            if (!Audible || cue == null || impactFrame == Time.frameCount) return;
+            // Preserve the first contact even on a long frame. Never replay a backlog.
+            if (!firstImpact && (catchingUp || Time.unscaledTime < nextImpact)) return;
+            if (!impactAudio)
+            {
+                impactAudio = gameObject.AddComponent<AudioSource>();
+                impactAudio.playOnAwake = false;
+            }
+            if (!audioManager.PlayExclusiveSFX(cue, impactAudio)) return;
+            impactFrame = Time.frameCount;
+            firstImpact = false;
+            nextImpact = Time.unscaledTime + .075f;
+        }
+        internal bool Covered
+        {
+            get => covered;
+            set { covered = value; if (value) StopBattleAudio(); }
+        }
+
+        private void Cue(string name)
+        {
+            if (name == null || !Audible || catchingUp || Time.unscaledTime < nextCue) return;
+            if (!riderAudio)
+            {
+                riderAudio = gameObject.AddComponent<AudioSource>();
+                riderAudio.playOnAwake = false;
+            }
+            if (audioManager.PlayExclusiveSFX(name, riderAudio)) nextCue = Time.unscaledTime + .075f;
+        }
+        private void OnApplicationFocus(bool focus)
+        {
+            hasFocus = focus;
+            if (!focus) StopBattleAudio();
+        }
         internal Font Font => bossFont;
         internal ExpeditionRun Run => run;
         internal ExpeditionLevel[] Levels => levels;
@@ -66,6 +119,7 @@ namespace Expedition
 
         private void Start()
         {
+            hasFocus = Application.isFocused;
             BaseStats = captain.Status.Copy();
             if (Integrated) godMode = showLevelSelector = false;
             captainBar = CreateBar(captainHealth, true);
@@ -134,7 +188,12 @@ namespace Expedition
         private void ShowHit(Character attacker, SpriteRenderer body, double damage, bool heavy, float direction)
         {
             if (attacker is RiderGoblin && riderAudio) riderAudio.Stop();
-            string cue = attacker switch
+            Impact(HitSound(attacker));
+            effects.Play(body, damage, heavy, direction);
+            if (heavy) shake = 0.14f;
+        }
+
+        private static string HitSound(Character attacker) => attacker switch
             {
                 Captain => "CaptainCommonAttack",
                 Slime => "SlimeAttack",
@@ -142,10 +201,7 @@ namespace Expedition
                 RiderGoblin => "GoblinRiderAttack",
                 _ => null
             };
-            if (audioManager && cue != null) audioManager.PlayFixedPitchSFX(cue);
-            effects.Play(body, damage, heavy, direction);
-            if (heavy) shake = 0.14f;
-        }
+
 
         private ExpeditionRun run;
         private UserData owner;
@@ -251,6 +307,7 @@ namespace Expedition
                 {
                     run.allies[i] = ally = new ExpeditionRun.Fighter { initial = 30 + 7 * i };
                     ally.Ready(ally.initial);
+                    run.DeployAlly(i);
                 }
                 else member.KeepHealth(ally.stats);
                 ally.stats = member;
@@ -284,6 +341,8 @@ namespace Expedition
                 float reach = phase == Phase.Fighting && unit.age >= 0 && unit.age <= 16
                     ? .18f * Mathf.Sin(Mathf.PI*unit.age/16) : 0;
                 float x = captain.Home.x - .39f - .39f*(i/2) - .14f*(i%2) + reach;
+                if (phase == Phase.Fighting && unit.range > 0)
+                    x = captainStart.x + Travel * encounterIndex + unit.x * .001f + reach;
                 if (phase == Phase.Walking || phase == Phase.ClosingGap)
                     x += captain.transform.localPosition.x - captain.Home.x;
                 body.transform.localPosition = new Vector3(x,captainStart.y + (i%2==0 ? .155f : -.14f),0);
@@ -297,13 +356,15 @@ namespace Expedition
             run.Swing = i => Actor(i).Swing();
             run.SupportHit = (i, damage) =>
             {
+                Impact("CaptainCommonAttack");
                 enemy.Status.Sync(run.Members[run.front].stats);
                 effects.Play(enemy.GetComponent<SpriteRenderer>(),damage,false,1);
                 reward = $"{GuildState.Names[i]}   ·   지원 공격  {damage:N0}";
                 rewardUntil = Time.time + .5f;
             };
-            run.Guard = i =>
+            run.Guard = (i, attacker) =>
             {
+                Impact(HitSound(Actor(attacker)));
                 flashes[i]=Time.time+.18f;
                 reward = $"{GuildState.Names[i]}   ·   방어   HP {run.allies[i].stats.CurrentHP:N0}";
                 rewardUntil = Time.time + .5f;
@@ -358,7 +419,7 @@ namespace Expedition
         {
             if (run == null || paused == value || !isActiveAndEnabled) return;
             paused = value;
-            if (paused) { Disconnect(); SaveRun(); }
+            if (paused) { StopBattleAudio(); Disconnect(); SaveRun(); }
             else if (isActiveAndEnabled) Resume();
         }
 
@@ -376,7 +437,7 @@ namespace Expedition
 
         private void OnDisable()
         {
-            if (riderAudio) riderAudio.Stop();
+            StopBattleAudio();
             Disconnect();
             SaveRun();
             if (!effects || !battleCamera) return;
@@ -411,6 +472,7 @@ namespace Expedition
 
         private void SpawnEnemy()
         {
+            firstImpact = true;
             lastAspect = 0;
             enemy = spawner.SpawnNext(0);
             boss = enemy as BossEnemy;
@@ -484,7 +546,7 @@ namespace Expedition
             for (int i = 0; i < spawner.Active.Count; i++)
             {
                 var member = spawner.Active[i];
-                member.ExtraReach = -.51f * i;
+                member.ExtraReach = 0;
                 member.StandAt(Formation(run.front + i), 0);
                 member.Status.Sync(run.Members[run.front + i].stats);
             }
@@ -533,7 +595,7 @@ namespace Expedition
                 {
                     captain.StandAt(walkTo, 0);
                     for (int i = 0; i < spawner.Active.Count; i++)
-                        spawner.Active[i].ExtraReach = -.51f * i;
+                        spawner.Active[i].ExtraReach = 0;
                 }
                 if (next == Phase.Appearing)
                 {
@@ -546,7 +608,7 @@ namespace Expedition
                             riderAudio = gameObject.AddComponent<AudioSource>();
                             riderAudio.playOnAwake = false;
                         }
-                        audioManager.PlayExclusiveSFX("GoblinRiderAppear", riderAudio);
+                        Cue("GoblinRiderAppear");
                     }
                 }
             }
@@ -611,14 +673,23 @@ namespace Expedition
             else if (phase == Phase.Fighting)
             {
                 captain.Present(run.hero, restoring);
+                if (run.hero.range > 0)
+                    captain.transform.localPosition += Vector3.right * ((run.hero.x - run.front * 510) * .001f);
                 for (int i = 0; i < spawner.Active.Count; i++)
-                    spawner.Active[i].Present(run.Members[run.front + i], restoring);
+                    {
+                    int n = run.front + i;
+                    var actor = run.Members[n];
+                    spawner.Active[i].Present(actor, restoring);
+                    int start = 1100 + (run.Boss ? 190 : n * 510);
+                    if (actor.range > 0)
+                        spawner.Active[i].transform.localPosition += Vector3.right * ((actor.x - start) * .001f);
+                }
                 if (boss) bossFill = Ratio(boss.Status);
                 if (boss is RiderGoblin rider)
                 {
                     bool charging = rider.Charge > 0;
                     if (charging && !throttleStarted && audioManager && riderAudio)
-                        audioManager.PlayExclusiveSFX("GoblinRiderThrottle", riderAudio);
+                        Cue("GoblinRiderThrottle");
                     throttleStarted = charging;
                     effects.Dust(rider.transform.position + Vector3.right * .37f, rider.Charge);
                 }
@@ -701,14 +772,15 @@ namespace Expedition
             fractionalTicks -= ticks;
             var previous = phase;
             int before = run.elapsed;
+            catchingUp = ticks > 4;
             run.Advance(ticks);
             run.utc = System.Math.Max(run.utc, Now);
             if (audioManager && previous == phase)
             {
                 if (phase == Phase.Victory && before < 61 && run.elapsed >= 61)
-                    audioManager.PlayFixedPitchSFX("LevelVictory");
+                    Cue("LevelVictory");
                 if (phase == Phase.Dying && before < 54 && run.elapsed >= 54)
-                    audioManager.PlayFixedPitchSFX("BossDissolve");
+                    Cue("BossDissolve");
             }
             RenderPhase();
             if (Integrated) DrawFormation();
@@ -725,21 +797,21 @@ namespace Expedition
                     enemyBars[i].Set(Ratio(spawner.Active[i].Status));
         }
 
-        internal void Collect()
+        internal void Collect() => TryCollect(run.pending,run.storedTicks);
+
+        internal bool TryCollect(long amount, int stored)
         {
-            long amount = run.pending;
-            if (amount <= 0) return;
-            int stored = run.storedTicks;
-            run.pending = 0;
-            run.storedTicks = 0;
+            if (amount <= 0 || amount > run.pending || stored < 0 || stored > run.storedTicks) return false;
+            run.pending -= amount;
+            run.storedTicks -= stored;
             if (owner != preview)
             {
                 var game = GameManager.Instance;
                 if (game.currentData != owner || amount > long.MaxValue - game.gold.Value)
                 {
-                    run.pending = amount;
-                    run.storedTicks = stored;
-                    return;
+                    run.pending += amount;
+                    run.storedTicks += stored;
+                    return false;
                 }
                 bool committed = false;
                 try
@@ -750,13 +822,13 @@ namespace Expedition
                 {
                     if (!committed)
                     {
-                        run.pending = amount;
-                        run.storedTicks = stored;
+                        run.pending += amount;
+                        run.storedTicks += stored;
                         receipt = "저장 실패 · 다시 시도해 주세요";
                         receiptUntil = Time.unscaledTime + 2;
                     }
                 }
-                if (!committed) return;
+                if (!committed) return false;
             }
             else
             {
@@ -765,6 +837,7 @@ namespace Expedition
             }
             receipt = $"+{amount:N0} 골드 수거 완료";
             receiptUntil = Time.unscaledTime + .9f;
+            return true;
         }
 
         private void DrawIncome(float screenWidth, float bottom)
@@ -784,7 +857,7 @@ namespace Expedition
             GUI.color = new Color(.105f, .085f, .14f);
             GUI.DrawTexture(new Rect(x + 2, y + 2, width - 4, 74), Texture2D.whiteTexture);
             long amount = run.pending;
-            double goldPerHour = run.played > 0 ? run.earned * 3600d * ExpeditionRun.Hz / run.played : 0;
+            double goldPerHour = run.Hourly;
             float buttonWidth = Mathf.Min(104, width * .28f);
             float labelWidth = width - buttonWidth - 32;
             GUI.color = Color.white;
@@ -819,13 +892,13 @@ namespace Expedition
 
         private void OnGUI()
         {
-            if (run == null || paused || Covered) return;
+            if (run == null || paused || Covered || Transitioning) return;
             if (Event.current.type == EventType.Repaint && captainBar != null)
             {
                 captainBar.DrawOverhead(battleCamera);
                 if (!boss)
                     foreach (var bar in enemyBars) bar.DrawOverhead(battleCamera);
-                else if (phase != Phase.Walking && phase != Phase.Finished)
+                else if (BossVisible)
                     bossBar.DrawBoss(boss.DisplayName, bossFont);
             }
             if (Integrated) return;

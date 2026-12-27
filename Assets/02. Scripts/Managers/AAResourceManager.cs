@@ -31,7 +31,7 @@ public class AAResourceManager
         //targetImage.sprite = null;
         targetImage.color = Color.clear;
 
-        string key = viewable.AddressableKey;
+        string key = viewable is MaterialItem { AddressID: "Mgold" } ? "MGold" : viewable.AddressableKey;
         if (viewable is MaterialItem { WeaponBox: not null } box)
         {
             key = string.IsNullOrEmpty(box.SpriteAddress) || box.SpriteAddress == PLACEHOLDER_KEY

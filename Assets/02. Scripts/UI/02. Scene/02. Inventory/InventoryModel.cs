@@ -109,38 +109,46 @@ public class MaterialInventoryModel : InventoryModel
 
     private List<MaterialItem> Source => GameManager.Instance.currentData.materials;
     private readonly List<int> sourceIndices = new();
-    private readonly Dictionary<string, int> boxQuantities = new(StringComparer.Ordinal);
+    private const int StackLimit = 999;
+    private readonly List<int> quantities = new();
 
     public override void RefreshItems()
     {
         CurrentItems.Clear();
         sourceIndices.Clear();
-        boxQuantities.Clear();
+        quantities.Clear();
+        var stacks = new Dictionary<string, int>(StringComparer.Ordinal);
         for (int i = 0; i < Source.Count; i++)
         {
             var item = Source[i];
-            if (item.WeaponBox != null && boxQuantities.TryGetValue(item.AddressID, out int quantity))
+            string id = item.AddressID;
+            if (!string.IsNullOrEmpty(id))
             {
-                boxQuantities[item.AddressID] = quantity + 1;
-                continue;
+                if (stacks.TryGetValue(id, out int slot) && quantities[slot] < StackLimit)
+                {
+                    quantities[slot]++;
+                    continue;
+                }
+                stacks[id] = CurrentItems.Count;
             }
-            if (item.WeaponBox != null) boxQuantities.Add(item.AddressID, 1);
             CurrentItems.Add(item);
             sourceIndices.Add(i);
+            quantities.Add(1);
         }
     }
 
-    internal int BoxQuantity(MaterialItem item) => item.WeaponBox != null ? boxQuantities[item.AddressID] : 0;
+    internal int StackQuantity(int index) => quantities[index];
 
     internal static bool CanReceiveBox(IEnumerable<MaterialItem> materials, string boxId)
     {
-        var boxes = new HashSet<string>(StringComparer.Ordinal);
         int slots = 0;
-        foreach (var item in materials)
+        foreach (var group in materials.GroupBy(item => item.AddressID))
         {
-            if (item.WeaponBox == null || boxes.Add(item.AddressID)) slots++;
+            int count = group.Count();
+            if (group.Key == boxId && count % StackLimit != 0) return true;
+            slots += string.IsNullOrEmpty(group.Key) ? count : (count + StackLimit - 1) / StackLimit;
         }
-        return boxes.Contains(boxId) || slots < SlotCount;
+        return slots < SlotCount;
     }
 
     public override void OnSlotSelected(int index)

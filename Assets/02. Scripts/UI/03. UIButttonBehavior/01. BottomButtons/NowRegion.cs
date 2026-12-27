@@ -49,6 +49,8 @@ public class NowRegion : MonoBehaviour
         var shopButton = shopIcon?.GetComponentInChildren<GoRegion>(true);
         if (dailyShopContent != null && shopButton != null)
         {
+            if (gameObject.scene.name == "MainScene")
+                gameObject.AddComponent<GuildShop>().Initialize(game,dailyShopContent);
             dailyBox = gameObject.AddComponent<DailyWeaponBoxView>();
             dailyBox.Initialize(game, dailyShopContent, (RectTransform)shopButton.transform, dailyShopAlertSprite);
         }

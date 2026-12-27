@@ -13,6 +13,8 @@ internal sealed class WeaponBoxOpenRequest
 {
     internal readonly UserData Slot;
     internal readonly MaterialItem Box;
+    internal bool Equipment, Daily;
+    internal int Cost => Daily ? Expedition.GuildState.DailyCost : Expedition.GuildState.BoxCost;
     internal bool Committed;
 
     internal WeaponBoxOpenRequest(UserData slot, MaterialItem box)
@@ -28,10 +30,23 @@ internal sealed class WeaponBoxResult
     {
         internal readonly Weapon Weapon;
         internal readonly bool IsNew;
+        internal readonly int Part;
+        internal readonly ERarity Rarity;
+        internal string Name => Weapon?.WeaponName ?? $"{Rarity} {Expedition.GuildState.Slots[Part]}";
+
+        internal Card(int slot, int rank, bool isNew)
+        {
+            Weapon = null;
+            Part = slot;
+            Rarity = (ERarity)(rank - 1);
+            IsNew = isNew;
+        }
 
         internal Card(Weapon weapon, bool isNew)
         {
             Weapon = weapon;
+            Part = -1;
+            Rarity = weapon.Rarity;
             IsNew = isNew;
         }
     }
@@ -43,7 +58,7 @@ internal sealed class WeaponBoxResult
     internal WeaponBoxResult(Card[] cards, List<Action> presentations)
     {
         Cards = Array.AsReadOnly(cards);
-        HighestRarity = cards.Max(card => card.Weapon.Rarity);
+        HighestRarity = cards.Max(card => card.Rarity);
         this.presentations = presentations;
     }
 
@@ -79,16 +94,59 @@ internal sealed class WeaponBoxService
     {
         if (request.Slot == null || request.Slot != game.currentData || request.Committed)
             return default;
+        if (request.Equipment)
+        {
+            int limit = request.Daily ? (request.Slot.guild.daily >= Expedition.GuildState.Day ? 0 : 1) : 30;
+            int affordable = (int)Math.Min(limit, Math.Max(0,game.gold.Value) / request.Cost);
+            return (affordable, limit, affordable);
+        }
         int owned = request.Slot.materials.Count(item => item.AddressID == request.Box.AddressID);
         int empty = Math.Max(0, WeaponInventoryModel.SlotCount - request.Slot.myWeapons.Count);
         return (owned, empty, Math.Min(owned, empty));
+    }
+
+    private bool OpenEquipment(WeaponBoxOpenRequest request,int quantity,out WeaponBoxResult result,out string error)
+    {
+        result = null;
+        error = "구매 가능 수량을 다시 확인하세요.";
+        if (quantity < 1 || quantity > Counts(request).Maximum) return false;
+        var previous = request.Slot.guild;
+        var next = previous.Copy();
+        var cards = new WeaponBoxResult.Card[quantity];
+        var notifications = new List<Action>();
+        opening = true;
+        try
+        {
+            for (int i=0; i<quantity; i++)
+            {
+                int part = (int)(nextRoll()*4);
+                int rank = next.Draw(request.Daily, part, (int)(nextRoll()*10000));
+                cards[i] = new WeaponBoxResult.Card(part,rank,next.Count(part,rank)==1);
+            }
+            request.Committed = game.traitService.TrySaveWithDeferredPresentation(() =>
+            {
+                request.Slot.guild = next;
+                game.gold.Value -= (long)quantity * request.Cost;
+            },notifications);
+            if (!request.Committed) { error = "저장 실패 · 다시 시도하세요."; return false; }
+            result = new WeaponBoxResult(cards,notifications);
+            error = null;
+            return true;
+        }
+        finally
+        {
+            if (!request.Committed) request.Slot.guild = previous;
+            opening = false;
+        }
     }
 
     internal bool TryOpen(WeaponBoxOpenRequest request, int quantity, out WeaponBoxResult result, out string error)
     {
         result = null;
         error = "현재 상자를 열 수 없습니다.";
-        if (opening || request == null || request.Box?.WeaponBox == null ||
+        if (opening || request == null) return false;
+        if (request.Equipment) return OpenEquipment(request,quantity,out result,out error);
+        if (request.Box?.WeaponBox == null ||
             !ReferenceEquals(game.allOfItemsDictionary[request.Box.AddressID], request.Box) ||
             !game.weaponCodex.Available)
             return false;

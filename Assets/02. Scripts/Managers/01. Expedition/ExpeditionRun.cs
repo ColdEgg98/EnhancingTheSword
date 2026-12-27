@@ -17,6 +17,15 @@ namespace Expedition
             public int period, contact, initial, gold;
             public string item;
             public int cooldown, strike, age;
+            // Integer millimetres and 60 Hz ticks keep replay independent of frame rate.
+            public int x, range, speed, stagger, preferredRange;
+            public void Deploy(int position, int reach, int stride)
+            {
+                x = position;
+                range = reach;
+                speed = stride;
+                stagger = 0;
+            }
             internal Fighter Copy() => (Fighter)MemberwiseClone();
             internal void Elapse(int ticks)
             {
@@ -30,18 +39,48 @@ namespace Expedition
                 strike = 0;
                 age = -1;
             }
-            internal int Next => strike > 0 ? Math.Min(cooldown, strike) : cooldown;
+            internal int Next(Fighter target)
+            {
+                // Movement and impact frames need tick precision. Skip idle frames between attacks.
+                if (stagger > 0) return stagger;
+                if (strike > 0) return strike;
+                return Math.Abs(x - target.x) > range ? 1 : Math.Max(1,cooldown);
+            }
         }
 
         public string level;
         public Fighter hero;
         public Fighter[] allies = Array.Empty<Fighter>();
         [JsonIgnore] public Action<int, double> SupportHit;
-        [JsonIgnore] public Action<int> Guard;
+        [JsonIgnore] public Action<int,int> Guard;
         public Fighter[][] waves;
         public int entrance, death, heal;
         public int wave, front, remaining, elapsed, storedTicks, clears;
         public long pending, earned, played, utc;
+        public long sampledTicks, sampledGold;
+        [JsonIgnore] public long Hourly => sampledTicks > 0 ? (long)(sampledGold * 216000d / sampledTicks) : 0;
+
+        private void FinishRound()
+        {
+            clears++;
+            sampledTicks = played;
+            sampledGold = earned;
+            Restart(walking: true);
+        }
+
+        public void Deploy()
+        {
+            hero.Deploy(front * 510, 990, 12);
+            for (int i = 0; i < allies.Length; i++) DeployAlly(i);
+            for (int i = front; i < Members.Length; i++)
+                Members[i].Deploy(1100 + (Boss ? 190 : i * 510), Members[i].preferredRange > 0 ? Members[i].preferredRange : Boss ? 1180 : 900, Boss ? 16 : 9);
+        }
+
+        internal void DeployAlly(int i)
+        {
+            int offset = 390 + 390 * (i/2) + 140 * (i%2);
+            allies[i].Deploy(hero.x - offset, i switch { 0 => 1700, 1 => 800, 2 => 1950, _ => 720 }, 14);
+        }
         public uint seed;
         public Phase phase;
         public Dictionary<string,int> drops = new();
@@ -73,6 +112,7 @@ namespace Expedition
         private void EnterWave(bool walking)
         {
             front = 0;
+            Deploy();
             hero.Ready(24);
             foreach (var ally in allies) ally.Ready(ally.initial);
             foreach (var enemy in Members)
@@ -118,34 +158,57 @@ namespace Expedition
                 int step = ticks;
                 if (phase == Phase.Fighting)
                 {
-                    step = Math.Min(step, hero.Next);
+                    if (hero.range == 0) Deploy(); // pre-range save
+                    var target = Members[front];
+                    step = Math.Min(step,hero.Next(target));
                     foreach (var ally in allies)
-                        if (ally.stats.CurrentHP > 0) step = Math.Min(step, ally.Next);
-                    for (int i = front; i < Members.Length; i++)
-                        step = Math.Min(step, Members[i].Next);
+                        if (ally.stats.CurrentHP > 0) step = Math.Min(step,ally.Next(target));
+                    int guard = Defender();
+                    for (int i=front;i<Members.Length;i++)
+                        step = Math.Min(step,Members[i].Next(guard < 0 ? hero : allies[guard]));
                 }
                 else step = Math.Min(step, remaining);
                 if (step <= 0) throw new InvalidOperationException("Invalid expedition event time");
+                // Resolve the last tick separately so a new stun or target swap
+                // never applies retroactively to elapsed cooldowns.
+                if (phase == Phase.Fighting && step > 1)
+                {
+                    SkipIdle(hero,step-1);
+                    foreach (var ally in allies)
+                        if (ally.stats.CurrentHP > 0) SkipIdle(ally,step-1);
+                    for (int i=front;i<Members.Length;i++) SkipIdle(Members[i],step-1);
+                }
                 ticks -= step;
                 played += step;
                 storedTicks += step;
                 elapsed += step;
-                if (phase == Phase.Fighting) Fight(step);
+                if (phase == Phase.Fighting) Fight();
                 else if ((remaining -= step) == 0) CompletePhase();
             }
         }
 
-        private void Fight(int step)
+        private static void SkipIdle(Fighter actor, int ticks)
+        {
+            if (actor.stagger > 0) actor.stagger -= ticks;
+            else actor.Elapse(ticks);
+        }
+
+        private int Defender()
+        {
+            int guard = -1;
+            for (int i=0;i<allies.Length;i++)
+                if (allies[i].stats.CurrentHP > 0 && allies[i].x >= (guard < 0 ? hero.x : allies[guard].x)) guard = i;
+            return guard;
+        }
+
+        private void Fight()
         {
             var enemy = Members[front];
-            Act(hero, enemy, -1, step);
+            Act(hero, enemy, -1);
             for (int i = 0; i < allies.Length && enemy.stats.CurrentHP > 0; i++)
-                if (allies[i].stats.CurrentHP > 0) Act(allies[i], enemy, -2 - i, step);
+                if (allies[i].stats.CurrentHP > 0) Act(allies[i], enemy, -2 - i);
             if (enemy.stats.CurrentHP <= 0)
             {
-                // The captain acts first on the lethal tick. Everyone still lived through
-                // the preceding idle ticks, including enemies with a pending swing.
-                for (int i = front; i < Members.Length; i++) Members[i].Elapse(step - 1);
                 pending += enemy.gold;
                 earned += enemy.gold;
                 if (!string.IsNullOrEmpty(enemy.item))
@@ -159,37 +222,52 @@ namespace Expedition
             }
             for (int i = front; i < Members.Length; i++)
             {
-                int guard = -1;
-                for (int j = 0; j < allies.Length; j++)
-                    if (allies[j].stats.CurrentHP > 0) { guard = j; break; }
-                Act(Members[i], guard < 0 ? hero : allies[guard], i - front, step, guard);
+                int guard = Defender();
+                Act(Members[i], guard < 0 ? hero : allies[guard], i - front, guard);
                 if (hero.stats.CurrentHP <= 0)
                 {
-                    for (int j = i + 1; j < Members.Length; j++) Members[j].Elapse(step - 1);
                     Change(Phase.Defeated, 78);
                     return;
                 }
             }
         }
 
-        private void Act(Fighter actor, Fighter target, int index, int step, int guard = -1)
+        private void Act(Fighter actor, Fighter target, int index, int guard = -1)
         {
-            actor.Elapse(step);
-            if (actor.cooldown == 0)
+            if (actor.stats.CurrentHP <= 0) return;
+            if (actor.stagger > 0) { actor.stagger--; return; }
+            actor.Elapse(1);
+            int distance = Math.Abs(actor.x - target.x);
+            if (distance > actor.range && actor.strike <= 0 && actor.age != actor.contact)
+            {
+                actor.x += Math.Sign(target.x - actor.x) * Math.Min(actor.speed, distance - actor.range);
+                actor.cooldown = Math.Max(0, actor.cooldown);
+                return;
+            }
+            if (actor.cooldown <= 0 && actor.strike == 0 && actor.age != actor.contact)
             {
                 actor.cooldown = actor.period;
                 actor.age = 1;
                 actor.strike = actor.contact - 1;
                 if (index >= -1) Swing?.Invoke(index);
             }
-            if (actor.strike != 0 || actor.age != actor.contact) return;
+            if (actor.strike != 0 || actor.age != actor.contact || distance > actor.range) return;
             seed = unchecked(1664525u * seed + 1013904223u);
             bool critical = seed / 4294967296d < actor.stats.criticalChance;
             double before = target.stats.CurrentHP;
             if (!GodMode) target.stats.TakeDamage(actor.stats.attackPower * (critical ? actor.stats.criticalDamage : 1));
             else if (index < 0) target.stats.TakeFixedDamage(target.stats.maxHP);
+            if (critical && target.stats.CurrentHP > 0 && !GodMode)
+            {
+                int dir = index < 0 ? 1 : -1;
+                target.x = Math.Max(front * 510 - 950, Math.Min(front * 510 + 2000, target.x + dir * 230));
+                target.stagger = 10;
+                target.strike = 0;
+                target.age = -1;
+                target.cooldown = Math.Max(1,target.cooldown);
+            }
             if (index < -1) SupportHit?.Invoke(-2 - index, before - target.stats.CurrentHP);
-            else if (guard >= 0) Guard?.Invoke(guard);
+            else if (guard >= 0) Guard?.Invoke(guard,index);
             else Hit?.Invoke(index, before - target.stats.CurrentHP, critical);
         }
 
@@ -201,7 +279,7 @@ namespace Expedition
                 case Phase.ClosingGap: Change(Phase.Fighting); break;
                 case Phase.Walking: Engage(); break;
                 case Phase.Dying: Change(Phase.Victory, VictoryTicks); break;
-                case Phase.Victory: clears++; Restart(walking: true); break;
+                case Phase.Victory: FinishRound(); break;
                 case Phase.Defeated:
                     if (hero.stats.CurrentHP <= 0) Change(Phase.Finished);
                     else if (front + 1 < Members.Length)
@@ -213,6 +291,7 @@ namespace Expedition
                             var member = Members[i];
                             member.Ready(Math.Max(1, member.cooldown - 50));
                         }
+                        Deploy();
                         hero.Ready(10);
                         foreach (var ally in allies) ally.Ready(ally.initial);
                         Change(Phase.ClosingGap, GapTicks);
@@ -224,7 +303,7 @@ namespace Expedition
                         foreach (var ally in allies) if (ally.stats.CurrentHP > 0) ally.stats.Heal(heal);
                         EnterWave(true);
                     }
-                    else { clears++; Restart(walking: true); }
+                    else FinishRound();
                     break;
             }
         }

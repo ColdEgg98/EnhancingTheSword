@@ -21,7 +21,7 @@ internal static class WeaponBoxPresentation
     internal static Weapon Representative(WeaponBoxResult result)
     {
         foreach (var card in result.Cards)
-            if (card.Weapon.Rarity == result.HighestRarity) return card.Weapon;
+            if (card.Rarity == result.HighestRarity) return card.Weapon;
         return null;
     }
 
@@ -60,6 +60,16 @@ internal sealed class WeaponBoxSummon : IWeaponBoxSummon
         if (scene != null && representative != null)
             game.aAResourceManager.SetExactSpriteAsync(representative, scene.Silhouette,
                 new Color32(17, 20, 33, 255)).Forget();
+        if (scene != null && representative == null)
+        {
+            foreach (var card in result.Cards)
+                if (card.Rarity == result.HighestRarity)
+                {
+                    scene.Silhouette.sprite = GuildShop.Art(card.Part);
+                    scene.Silhouette.color = new Color32(17,20,33,255);
+                    break;
+                }
+        }
         if (audio != null && game.soundManager != null)
             game.soundManager.PlayExclusiveSFX("WeaponSummon", audio);
         playing = host.StartCoroutine(Run(completed));

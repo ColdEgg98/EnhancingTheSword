@@ -23,6 +23,7 @@ public class InventoryPresenter : MonoBehaviour
     private int activeIndex = 0;
     private Tab Active => tabs[activeIndex];
     private EnhanceSword enhanceSword;
+    internal WeaponBoxStage SummonStage => weaponBoxStage;
     private WeaponBoxView weaponBoxView;
     private bool BoxOpen => weaponBoxView != null && weaponBoxView.IsOpen;
     private bool IsEnhancing => enhanceSword != null && enhanceSword.isEnhancing;
@@ -147,8 +148,8 @@ public class InventoryPresenter : MonoBehaviour
         Image slot = tab.View.GetSlotImage(index);
         await GameManager.Instance.aAResourceManager.SetSpriteAsync(item, slot);
         tab.View.SetupSlot(index, tab.Model.PreserveAspect);
-        if (tab.Model is MaterialInventoryModel materials && item is MaterialItem { WeaponBox: not null } box)
-            tab.View.SetBoxCount(index, materials.BoxQuantity(box));
+        if (tab.Model is MaterialInventoryModel materials)
+            tab.View.SetBoxCount(index, materials.StackQuantity(tab.Page * tab.View.SlotCount + index));
         if (tab.Model.Category == EInvenCategory.Weapon && index == 0)
         {
             var soul = GameManager.Instance.currentData.soulWeapon;
