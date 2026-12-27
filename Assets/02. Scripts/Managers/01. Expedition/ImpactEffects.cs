@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Expedition
 {
-    public sealed class ImpactEffects : MonoBehaviour
+    public sealed partial class ImpactEffects : MonoBehaviour
     {
         private sealed class Burst
         {
@@ -13,13 +13,14 @@ namespace Expedition
             public SpriteRenderer[] fragments = new SpriteRenderer[16];
             public TextMeshPro label;
             public Vector3 center;
-            public float age, direction;
+            public float age, direction, rise;
+            public double frameDamage;
             public bool heavy;
         }
 
-        private readonly Burst[] bursts = new Burst[2];
+        private readonly System.Collections.Generic.List<Burst> bursts = new();
         private SpriteRenderer captainBody;
-        private readonly Material[] materials = new Material[6];
+        private readonly Material[] materials = new Material[10];
         private Sprite quad;
         public void Initialize(Shader shader, SpriteRenderer captain)
         {
@@ -32,7 +33,9 @@ namespace Expedition
                 materials[i].SetFloat("_Mode", i);
             }
             captainBody = captain;
-            for (int i = 0; i < bursts.Length; i++) bursts[i] = CreateBurst();
+            PrepareVfx();
+            bursts.Add(CreateBurst());
+            bursts.Add(CreateBurst());
         }
 
         private SpriteRenderer MakeSprite(string title, int mode)
@@ -60,13 +63,35 @@ namespace Expedition
             b.label.sortingOrder = 10;
             b.label.outlineColor = new Color32(48, 21, 18, 255);
             b.label.outlineWidth = 0.24f;
+            var mat=b.label.fontMaterial;
+            mat.EnableKeyword("UNDERLAY_ON");
+            mat.SetColor("_UnderlayColor",new Color(.1f,.045f,.02f,.98f));
+            mat.SetFloat("_UnderlayOffsetY",-.42f);
+            mat.SetFloat("_UnderlayDilate",.48f);
             b.label.enabled = false;
             return b;
         }
 
-        public void Play(SpriteRenderer target, double damage, bool heavy, float direction)
+        Burst ForTarget(SpriteRenderer target)
         {
-            var b = bursts[target == captainBody ? 0 : 1];
+            if (target == captainBody) return bursts[0];
+            Burst free = null;
+            for (int i=1;i<bursts.Count;i++)
+            {
+                if (bursts[i].target == target) return bursts[i];
+                if (bursts[i].age >= .7f) free = bursts[i];
+            }
+            if (free != null) return free;
+            var extra = CreateBurst();
+            bursts.Add(extra);
+            return extra;
+        }
+
+        public void Play(SpriteRenderer target, double damage, bool heavy, float direction, int position = 0)
+        {
+            var b = ForTarget(target);
+            b.frameDamage = b.target == target && b.age == 0 ? b.frameDamage + damage : damage;
+            b.rise = (position % 2) * .36f;
             if (b.target != target)
             {
                 if (b.target && b.target.sharedMaterial == materials[0]) b.target.sharedMaterial = b.original;
@@ -78,19 +103,28 @@ namespace Expedition
             b.heavy = heavy;
             b.age = 0;
             target.sharedMaterial = materials[0];
-            b.label.text = damage.ToString("0.##");
+            b.label.text = b.frameDamage.ToString("0.##");
             b.label.fontSize = heavy ? 3.7f : 2.9f;
             b.label.color = heavy ? new Color(1, 0.69f, 0.12f) : Color.white;
             b.label.enabled = true;
             Draw(b);
         }
 
+        public void Tint(SpriteRenderer target,Color color)
+        {
+            foreach(var b in bursts)if(b.target==target)b.label.color=color;
+        }
+
         private void LateUpdate()
         {
+            delta=Time.deltaTime*speed+stepTime;stepTime=0;
+            RenderVfx();
+            RenderBeam();
+            AnimateArcs();
             foreach (var b in bursts)
             {
                 if (b.age >= 0.7f) continue;
-                b.age += Time.deltaTime;
+                b.age += delta;
                 Draw(b);
             }
         }
@@ -106,7 +140,7 @@ namespace Expedition
             {
                 float fade = 1 - t / 0.26f;
                 b.ring.transform.position = b.center;
-                b.ring.transform.localScale = Vector3.one * (1.65f - 1.45f * fade * fade);
+                b.ring.transform.localScale = Vector3.one * FxScale * (1.65f - 1.45f * fade * fade);
                 b.ring.color = new Color(1, 0.54f, 0.08f, fade);
             }
 
@@ -120,12 +154,12 @@ namespace Expedition
                 float angle = i * 2.4f;
                 float x = Mathf.Cos(angle) + 0.45f;
                 float y = Mathf.Sin(angle);
-                float spread = (b.heavy ? 0.63f : 0.43f) * (1 - (1-u)*(1-u));
+                float spread = FxScale * (b.heavy ? 0.63f : 0.43f) * (1 - (1-u)*(1-u));
                 Vector3 pos = b.center + Vector3.right * (b.direction * x * spread);
                 if (dust)
                 {
                     pos.y = b.target.transform.position.y + 0.04f + u * (0.14f + y * 0.1f);
-                    part.transform.localScale = Vector3.one * (0.14f + u * 0.35f);
+                    part.transform.localScale = Vector3.one * FxScale * (0.14f + u * 0.35f);
                     part.color = new Color(0.91f, 0.79f, 0.59f, 0.65f * (1-u));
                 }
                 else
@@ -133,21 +167,31 @@ namespace Expedition
                     pos.y += (y + 0.45f) * spread - 0.37f * u * u;
                     part.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(y + 0.45f,
                         x * b.direction) * Mathf.Rad2Deg + u * 55);
-                    part.transform.localScale = new Vector3(0.18f, 0.055f, 1) * (1-u);
+                    part.transform.localScale = new Vector3(0.18f, 0.055f, 1) * FxScale * (1-u);
                     part.color = i % 3 == 0 ? Color.white : new Color(1, 0.65f, 0.16f);
                 }
                 part.transform.position = pos;
             }
 
-            b.label.enabled = t < 0.7f;
+            b.label.enabled = numbers && t < 0.7f;
             b.label.alpha = 1 - Mathf.InverseLerp(0.43f, 0.7f, t);
             b.label.transform.position = b.center + new Vector3(b.direction * 0.1f,
-                0.38f + 1.55f * t - 1.05f * t * t, 0);
+                0.38f + b.rise + 1.55f * t - 1.05f * t * t, 0);
             b.label.transform.localScale = Vector3.one * (1 + 0.35f * Mathf.Clamp01(1-t/0.14f));
         }
 
         public void Clear()
         {
+            if(sparks)sparks.Clear();
+            foreach(var note in notices)note.text.enabled=false;
+            clock+=1;
+            foreach(var s in pool)s.enabled=false;
+            RestoreBackdrop();waveEnd=wingEnd=0;
+            clips.Clear();night=storm=false;previewNight=previewStorm=previewMissile=0;
+            remaining=0;
+            AnimateArcs(true);
+            ClearArt();
+            WhiteNight(false);
             if (particles != null)
                 foreach (var p in particles) p.enabled = false;
             if (fallen)
@@ -230,7 +274,10 @@ namespace Expedition
             foreach (var b in bursts)
                 if (b != null && b.target) b.target.sharedMaterial = b.original;
             foreach (var material in materials) Destroy(material);
+            foreach(var s in art) Destroy(s);
+            RestoreBackdrop();
             Destroy(quad);
+
         }
     }
 }

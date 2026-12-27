@@ -20,6 +20,10 @@ namespace Expedition
 
         [SerializeField] private BossEnemy finalBoss;
         [SerializeField, Min(0)] private int recoveryBetweenWaves;
+        [SerializeField] private Enemy escort;
+        [SerializeField, Min(0)] private int escortCount;
+        public Enemy Escort => escort;
+        public int EscortCount => escortCount;
         public BossEnemy FinalBoss => finalBoss;
         public int RecoveryBetweenWaves => recoveryBetweenWaves;
         public int GroupCount => encounters.Length;
@@ -28,6 +32,7 @@ namespace Expedition
         public bool IsValid()
         {
             if (encounters == null || (encounters.Length == 0 && !finalBoss)) return false;
+            if (escortCount<0 || escortCount>0 && (!finalBoss || !escort || escort is BossEnemy || escort.gameObject.scene.IsValid())) return false;
             if (finalBoss && finalBoss.gameObject.scene.IsValid()) return false;
             foreach (var group in encounters)
             {

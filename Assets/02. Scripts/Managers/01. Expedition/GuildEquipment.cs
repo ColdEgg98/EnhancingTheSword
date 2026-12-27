@@ -71,6 +71,9 @@ namespace Expedition
             CampFoot(Mathf.RoundToInt(extra));
             report.rectTransform.anchoredPosition = new Vector2(14,-skyY-12);
             report.color = White;
+            var sets = Enumerable.Range(1,3).Where(i => State.SetRank(i,2) > 0)
+                .Select(i => new[]{"","용사","예술가","검수"}[i] + (State.SetRank(i,4) > 0 ? " 4세트" : " 2세트"));
+            Print(string.Join(" · ",sets),14,skyY+60,692,42,24,White);
         }
 
         void GearIcon(Transform parent, int part, Weapon weapon, bool empty, float x, float y, float size)
@@ -91,7 +94,7 @@ namespace Expedition
         void EquipmentSlot(int part, int x, int y)
         {
             var weapon = part==4 ? EquippedSword : null;
-            int rank = part==4 ? (weapon==null ? 0 : Mathf.Min(7,(int)weapon.Rarity+1)) : State.worn[part];
+            int rank = part==4 ? (weapon==null ? 0 : Mathf.Min(7,(int)weapon.Rarity+1)) : State.RankAt(part);
             var root = CampButton(Slots[part],x,y,132,148,()=>Show(1,part));
             root.GetComponent<Button>().targetGraphic = Paper(root,Gear.SlotPaper,0,0,132,148);
             if (rank>1) Paper(root,Gear.RarityOutline,0,0,132,148).color = Tint(rank);

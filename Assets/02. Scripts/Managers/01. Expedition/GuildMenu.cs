@@ -335,7 +335,8 @@ namespace Expedition
                 yield break;
             }
             Unlock();
-            if (weapons) Show(1,4); else Show(0);
+            if (State.pendingRoll != null) Show(1);
+            else if (weapons) Show(1,4); else Show(0);
             if (wipe) yield return wipe.PlayOutAsync().ToCoroutine();
             if (battle) battle.Transitioning = false;
             opening = false;
@@ -402,6 +403,8 @@ namespace Expedition
             hourly.text=(Run.Full ? "8시간 가득 참" :
                 Run.sampledTicks == 0 ? "첫 돌파 후 평균 표시" : $"시간당 {Run.Hourly:N0} G");
 
+            SetDisplay();
+            latestHit.text = battle.recent.Count == 0 ? "첫 교전 준비 중" : Describe(battle.recent[battle.recent.Count-1]);
         }
 
         void Notify(string message)
@@ -411,16 +414,20 @@ namespace Expedition
             if (report) report.text = message;
         }
 
-        bool Commit(long cost, Action<GuildState> change, bool update = false)
+        bool Commit(long cost, Action<GuildState> change, bool update = false, long growthUid = 0)
         {
             if (game.currentData != data || cost < 0 || game.gold.Value < cost)
             { Notify("골드가 부족합니다."); return false; }
             var old = State;
-            var next = old.Copy();
+            var next = growthUid == 0 ? old.Copy() : old.GrowthCopy(growthUid);
             change(next);
             var hero = Run.hero;
             var oldStats = hero.stats;
+            var oldArtist = Run.artist;
+            var oldSwordSet = Run.swordsman;
+            var oldSet = Run.heroSet;
             int period = hero.period, contact = hero.contact;
+            double fraction = hero.fraction;
             var allies = Run.allies;
             bool ok = false;
             try
@@ -441,8 +448,12 @@ namespace Expedition
                 if (!ok)
                 {
                     data.guild = old;
+                    Run.swordsman = oldSwordSet;
+                    Run.artist = oldArtist;
+                    Run.heroSet = oldSet;
                     hero.stats = oldStats;
                     hero.period = period;
+                    hero.fraction = fraction;
                     hero.contact = contact;
                     Run.allies = allies;
                     battle.RestoreSpeed();
@@ -500,14 +511,16 @@ namespace Expedition
             var button = face.gameObject.AddComponent<Button>();
             button.targetGraphic = face;
             button.interactable = active;
-            button.onClick.AddListener(() => click());
+            button.onClick.AddListener(() => { if (button.isActiveAndEnabled && button.interactable) click(); });
             Box(face.transform,0,h-3,w,3,primary ? Hex("B37B3C") : Rim);
             var caption = Label(title,7,0,w-14,h,25,!active ? Muted : primary ? Ink : White);
             caption.rectTransform.SetParent(face.transform,false);
             return face.gameObject;
         }
 
-        void Show(int index, int part=-1, int offset=0)
+        void Show(int index, int part=-1, int offset=0) => DrawPage(index,part,offset,null);
+
+        void DrawPage(int index, int part, int offset, Action growth)
         {
             if (page) { page.gameObject.SetActive(false); Destroy(page.gameObject); }
             lights.Clear();
@@ -516,7 +529,7 @@ namespace Expedition
             page = Node(sheet,"Guild",0,0,720,1280);
             battle.Covered = tab != 0;
             if (tab != 0) Box(page,-4000,-4000,8720,9280,Ink);
-            if (EquipmentOverview)
+            if (EquipmentOverview && State.pendingRoll == null && growth == null)
             {
                 Equipment();
                 Refresh();
@@ -525,7 +538,12 @@ namespace Expedition
             CampHeader();
             CampFoot();
             if (tab == 0) BattlePage();
-            if (tab == 1) Detail();
+            if (tab == 1)
+            {
+                if (State.pendingRoll != null) CompareRoll();
+                else if (growth != null) growth();
+                else Detail();
+            }
             if (tab == 2) Roster();
             // Pin both bars to the usable phone area. Keep the central artwork at its original aspect.
             float extra = Mathf.Max(0, (bounds.height / sheet.localScale.y - 1280) / 2);

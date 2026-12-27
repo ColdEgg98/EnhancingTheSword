@@ -1,0 +1,1066 @@
+fileFormatVersion: 2
+guid: b1e06c7d9aa0242a2b3714c7f782a3a7
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8686207542752120810
+    second: GuildFrames_0
+  - first:
+      213: -6494946266817227753
+    second: GuildFrames_1
+  - first:
+      213: 5754227961502178282
+    second: GuildFrames_2
+  - first:
+      213: -309083525622818068
+    second: GuildFrames_3
+  - first:
+      213: 4845382458514213889
+    second: GuildFrames_4
+  - first:
+      213: 6631063592436229803
+    second: GuildFrames_5
+  - first:
+      213: -8185499408754106564
+    second: GuildFrames_6
+  - first:
+      213: 4404686355454924192
+    second: GuildFrames_7
+  - first:
+      213: -1477161700177564811
+    second: GuildFrames_8
+  - first:
+      213: 4986843850932592176
+    second: GuildFrames_9
+  - first:
+      213: -379411175563139295
+    second: GuildFrames_10
+  - first:
+      213: 1617098322156817835
+    second: GuildFrames_11
+  - first:
+      213: 8783643709120222990
+    second: GuildFrames_12
+  - first:
+      213: 3121597723645215084
+    second: GuildFrames_13
+  - first:
+      213: 1557729775588751286
+    second: GuildFrames_14
+  - first:
+      213: 8791942985363329653
+    second: GuildFrames_15
+  - first:
+      213: -3220922287470235062
+    second: GuildFrames_16
+  - first:
+      213: 9119877075816584491
+    second: GuildFrames_17
+  - first:
+      213: 2409366158134822424
+    second: GuildFrames_18
+  - first:
+      213: 2611409420803892765
+    second: GuildFrames_19
+  - first:
+      213: 1633674872581978051
+    second: GuildFrames_20
+  - first:
+      213: 8014484628771413383
+    second: GuildFrames_21
+  - first:
+      213: -5517599468611266517
+    second: GuildFrames_22
+  - first:
+      213: -8046017551820607089
+    second: GuildFrames_23
+  - first:
+      213: -5198548009471096733
+    second: GuildFrames_24
+  - first:
+      213: 8271560365070668948
+    second: GuildFrames_25
+  - first:
+      213: -6584516583936189775
+    second: GuildFrames_26
+  - first:
+      213: 9153278600714211297
+    second: GuildFrames_27
+  - first:
+      213: -1584337115703088311
+    second: GuildFrames_28
+  - first:
+      213: -3086624636549492640
+    second: GuildFrames_29
+  - first:
+      213: 6829795096594413194
+    second: GuildFrames_30
+  - first:
+      213: 8690267096199473029
+    second: GuildFrames_31
+  - first:
+      213: 9167150300748883598
+    second: GuildFrames_32
+  - first:
+      213: 4489054407452185430
+    second: GuildFrames_33
+  - first:
+      213: 868747868908946913
+    second: GuildFrames_34
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: GuildFrames_0
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 296
+        width: 176
+        height: 180
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 610f0f8e244647780800000000000000
+      internalID: -8686207542752120810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_1
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 320
+        width: 224
+        height: 132
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7141c1338c05dd5a0800000000000000
+      internalID: -6494946266817227753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_2
+      rect:
+        serializedVersion: 2
+        x: 520
+        y: 337
+        width: 239
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aeb15f108df1bdf40800000000000000
+      internalID: 5754227961502178282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_3
+      rect:
+        serializedVersion: 2
+        x: 795
+        y: 288
+        width: 202
+        height: 127
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cea9359cb2ae5bbf0800000000000000
+      internalID: -309083525622818068
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_4
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 36
+        width: 217
+        height: 204
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10c06a09ca14e3340800000000000000
+      internalID: 4845382458514213889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_5
+      rect:
+        serializedVersion: 2
+        x: 845
+        y: 206
+        width: 11
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba6ef265435460c50800000000000000
+      internalID: 6631063592436229803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_6
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 174
+        width: 76
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3f9a0808a3476e80800000000000000
+      internalID: -8185499408754106564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_7
+      rect:
+        serializedVersion: 2
+        x: 943
+        y: 219
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a596eb37e6902d30800000000000000
+      internalID: 4404686355454924192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_8
+      rect:
+        serializedVersion: 2
+        x: 959
+        y: 207
+        width: 14
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 57baa119241108be0800000000000000
+      internalID: -1477161700177564811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_9
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 64
+        width: 167
+        height: 144
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03e9d2d9f04d43540800000000000000
+      internalID: 4986843850932592176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_10
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 197
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 127eeb8cb8f0cbaf0800000000000000
+      internalID: -379411175563139295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_11
+      rect:
+        serializedVersion: 2
+        x: 857
+        y: 191
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bad89033b56117610800000000000000
+      internalID: 1617098322156817835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_12
+      rect:
+        serializedVersion: 2
+        x: 951
+        y: 189
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0794bb6a65c5e970800000000000000
+      internalID: 8783643709120222990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_13
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 155
+        width: 34
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c618a893794225b20800000000000000
+      internalID: 3121597723645215084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_14
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 99
+        width: 83
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b7340a4afa2e9510800000000000000
+      internalID: 1557729775588751286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_15
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 173
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 57291104091430a70800000000000000
+      internalID: 8791942985363329653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_16
+      rect:
+        serializedVersion: 2
+        x: 796
+        y: 109
+        width: 85
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a42b236ae3cfc43d0800000000000000
+      internalID: -3220922287470235062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_17
+      rect:
+        serializedVersion: 2
+        x: 935
+        y: 165
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b25964b91ef409e70800000000000000
+      internalID: 9119877075816584491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_18
+      rect:
+        serializedVersion: 2
+        x: 884
+        y: 153
+        width: 12
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 816497561c9cf6120800000000000000
+      internalID: 2409366158134822424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_19
+      rect:
+        serializedVersion: 2
+        x: 884
+        y: 76
+        width: 93
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d16ef1a48079d3420800000000000000
+      internalID: 2611409420803892765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_20
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 132
+        width: 11
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c7faba14aafba610800000000000000
+      internalID: 1633674872581978051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_21
+      rect:
+        serializedVersion: 2
+        x: 986
+        y: 137
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78d9fbbae4b293f60800000000000000
+      internalID: 8014484628771413383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_22
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 114
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b289a8c448c8d63b0800000000000000
+      internalID: -5517599468611266517
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_23
+      rect:
+        serializedVersion: 2
+        x: 790
+        y: 111
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f81bc2f8aadc65090800000000000000
+      internalID: -8046017551820607089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_24
+      rect:
+        serializedVersion: 2
+        x: 974
+        y: 113
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 36849a3e02c0bd7b0800000000000000
+      internalID: -5198548009471096733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_25
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 97
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 494dc32d35c7ac270800000000000000
+      internalID: 8271560365070668948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_26
+      rect:
+        serializedVersion: 2
+        x: 803
+        y: 96
+        width: 18
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ba90dc9d091f94a0800000000000000
+      internalID: -6584516583936189775
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_27
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 88
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ef41c5246af60f70800000000000000
+      internalID: 9153278600714211297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_28
+      rect:
+        serializedVersion: 2
+        x: 839
+        y: 40
+        width: 60
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94bec0699cd430ae0800000000000000
+      internalID: -1584337115703088311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_29
+      rect:
+        serializedVersion: 2
+        x: 970
+        y: 85
+        width: 12
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0609f772f3b1a25d0800000000000000
+      internalID: -3086624636549492640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_30
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 57
+        width: 12
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a86f63d547e48ce50800000000000000
+      internalID: 6829795096594413194
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_31
+      rect:
+        serializedVersion: 2
+        x: 902
+        y: 68
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5872c3881e70a9870800000000000000
+      internalID: 8690267096199473029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_32
+      rect:
+        serializedVersion: 2
+        x: 926
+        y: 62
+        width: 20
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e86a0cef0a2483f70800000000000000
+      internalID: 9167150300748883598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_33
+      rect:
+        serializedVersion: 2
+        x: 847
+        y: 53
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 653d69513335c4e30800000000000000
+      internalID: 4489054407452185430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GuildFrames_34
+      rect:
+        serializedVersion: 2
+        x: 910
+        y: 51
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e502bd75996e0c00800000000000000
+      internalID: 868747868908946913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      GuildFrames_0: -8686207542752120810
+      GuildFrames_1: -6494946266817227753
+      GuildFrames_10: -379411175563139295
+      GuildFrames_11: 1617098322156817835
+      GuildFrames_12: 8783643709120222990
+      GuildFrames_13: 3121597723645215084
+      GuildFrames_14: 1557729775588751286
+      GuildFrames_15: 8791942985363329653
+      GuildFrames_16: -3220922287470235062
+      GuildFrames_17: 9119877075816584491
+      GuildFrames_18: 2409366158134822424
+      GuildFrames_19: 2611409420803892765
+      GuildFrames_2: 5754227961502178282
+      GuildFrames_20: 1633674872581978051
+      GuildFrames_21: 8014484628771413383
+      GuildFrames_22: -5517599468611266517
+      GuildFrames_23: -8046017551820607089
+      GuildFrames_24: -5198548009471096733
+      GuildFrames_25: 8271560365070668948
+      GuildFrames_26: -6584516583936189775
+      GuildFrames_27: 9153278600714211297
+      GuildFrames_28: -1584337115703088311
+      GuildFrames_29: -3086624636549492640
+      GuildFrames_3: -309083525622818068
+      GuildFrames_30: 6829795096594413194
+      GuildFrames_31: 8690267096199473029
+      GuildFrames_32: 9167150300748883598
+      GuildFrames_33: 4489054407452185430
+      GuildFrames_34: 868747868908946913
+      GuildFrames_4: 4845382458514213889
+      GuildFrames_5: 6631063592436229803
+      GuildFrames_6: -8185499408754106564
+      GuildFrames_7: 4404686355454924192
+      GuildFrames_8: -1477161700177564811
+      GuildFrames_9: 4986843850932592176
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

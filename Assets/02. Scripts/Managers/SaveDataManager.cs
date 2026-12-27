@@ -348,7 +348,7 @@ public class SaveDataManager
         var data = JsonUtility.FromJson<UserData>(json);
         data.weaponCodex = codex;
         // JsonUtility cannot restore jagged waves, dictionaries or private HP setters.
-        data.guild = document["guild"]?.ToObject<Expedition.GuildState>() ?? new Expedition.GuildState();
+        data.guild = Expedition.GuildState.Read(document["guild"]);
         data.expedition = document["expedition"]?.ToObject<Expedition.ExpeditionRun>();
         data.guild.Validate(data.expedition);
         var commit = document["commitId"];

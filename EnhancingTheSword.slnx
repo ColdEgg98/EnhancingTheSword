@@ -1,0 +1,11 @@
+﻿<Solution>
+  <Project Path="UniRx.csproj" />
+  <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="UniRx.Examples.csproj" />
+  <Project Path="Assembly-CSharp-firstpass.csproj" />
+  <Project Path="Trait.EditModeTests.csproj" />
+  <Project Path="GoogleMobileAds.Editor.csproj" />
+  <Project Path="Trait.PlayModeTests.csproj" />
+  <Project Path="Assembly-CSharp-Editor.csproj" />
+  <Project Path="Traits.csproj" />
+</Solution>
