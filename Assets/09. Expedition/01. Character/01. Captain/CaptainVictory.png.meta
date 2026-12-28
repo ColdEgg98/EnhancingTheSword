@@ -48,7 +48,7 @@ TextureImporter:
   spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 24
+  spritePixelsToUnits: 86
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -140,11 +140,11 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 0
-        width: 48
-        height: 40
+        y: 128
+        width: 128
+        height: 128
       alignment: 9
-      pivot: {x: 0.5, y: 0.075}
+      pivot: {x: 0.5, y: 0.046875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -161,12 +161,12 @@ TextureImporter:
       name: CaptainVictory_1
       rect:
         serializedVersion: 2
-        x: 48
-        y: 0
-        width: 48
-        height: 40
+        x: 128
+        y: 128
+        width: 128
+        height: 128
       alignment: 9
-      pivot: {x: 0.5, y: 0.075}
+      pivot: {x: 0.5, y: 0.046875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -183,12 +183,12 @@ TextureImporter:
       name: CaptainVictory_2
       rect:
         serializedVersion: 2
-        x: 96
-        y: 0
-        width: 48
-        height: 40
+        x: 256
+        y: 128
+        width: 128
+        height: 128
       alignment: 9
-      pivot: {x: 0.5, y: 0.075}
+      pivot: {x: 0.5, y: 0.046875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -205,12 +205,12 @@ TextureImporter:
       name: CaptainVictory_3
       rect:
         serializedVersion: 2
-        x: 144
-        y: 0
-        width: 48
-        height: 40
+        x: 384
+        y: 128
+        width: 128
+        height: 128
       alignment: 9
-      pivot: {x: 0.5, y: 0.075}
+      pivot: {x: 0.5, y: 0.046875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -227,12 +227,12 @@ TextureImporter:
       name: CaptainVictory_4
       rect:
         serializedVersion: 2
-        x: 192
-        y: 0
-        width: 48
-        height: 40
+        x: 512
+        y: 128
+        width: 128
+        height: 128
       alignment: 9
-      pivot: {x: 0.5, y: 0.075}
+      pivot: {x: 0.5, y: 0.046875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -249,12 +249,12 @@ TextureImporter:
       name: CaptainVictory_5
       rect:
         serializedVersion: 2
-        x: 240
-        y: 0
-        width: 48
-        height: 40
+        x: 640
+        y: 128
+        width: 128
+        height: 128
       alignment: 9
-      pivot: {x: 0.5, y: 0.075}
+      pivot: {x: 0.5, y: 0.046875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -271,12 +271,12 @@ TextureImporter:
       name: CaptainVictory_6
       rect:
         serializedVersion: 2
-        x: 288
-        y: 0
-        width: 48
-        height: 40
+        x: 768
+        y: 128
+        width: 128
+        height: 128
       alignment: 9
-      pivot: {x: 0.5, y: 0.075}
+      pivot: {x: 0.5, y: 0.046875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -293,12 +293,12 @@ TextureImporter:
       name: CaptainVictory_7
       rect:
         serializedVersion: 2
-        x: 336
-        y: 0
-        width: 48
-        height: 40
+        x: 896
+        y: 128
+        width: 128
+        height: 128
       alignment: 9
-      pivot: {x: 0.5, y: 0.075}
+      pivot: {x: 0.5, y: 0.046875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -315,12 +315,12 @@ TextureImporter:
       name: CaptainVictory_8
       rect:
         serializedVersion: 2
-        x: 384
-        y: 0
-        width: 48
-        height: 40
+        x: 1024
+        y: 128
+        width: 128
+        height: 128
       alignment: 9
-      pivot: {x: 0.5, y: 0.075}
+      pivot: {x: 0.5, y: 0.046875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -337,12 +337,12 @@ TextureImporter:
       name: CaptainVictory_9
       rect:
         serializedVersion: 2
-        x: 432
+        x: 0
         y: 0
-        width: 48
-        height: 40
+        width: 128
+        height: 128
       alignment: 9
-      pivot: {x: 0.5, y: 0.075}
+      pivot: {x: 0.5, y: 0.046875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -359,12 +359,12 @@ TextureImporter:
       name: CaptainVictory_10
       rect:
         serializedVersion: 2
-        x: 480
+        x: 128
         y: 0
-        width: 48
-        height: 40
+        width: 128
+        height: 128
       alignment: 9
-      pivot: {x: 0.5, y: 0.075}
+      pivot: {x: 0.5, y: 0.046875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -381,12 +381,12 @@ TextureImporter:
       name: CaptainVictory_11
       rect:
         serializedVersion: 2
-        x: 528
+        x: 256
         y: 0
-        width: 48
-        height: 40
+        width: 128
+        height: 128
       alignment: 9
-      pivot: {x: 0.5, y: 0.075}
+      pivot: {x: 0.5, y: 0.046875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -403,12 +403,12 @@ TextureImporter:
       name: CaptainVictory_12
       rect:
         serializedVersion: 2
-        x: 576
+        x: 384
         y: 0
-        width: 48
-        height: 40
+        width: 128
+        height: 128
       alignment: 9
-      pivot: {x: 0.5, y: 0.075}
+      pivot: {x: 0.5, y: 0.046875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -425,12 +425,12 @@ TextureImporter:
       name: CaptainVictory_13
       rect:
         serializedVersion: 2
-        x: 624
+        x: 512
         y: 0
-        width: 48
-        height: 40
+        width: 128
+        height: 128
       alignment: 9
-      pivot: {x: 0.5, y: 0.075}
+      pivot: {x: 0.5, y: 0.046875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -447,12 +447,12 @@ TextureImporter:
       name: CaptainVictory_14
       rect:
         serializedVersion: 2
-        x: 672
+        x: 640
         y: 0
-        width: 48
-        height: 40
+        width: 128
+        height: 128
       alignment: 9
-      pivot: {x: 0.5, y: 0.075}
+      pivot: {x: 0.5, y: 0.046875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -469,12 +469,12 @@ TextureImporter:
       name: CaptainVictory_15
       rect:
         serializedVersion: 2
-        x: 720
+        x: 768
         y: 0
-        width: 48
-        height: 40
+        width: 128
+        height: 128
       alignment: 9
-      pivot: {x: 0.5, y: 0.075}
+      pivot: {x: 0.5, y: 0.046875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -491,12 +491,12 @@ TextureImporter:
       name: CaptainVictory_16
       rect:
         serializedVersion: 2
-        x: 768
+        x: 896
         y: 0
-        width: 48
-        height: 40
+        width: 128
+        height: 128
       alignment: 9
-      pivot: {x: 0.5, y: 0.075}
+      pivot: {x: 0.5, y: 0.046875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -513,12 +513,12 @@ TextureImporter:
       name: CaptainVictory_17
       rect:
         serializedVersion: 2
-        x: 816
+        x: 1024
         y: 0
-        width: 48
-        height: 40
+        width: 128
+        height: 128
       alignment: 9
-      pivot: {x: 0.5, y: 0.075}
+      pivot: {x: 0.5, y: 0.046875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -547,14 +547,6 @@ TextureImporter:
     nameFileIdTable:
       CaptainVictory_0: 21300000
       CaptainVictory_1: 21300002
-      CaptainVictory_2: 21300004
-      CaptainVictory_3: 21300006
-      CaptainVictory_4: 21300008
-      CaptainVictory_5: 21300010
-      CaptainVictory_6: 21300012
-      CaptainVictory_7: 21300014
-      CaptainVictory_8: 21300016
-      CaptainVictory_9: 21300018
       CaptainVictory_10: 21300020
       CaptainVictory_11: 21300022
       CaptainVictory_12: 21300024
@@ -563,6 +555,14 @@ TextureImporter:
       CaptainVictory_15: 21300030
       CaptainVictory_16: 21300032
       CaptainVictory_17: 21300034
+      CaptainVictory_2: 21300004
+      CaptainVictory_3: 21300006
+      CaptainVictory_4: 21300008
+      CaptainVictory_5: 21300010
+      CaptainVictory_6: 21300012
+      CaptainVictory_7: 21300014
+      CaptainVictory_8: 21300016
+      CaptainVictory_9: 21300018
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

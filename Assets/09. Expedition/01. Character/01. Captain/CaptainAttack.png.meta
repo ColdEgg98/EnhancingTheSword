@@ -285,7 +285,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 280
+  spritePixelsToUnits: 86
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -377,11 +377,11 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 512
-        width: 512
-        height: 512
+        y: 128
+        width: 128
+        height: 128
       alignment: 9
-      pivot: {x: 0.57421875, y: 0.22265625}
+      pivot: {x: 0.5, y: 0.046875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -398,12 +398,12 @@ TextureImporter:
       name: CaptainPrepare
       rect:
         serializedVersion: 2
-        x: 512
-        y: 512
-        width: 512
-        height: 512
+        x: 128
+        y: 128
+        width: 128
+        height: 128
       alignment: 9
-      pivot: {x: 0.5234375, y: 0.22265625}
+      pivot: {x: 0.5, y: 0.046875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -420,12 +420,12 @@ TextureImporter:
       name: CaptainRaise
       rect:
         serializedVersion: 2
-        x: 1024
-        y: 512
-        width: 512
-        height: 512
+        x: 256
+        y: 128
+        width: 128
+        height: 128
       alignment: 9
-      pivot: {x: 0.48828125, y: 0.22265625}
+      pivot: {x: 0.5, y: 0.046875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -444,10 +444,10 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 512
-        height: 512
+        width: 128
+        height: 128
       alignment: 9
-      pivot: {x: 0.44921875, y: 0.29101562}
+      pivot: {x: 0.5, y: 0.046875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -464,12 +464,12 @@ TextureImporter:
       name: CaptainFollowThrough
       rect:
         serializedVersion: 2
-        x: 512
+        x: 128
         y: 0
-        width: 512
-        height: 512
+        width: 128
+        height: 128
       alignment: 9
-      pivot: {x: 0.4296875, y: 0.29101562}
+      pivot: {x: 0.5, y: 0.046875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -486,12 +486,12 @@ TextureImporter:
       name: CaptainRecover
       rect:
         serializedVersion: 2
-        x: 1024
+        x: 256
         y: 0
-        width: 512
-        height: 512
+        width: 128
+        height: 128
       alignment: 9
-      pivot: {x: 0.5078125, y: 0.29101562}
+      pivot: {x: 0.5, y: 0.046875}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
