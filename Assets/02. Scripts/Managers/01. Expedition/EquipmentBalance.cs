@@ -40,13 +40,9 @@ namespace Expedition
         public string[] qualityColors;
         public double[] critChance, critDamage, speed, provisionalToughness, provisionalDefense;
         public double fusionShare, share;
-        public double[] thrust, storm, mastery;
+        [JsonIgnore] public EquipmentDamage Damage { get; private set; }
         public int boltTicks, boltCount;
-        public double boltPower;
-        public double[] explosion, corpse;
-        public double masterpiece;
         public int fuseTicks, artThreshold;
-        public double[] flash, greatFlash;
         public int heroHitCount, heroChargeCount, heroDuration;
         public int exclusiveChance;
         public int[] fusionChance, transcendChance;
@@ -64,6 +60,9 @@ namespace Expedition
             var source = Resources.Load<TextAsset>("Data/EquipmentBalance");
             if (!source) throw new InvalidOperationException("장비 밸런스 데이터 누락");
             var b = JsonConvert.DeserializeObject<EquipmentBalance>(source.text);
+            b.Damage = Resources.Load<EquipmentDamage>("Data/EquipmentDamage");
+            if (!b.Damage) throw new InvalidOperationException("장비 세트 대미지 에셋 누락");
+            b.Damage.Validate();
             b.Validate();
             return b;
         }
@@ -78,11 +77,9 @@ namespace Expedition
                 qualityWeights.Any(w => w < 0) || qualityWeights.Sum() != 100 ||
                 exclusiveChance < 0 || exclusiveChance > 100 || options.Length != 43)
                 throw new InvalidOperationException("장비 성장표 오류");
-            if (explosion?.Length!=3 || corpse?.Length!=3 || explosion.Concat(corpse).Any(x=>!(x>0)) ||
-                !(masterpiece>0) || fuseTicks<1 || artThreshold<1)
+            if (fuseTicks<1 || artThreshold<1)
                 throw new InvalidOperationException("예술가 세트 설정 오류");
-            if (thrust?.Length!=3 || storm?.Length!=3 || mastery?.Length!=3 || boltTicks<1 || boltCount<1 || boltPower<=0 ||
-                flash?.Length != 3 || greatFlash?.Length != 3 || heroHitCount < 1 || heroChargeCount < 1 || heroDuration < 1 ||
+            if (boltTicks<1 || boltCount<1 || heroHitCount < 1 || heroChargeCount < 1 || heroDuration < 1 ||
                 fusionChance?.Length != 7 || transcendChance?.Length != 7 || failureMultiplier <= 1 ||
                 transcendChance.Take(6).Any(v => v <= 0 || v > 100) ||
                 fusionChance.Any(v => v < 0 || v > 100) || bossStoneChance < 0 || bossStoneChance > 100 ||

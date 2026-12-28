@@ -52,10 +52,10 @@ namespace Expedition
                 }
             }
             set.flashes++;
-            set.damage+=Resolve(-1,target,AttackKind.Flash,rules.flash[set.two-5],CriticalRule.Roll,false).damage;
+            set.damage+=Resolve(-1,target,AttackKind.Flash,rules.Damage.flash.ForRank(set.two),CriticalRule.Roll,false).damage;
             if (!great) return;
             set.greatFlashes++;
-            set.damage+=Resolve(-1,target,AttackKind.GreatFlash,rules.greatFlash[set.four-5],CriticalRule.Guaranteed,false).damage;
+            set.damage+=Resolve(-1,target,AttackKind.GreatFlash,rules.Damage.greatFlash.ForRank(set.four),CriticalRule.Guaranteed,false).damage;
         }
     }
 }

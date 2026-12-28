@@ -79,14 +79,14 @@ namespace Expedition
                 if(artist.missiles[i]<=fightingTicks)
                 {
                     artist.missiles.RemoveAt(i);
-                    Blast(-1,AttackKind.Masterpiece,rules.masterpiece);
+                    Blast(-1,AttackKind.Masterpiece,rules.Damage.Masterpiece);
                 }
             for(int i=artist.bombs.Count-1;i>=0;i--)
             {
                 var b=artist.bombs[i];
                 if(b.due>fightingTicks && Status(b.target).CurrentHP>0)continue;
                 artist.bombs.RemoveAt(i);
-                Blast(b.target,AttackKind.Explosion,rules.explosion[artist.two-5]);
+                Blast(b.target,AttackKind.Explosion,rules.Damage.explosion.ForRank(artist.two));
             }
             while(fallen.Count>0)
             {
@@ -95,9 +95,9 @@ namespace Expedition
                     if(artist.bombs[i].target==target)
                     {
                         artist.bombs.RemoveAt(i);
-                        Blast(target,AttackKind.Explosion,rules.explosion[artist.two-5]);
+                        Blast(target,AttackKind.Explosion,rules.Damage.explosion.ForRank(artist.two));
                     }
-                if(artist.four!=0) Blast(target,AttackKind.Corpse,rules.corpse[artist.four-5]);
+                if(artist.four!=0) Blast(target,AttackKind.Corpse,rules.Damage.corpse.ForRank(artist.four));
             }
         }
     }

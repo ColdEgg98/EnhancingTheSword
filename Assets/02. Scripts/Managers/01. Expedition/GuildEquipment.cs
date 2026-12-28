@@ -66,7 +66,7 @@ namespace Expedition
             coinTarget = null;
 
             int[] order = {0,1,4,2,3};
-            for (int i=0;i<order.Length;i++) EquipmentSlot(order[i],14+i*140,Mathf.RoundToInt(slotsY));
+            for (int i=0;i<order.Length;i++) DrawEquipmentSlot(order[i],14+i*140,Mathf.RoundToInt(slotsY));
             EquipmentStats(slotsY+184);
             CampFoot(Mathf.RoundToInt(extra));
             report.rectTransform.anchoredPosition = new Vector2(14,-skyY-12);
@@ -91,7 +91,7 @@ namespace Expedition
             if (empty) icon.color = new Color(.63f,.57f,.5f,.38f);
         }
 
-        void EquipmentSlot(int part, int x, int y)
+        void DrawEquipmentSlot(int part, int x, int y)
         {
             var weapon = part==4 ? EquippedSword : null;
             int rank = part==4 ? (weapon==null ? 0 : Mathf.Min(7,(int)weapon.Rarity+1)) : State.RankAt(part);

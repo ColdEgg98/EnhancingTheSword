@@ -11,7 +11,7 @@ namespace Expedition
     public sealed partial class ExpeditionRun
     {
         public const int Hz = 60, Capacity = 8 * 3600 * Hz;
-        public const int WalkTicks = 97, GapTicks = 22, VictoryTicks = 91;
+        public const int WalkTicks = 97, VictoryTicks = 91;
         public sealed class Fighter
         {
             public CharacterStatus stats;
@@ -268,8 +268,13 @@ namespace Expedition
             PrunePulses();
             if (enemy.stats.CurrentHP <= 0)
             {
-                if (!AnyAlive(front+1)) pulses.Clear();
-                bool finalFall=Boss && front==0 && !AnyAlive(front+1);
+                if (AnyAlive(front+1))
+                {
+                    EngageNextEnemy();
+                    return;
+                }
+                pulses.Clear();
+                bool finalFall=Boss && front==0;
                 Change(finalFall ? Phase.Dying : Phase.Defeated, finalFall ? death : 49);
                 return;
             }
@@ -356,6 +361,22 @@ namespace Expedition
             return s.CurrentHP-before;
         }
 
+        private void EngageNextEnemy()
+        {
+            do { front++; } while (Members[front].stats.CurrentHP <= 0);
+            Deploy();
+            hero.x = Members[front].x - hero.range;
+            hero.Ready(0);
+            for (int i = 0; i < allies.Length; i++)
+            {
+                DeployAlly(i);
+                allies[i].Ready(0);
+            }
+            // Let the view release fallen enemies before the next combat tick.
+            Change(Phase.ClosingGap);
+            Change(Phase.Fighting);
+        }
+
         private void CompletePhase()
         {
             switch (phase)
@@ -367,20 +388,7 @@ namespace Expedition
                 case Phase.Victory: FinishRound(); break;
                 case Phase.Defeated:
                     if (hero.stats.CurrentHP <= 0) Change(Phase.Finished);
-                    else if (AnyAlive(front+1))
-                    {
-                        do { front++; } while (Members[front].stats.CurrentHP <= 0);
-                        // The original survivors finish lunges during the fall, then pause for the walk.
-                        for (int i = front; i < Members.Length; i++)
-                        {
-                            var member = Members[i];
-                            member.Ready(Math.Max(1, member.cooldown - 50));
-                        }
-                        Deploy();
-                        hero.Ready(10);
-                        foreach (var ally in allies) ally.Ready(ally.initial);
-                        Change(Phase.ClosingGap, GapTicks);
-                    }
+                    else if (AnyAlive(front+1)) EngageNextEnemy();
                     else if (wave + 1 < waves.Length)
                     {
                         wave++;

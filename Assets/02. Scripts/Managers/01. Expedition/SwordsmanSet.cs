@@ -14,8 +14,9 @@ namespace Expedition
         public double Coefficient(bool storm)
         {
             var rules=EquipmentBalance.Current;
-            var table=storm ? rules.storm : rules.thrust;
-            return table[two-5] / (1+rules.mastery[two-5]) * (four==0 ? 1 : 1+rules.mastery[four-5]);
+            var damage=rules.Damage;
+            var table=storm ? damage.storm : damage.thrust;
+            return table.ForRank(two) / (1+damage.mastery.ForRank(two)) * (four==0 ? 1 : 1+damage.mastery.ForRank(four));
         }
 
         internal int Next => boltsLeft>0 ? Math.Min(remaining,boltTimer) : remaining;
@@ -63,7 +64,7 @@ namespace Expedition
                 {
                     s.boltsLeft--;
                     s.bolts++;
-                    s.damage+=Resolve(-1,victim,AttackKind.Lightning,rules.boltPower,CriticalRule.Never,false).damage;
+                    s.damage+=Resolve(-1,victim,AttackKind.Lightning,rules.Damage.BoltPower,CriticalRule.Never,false).damage;
                 }
             }
             if((s.remaining-=step)>0)return;
